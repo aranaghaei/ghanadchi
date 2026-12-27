@@ -1,0 +1,35 @@
+.logoLink {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  max-width: 100%;
+  line-height: 0;
+  overflow: hidden;
+}
+.logoImage {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: 100%;
+  object-fit: contain;
+  object-position: center;
+}
+.header { width: clamp(6rem, 9vw, 8.5rem); }
+.footer { width: clamp(7rem, 11vw, 9.5rem); }
+.auth { width: clamp(6.75rem, 17vw, 10.5rem); margin-inline: auto; }
+.workspace { width: 5.5rem; }
+.tagline {
+  display: block;
+  margin-inline-start: 0.65rem;
+  color: var(--foreground-muted);
+  font-size: var(--text-xs);
+  line-height: 1.5;
+  white-space: nowrap;
+}
+@media (max-width: 640px) {
+  .header { width: 5.75rem; }
+  .footer { width: 6.75rem; }
+  .auth { width: 6.5rem; }
+  .workspace { width: 4.75rem; }
+}

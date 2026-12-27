@@ -1,0 +1,1456 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/infrastructure/database/generated"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum UserStatus {
+  PENDING
+  ACTIVE
+  SUSPENDED
+  DELETED
+}
+
+enum PlatformRole {
+  USER
+  SUPPORT
+  ADMIN
+  SUPER_ADMIN
+  FINANCE
+  OPERATIONS
+  CONTENT_MANAGER
+}
+
+enum AuthProvider {
+  PASSWORD
+  GOOGLE
+  APPLE
+  OTP
+}
+
+enum OrganizationType {
+  INDIVIDUAL
+  COMPANY
+  FACTORY
+  DISTRIBUTOR
+  WHOLESALER
+  RETAILER
+  OTHER
+}
+
+enum OrganizationStatus {
+  PENDING
+  ACTIVE
+  SUSPENDED
+  REJECTED
+  ARCHIVED
+}
+
+enum OrganizationRole {
+  OWNER
+  ADMIN
+  BUYER
+  PURCHASING_MANAGER
+  FINANCE_MANAGER
+  SELLER_MANAGER
+  WAREHOUSE_MANAGER
+  STAFF
+}
+
+enum MembershipStatus {
+  INVITED
+  ACTIVE
+  SUSPENDED
+  REMOVED
+}
+
+enum StoreStatus {
+  DRAFT
+  PENDING_REVIEW
+  ACTIVE
+  SUSPENDED
+  CLOSED
+}
+
+enum VerificationType {
+  IDENTITY
+  BUSINESS
+  TAX
+  BANK_ACCOUNT
+  SELLER
+}
+
+enum VerificationStatus {
+  PENDING
+  UNDER_REVIEW
+  APPROVED
+  REJECTED
+  EXPIRED
+}
+
+enum AddressType {
+  BUSINESS
+  BILLING
+  SHIPPING
+  WAREHOUSE
+  OTHER
+}
+
+enum ProductStatus {
+  DRAFT
+  PENDING_REVIEW
+  ACTIVE
+  REJECTED
+  ARCHIVED
+}
+
+enum ProductUnit {
+  PIECE
+  KILOGRAM
+  GRAM
+  TON
+  LITER
+  MILLILITER
+  METER
+  CENTIMETER
+  BOX
+  PACK
+  BAG
+  CARTON
+  SET
+  ROLL
+  PAIR
+  OTHER
+}
+
+enum MediaType {
+  IMAGE
+  VIDEO
+  DOCUMENT
+}
+
+enum OfferStatus {
+  DRAFT
+  ACTIVE
+  PAUSED
+  OUT_OF_STOCK
+  REJECTED
+  ARCHIVED
+}
+
+enum PriceType {
+  FIXED
+  NEGOTIABLE
+  REQUEST_QUOTE
+}
+
+model User {
+  id              String       @id @default(uuid()) @db.Uuid
+  email           String?      @unique @db.VarChar(254)
+  phone           String?      @unique @db.VarChar(20)
+  passwordHash    String?      @db.VarChar(255)
+  firstName       String?      @db.VarChar(100)
+  lastName        String?      @db.VarChar(100)
+  displayName     String?      @db.VarChar(160)
+  avatarKey       String?      @db.VarChar(500)
+  status          UserStatus   @default(PENDING)
+  platformRole    PlatformRole @default(USER)
+  emailVerifiedAt DateTime? @db.Timestamptz(3)
+  phoneVerifiedAt DateTime? @db.Timestamptz(3)
+  lastLoginAt     DateTime? @db.Timestamptz(3)
+  passwordChangedAt DateTime? @db.Timestamptz(3)
+  suspendedReason String?     @db.VarChar(500)
+  createdAt       DateTime @db.Timestamptz(3)     @default(now())
+  updatedAt       DateTime @db.Timestamptz(3)     @updatedAt
+  deletedAt       DateTime? @db.Timestamptz(3)
+
+  identities      AuthIdentity[]
+  sessions        UserSession[]
+  totpCredential  UserTotpCredential?
+  mfaRecoveryCodes MfaRecoveryCode[]
+  passwordResetTokens PasswordResetToken[]
+  securityAuditEvents SecurityAuditEvent[] @relation("SecurityAuditActor")
+  otpChallenges   AuthPhoneOtpChallenge[]
+  carts           Cart[]
+  createdOrders   Order[] @relation("OrderCreator")
+  memberships     OrganizationMembership[]
+  sentInvitations OrganizationInvitation[] @relation("InvitationSender")
+  receivedInvitations OrganizationInvitation[] @relation("InvitationRecipient")
+  createdVerifications VerificationCase[] @relation("VerificationCreator")
+  reviewedVerifications VerificationCase[] @relation("VerificationReviewer")
+  uploadedDocuments VerificationDocument[] @relation("DocumentUploader")
+  reviewedDocuments VerificationDocument[] @relation("DocumentReviewer")
+
+  @@index([status, createdAt])
+  @@map("users")
+}
+
+model AuthIdentity {
+  id                String       @id @default(uuid()) @db.Uuid
+  userId            String       @db.Uuid
+  provider          AuthProvider
+  providerAccountId String       @db.VarChar(255)
+  passwordHash      String?      @db.VarChar(255)
+  createdAt         DateTime @db.Timestamptz(3)     @default(now())
+  updatedAt         DateTime @db.Timestamptz(3)     @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+  @@index([userId])
+  @@map("auth_identities")
+}
+
+model UserSession {
+  id                 String    @id @default(uuid()) @db.Uuid
+  userId             String    @db.Uuid
+  tokenHash          String    @unique @db.VarChar(255)
+  ipAddress          String?   @db.VarChar(45)
+  userAgent          String?   @db.VarChar(1000)
+  deviceName         String?   @db.VarChar(255)
+  expiresAt          DateTime  @db.Timestamptz(3)
+  idleExpiresAt      DateTime  @db.Timestamptz(3)
+  lastUsedAt         DateTime? @db.Timestamptz(3)
+  revokedAt          DateTime? @db.Timestamptz(3)
+  revokeReason       String?   @db.VarChar(120)
+  csrfTokenHash      String?   @db.Char(64)
+  mfaPending         Boolean   @default(false)
+  mfaVerifiedAt      DateTime? @db.Timestamptz(3)
+  stepUpVerifiedAt   DateTime? @db.Timestamptz(3)
+  authMethod         String    @default("password") @db.VarChar(32)
+  rotatedFromId      String?   @db.Uuid
+  createdAt          DateTime  @db.Timestamptz(3) @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, expiresAt])
+  @@index([expiresAt])
+  @@index([userId, revokedAt, idleExpiresAt])
+  @@map("user_sessions")
+}
+
+model AuthPhoneOtpChallenge {
+  id               String    @id @db.Uuid
+  phone            String    @db.VarChar(20)
+  purpose          String    @default("LOGIN") @db.VarChar(32)
+  userId           String?   @db.Uuid
+  tokenHash        String    @unique @db.Char(64)
+  otpHash          String    @db.Char(64)
+  attempts         Int       @default(0)
+  expiresAt        DateTime  @db.Timestamptz(3)
+  otpExpiresAt     DateTime  @db.Timestamptz(3)
+  resendAfter      DateTime  @db.Timestamptz(3)
+  consumedAt       DateTime? @db.Timestamptz(3)
+  consumedReason   String?   @db.VarChar(64)
+  deliveryFailedAt DateTime? @db.Timestamptz(3)
+  ipHash           String?   @db.Char(64)
+  createdAt        DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt        DateTime  @default(now()) @updatedAt @db.Timestamptz(3)
+
+  user User? @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([phone, purpose, createdAt], map: "auth_phone_otp_phone_purpose_created_idx")
+  @@index([expiresAt], map: "auth_phone_otp_expiry_idx")
+  @@map("auth_phone_otp_challenges")
+}
+
+model UserTotpCredential {
+  id            String    @id @default(uuid()) @db.Uuid
+  userId        String    @unique @db.Uuid
+  secretCiphertext String @db.Text
+  status        String    @default("PENDING") @db.VarChar(16)
+  lastUsedStep  BigInt?
+  verifiedAt    DateTime? @db.Timestamptz(3)
+  revokedAt     DateTime? @db.Timestamptz(3)
+  createdAt     DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt     DateTime  @updatedAt @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([status])
+  @@map("user_totp_credentials")
+}
+
+model MfaRecoveryCode {
+  id         String    @id @default(uuid()) @db.Uuid
+  userId     String    @db.Uuid
+  codeHash   String    @unique @db.Char(64)
+  consumedAt DateTime? @db.Timestamptz(3)
+  createdAt  DateTime  @default(now()) @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, consumedAt])
+  @@map("mfa_recovery_codes")
+}
+
+model PasswordResetToken {
+  id         String    @id @default(uuid()) @db.Uuid
+  userId     String?   @db.Uuid
+  purpose    String    @default("PASSWORD_RESET") @db.VarChar(32)
+  tokenHash  String    @unique @db.Char(64)
+  ipHash     String?   @db.Char(64)
+  expiresAt  DateTime  @db.Timestamptz(3)
+  consumedAt DateTime? @db.Timestamptz(3)
+  createdAt  DateTime  @default(now()) @db.Timestamptz(3)
+
+  user User? @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, consumedAt])
+  @@index([expiresAt])
+  @@map("password_reset_tokens")
+}
+
+model SecurityAuditEvent {
+  id            String   @id @default(uuid()) @db.Uuid
+  occurredAt    DateTime @default(now()) @db.Timestamptz(3)
+  eventType     String   @db.VarChar(80)
+  outcome       String   @db.VarChar(16)
+  actorUserId   String?  @db.Uuid
+  subjectUserId String?  @db.Uuid
+  sessionId     String?  @db.Uuid
+  ipHash        String?  @db.Char(64)
+  userAgent     String?  @db.VarChar(500)
+  metadata      Json     @default("{}") @db.JsonB
+  requestId     String?  @db.VarChar(64)
+
+  actor User? @relation("SecurityAuditActor", fields: [actorUserId], references: [id], onDelete: Restrict)
+
+  @@index([occurredAt])
+  @@index([actorUserId, occurredAt])
+  @@index([subjectUserId, occurredAt])
+  @@index([eventType, occurredAt])
+  @@map("security_audit_events")
+}
+
+model Organization {
+  id               String             @id @default(uuid()) @db.Uuid
+  name             String             @db.VarChar(200)
+  legalName        String?            @db.VarChar(255)
+  slug             String             @unique @db.VarChar(180)
+  type             OrganizationType
+  status           OrganizationStatus @default(PENDING)
+  nationalId       String?            @db.VarChar(20)
+  registrationNo   String?            @db.VarChar(50)
+  economicCode     String?            @db.VarChar(50)
+  description      String?            @db.Text
+  website          String?            @db.VarChar(500)
+  email            String?            @db.VarChar(254)
+  phone            String?            @db.VarChar(20)
+  logoKey          String?            @db.VarChar(500)
+  createdAt        DateTime @db.Timestamptz(3)           @default(now())
+  updatedAt        DateTime @db.Timestamptz(3)           @updatedAt
+  deletedAt        DateTime? @db.Timestamptz(3)
+
+  memberships      OrganizationMembership[]
+  invitations      OrganizationInvitation[]
+  addresses        OrganizationAddress[]
+  store            SellerStore?
+  verificationCases VerificationCase[]
+  warehouses        Warehouse[]
+  carts             Cart[]
+  buyerOrders       Order[]
+
+  @@index([status, type])
+  @@index([nationalId])
+  @@map("organizations")
+}
+
+model OrganizationMembership {
+  id             String           @id @default(uuid()) @db.Uuid
+  organizationId String           @db.Uuid
+  userId         String           @db.Uuid
+  role           OrganizationRole @default(STAFF)
+  status         MembershipStatus @default(INVITED)
+  isDefault      Boolean          @default(false)
+  joinedAt       DateTime? @db.Timestamptz(3)
+  createdAt      DateTime @db.Timestamptz(3)         @default(now())
+  updatedAt      DateTime @db.Timestamptz(3)         @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([organizationId, userId])
+  @@index([userId, status])
+  @@index([organizationId, role, status])
+  @@map("organization_memberships")
+}
+
+model OrganizationInvitation {
+  id             String           @id @default(uuid()) @db.Uuid
+  organizationId String           @db.Uuid
+  email          String           @db.VarChar(254)
+  role           OrganizationRole @default(STAFF)
+  tokenHash      String           @unique @db.VarChar(255)
+  invitedById    String           @db.Uuid
+  acceptedById   String?          @db.Uuid
+  expiresAt      DateTime @db.Timestamptz(3)
+  acceptedAt     DateTime? @db.Timestamptz(3)
+  revokedAt      DateTime? @db.Timestamptz(3)
+  createdAt      DateTime @db.Timestamptz(3)         @default(now())
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  invitedBy    User         @relation("InvitationSender", fields: [invitedById], references: [id])
+  acceptedBy   User?        @relation("InvitationRecipient", fields: [acceptedById], references: [id])
+
+  @@index([organizationId, email])
+  @@index([expiresAt])
+  @@map("organization_invitations")
+}
+
+model OrganizationAddress {
+  id             String      @id @default(uuid()) @db.Uuid
+  organizationId String      @db.Uuid
+  type           AddressType @default(BUSINESS)
+  title          String      @db.VarChar(100)
+  recipient      String?     @db.VarChar(160)
+  phone          String?     @db.VarChar(20)
+  province       String      @db.VarChar(100)
+  city           String      @db.VarChar(100)
+  district       String?     @db.VarChar(100)
+  postalCode     String?     @db.VarChar(20)
+  addressLine    String      @db.VarChar(1000)
+  latitude       Decimal?    @db.Decimal(10, 7)
+  longitude      Decimal?    @db.Decimal(10, 7)
+  isDefault      Boolean     @default(false)
+  createdAt      DateTime @db.Timestamptz(3)    @default(now())
+  updatedAt      DateTime @db.Timestamptz(3)    @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, type])
+  @@map("organization_addresses")
+}
+
+model SellerStore {
+  id               String      @id @default(uuid()) @db.Uuid
+  organizationId   String      @unique @db.Uuid
+  name             String      @db.VarChar(200)
+  slug             String      @unique @db.VarChar(180)
+  description      String?     @db.Text
+  logoKey          String?     @db.VarChar(500)
+  bannerKey        String?     @db.VarChar(500)
+  status           StoreStatus @default(DRAFT)
+  supportPhone     String?     @db.VarChar(20)
+  supportEmail     String?     @db.VarChar(254)
+  preparationDays  Int         @default(1)
+  minimumOrderNote String?     @db.VarChar(500)
+  ratingAverage    Decimal     @default(0) @db.Decimal(3, 2)
+  ratingCount      Int         @default(0)
+  publishedAt      DateTime? @db.Timestamptz(3)
+  createdAt        DateTime @db.Timestamptz(3)    @default(now())
+  updatedAt        DateTime @db.Timestamptz(3)    @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  offers       SellerOffer[]
+  sellerOrders SellerOrder[]
+  settlements  SellerSettlement[]
+
+
+  @@index([status, publishedAt])
+  @@map("seller_stores")
+}
+
+model VerificationCase {
+  id             String             @id @default(uuid()) @db.Uuid
+  organizationId String             @db.Uuid
+  createdById    String             @db.Uuid
+  reviewedById   String?            @db.Uuid
+  type           VerificationType
+  status         VerificationStatus @default(PENDING)
+  referenceCode  String?            @db.VarChar(100)
+  submittedAt    DateTime? @db.Timestamptz(3)
+  reviewedAt     DateTime? @db.Timestamptz(3)
+  expiresAt      DateTime? @db.Timestamptz(3)
+  rejectionReason String?           @db.Text
+  internalNote   String?            @db.Text
+  createdAt      DateTime @db.Timestamptz(3)           @default(now())
+  updatedAt      DateTime @db.Timestamptz(3)           @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  createdBy    User         @relation("VerificationCreator", fields: [createdById], references: [id])
+  reviewedBy   User?        @relation("VerificationReviewer", fields: [reviewedById], references: [id])
+  documents    VerificationDocument[]
+
+  @@index([organizationId, type, status])
+  @@index([status, createdAt])
+  @@map("verification_cases")
+}
+
+model VerificationDocument {
+  id             String   @id @default(uuid()) @db.Uuid
+  caseId         String   @db.Uuid
+  uploadedById   String   @db.Uuid
+  reviewedById   String?  @db.Uuid
+  documentType   String   @db.VarChar(100)
+  storageKey     String   @db.VarChar(1000)
+  originalName   String   @db.VarChar(255)
+  mimeType       String   @db.VarChar(150)
+  fileSize       BigInt
+  checksum       String?  @db.VarChar(128)
+  isApproved     Boolean?
+  reviewNote     String?  @db.Text
+  reviewedAt     DateTime? @db.Timestamptz(3)
+  createdAt      DateTime @db.Timestamptz(3) @default(now())
+
+  verificationCase VerificationCase @relation(fields: [caseId], references: [id], onDelete: Cascade)
+  uploadedBy       User             @relation("DocumentUploader", fields: [uploadedById], references: [id])
+  reviewedBy       User?            @relation("DocumentReviewer", fields: [reviewedById], references: [id])
+
+  @@index([caseId])
+  @@map("verification_documents")
+}
+
+model Category {
+  id          String   @id @default(uuid()) @db.Uuid
+  parentId    String?  @db.Uuid
+  name        String   @db.VarChar(160)
+  nameEn      String?  @db.VarChar(160)
+  slug        String   @unique @db.VarChar(180)
+  description String?  @db.Text
+  seoTitle    String?  @db.VarChar(200)
+  seoDescription String? @db.VarChar(320)
+  iconKey     String?  @db.VarChar(500)
+  imageKey    String?  @db.VarChar(500)
+  sortOrder   Int      @default(0)
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @db.Timestamptz(3) @default(now())
+  updatedAt   DateTime @db.Timestamptz(3) @updatedAt
+
+  parent   Category?  @relation("CategoryTree", fields: [parentId], references: [id], onDelete: Restrict)
+  children Category[] @relation("CategoryTree")
+  products ProductCategory[]
+
+  @@index([parentId, sortOrder])
+  @@index([isActive, sortOrder])
+  @@map("categories")
+}
+
+model Brand {
+  id          String   @id @default(uuid()) @db.Uuid
+  name        String   @db.VarChar(160)
+  slug        String   @unique @db.VarChar(180)
+  description String?  @db.Text
+  originCountry String? @db.VarChar(100)
+  logoKey     String?  @db.VarChar(500)
+  website     String?  @db.VarChar(500)
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @db.Timestamptz(3) @default(now())
+  updatedAt   DateTime @db.Timestamptz(3) @updatedAt
+
+  products Product[]
+
+  @@index([isActive, name])
+  @@map("brands")
+}
+
+model Product {
+  id              String        @id @default(uuid()) @db.Uuid
+  name            String        @db.VarChar(255)
+  slug            String        @unique @db.VarChar(220)
+  shortDescription String?      @db.VarChar(500)
+  description     String?       @db.Text
+  brandId         String?       @db.Uuid
+  baseUnit        ProductUnit   @default(PIECE)
+  status          ProductStatus @default(DRAFT)
+  manufacturer    String?       @db.VarChar(200)
+  originCountry   String?       @db.VarChar(100)
+  barcode         String?       @db.VarChar(100)
+  searchKeywords  String?       @db.Text
+  publishedAt     DateTime? @db.Timestamptz(3)
+  createdAt       DateTime @db.Timestamptz(3)      @default(now())
+  updatedAt       DateTime @db.Timestamptz(3)      @updatedAt
+  deletedAt       DateTime? @db.Timestamptz(3)
+
+  brand       Brand?            @relation(fields: [brandId], references: [id], onDelete: SetNull)
+  categories  ProductCategory[]
+  variants    ProductVariant[]
+  media       ProductMedia[]
+  attributes  ProductAttribute[]
+  offers      SellerOffer[]
+
+  @@index([status, publishedAt])
+  @@index([brandId])
+  @@index([name])
+  @@index([barcode])
+  @@map("products")
+}
+
+model ProductCategory {
+  productId  String   @db.Uuid
+  categoryId String   @db.Uuid
+  isPrimary  Boolean  @default(false)
+  createdAt  DateTime @db.Timestamptz(3) @default(now())
+
+  product  Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  category Category @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+
+  @@id([productId, categoryId])
+  @@index([categoryId])
+  @@map("product_categories")
+}
+
+model ProductVariant {
+  id          String      @id @default(uuid()) @db.Uuid
+  productId   String      @db.Uuid
+  name        String      @db.VarChar(200)
+  sku         String?     @unique @db.VarChar(100)
+  barcode     String?     @db.VarChar(100)
+  unit        ProductUnit
+  netWeight   Decimal?    @db.Decimal(12, 3)
+  weightUnit  ProductUnit?
+  attributes  Json?
+  isDefault   Boolean     @default(false)
+  isActive    Boolean     @default(true)
+  createdAt   DateTime @db.Timestamptz(3)    @default(now())
+  updatedAt   DateTime @db.Timestamptz(3)    @updatedAt
+
+  product Product       @relation(fields: [productId], references: [id], onDelete: Cascade)
+  offers  SellerOffer[]
+
+  @@index([productId, isActive])
+  @@map("product_variants")
+}
+
+model ProductMedia {
+  id         String    @id @default(uuid()) @db.Uuid
+  productId  String    @db.Uuid
+  type       MediaType @default(IMAGE)
+  storageKey String    @db.VarChar(1000)
+  altText    String?   @db.VarChar(255)
+  title      String?   @db.VarChar(255)
+  sortOrder  Int       @default(0)
+  isPrimary  Boolean   @default(false)
+  createdAt  DateTime @db.Timestamptz(3)  @default(now())
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@index([productId, sortOrder])
+  @@map("product_media")
+}
+
+model ProductAttribute {
+  id        String   @id @default(uuid()) @db.Uuid
+  productId String   @db.Uuid
+  name      String   @db.VarChar(120)
+  value     String   @db.VarChar(500)
+  unit      String?  @db.VarChar(50)
+  sortOrder Int      @default(0)
+  createdAt DateTime @db.Timestamptz(3) @default(now())
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@index([productId, sortOrder])
+  @@map("product_attributes")
+}
+
+model SellerOffer {
+  id                String      @id @default(uuid()) @db.Uuid
+  storeId           String      @db.Uuid
+  productId         String      @db.Uuid
+  variantId         String?     @db.Uuid
+  sellerSku         String?     @db.VarChar(100)
+  status            OfferStatus @default(DRAFT)
+  priceType         PriceType   @default(FIXED)
+  currency          String      @default("IRR") @db.VarChar(3)
+  unitPrice         BigInt?
+  minimumQuantity   Decimal     @default(1) @db.Decimal(12, 3)
+  maximumQuantity   Decimal?    @db.Decimal(12, 3)
+  quantityStep      Decimal     @default(1) @db.Decimal(12, 3)
+  preparationDays   Int         @default(1)
+  isNegotiable      Boolean     @default(false)
+  availableFrom     DateTime? @db.Timestamptz(3)
+  availableUntil    DateTime? @db.Timestamptz(3)
+  publishedAt       DateTime? @db.Timestamptz(3)
+  createdAt         DateTime @db.Timestamptz(3)    @default(now())
+  updatedAt         DateTime @db.Timestamptz(3)    @updatedAt
+  deletedAt         DateTime? @db.Timestamptz(3)
+
+  store   SellerStore    @relation(fields: [storeId], references: [id], onDelete: Restrict)
+  product Product        @relation(fields: [productId], references: [id], onDelete: Restrict)
+  variant ProductVariant? @relation(fields: [variantId], references: [id], onDelete: SetNull)
+  priceTiers       OfferPriceTier[]
+  cartItems        CartItem[]
+  orderItems       OrderItem[]
+  inventoryLevels  InventoryLevel[]
+  inventoryLots    InventoryLot[]
+  stockMovements   StockMovement[]
+  reservations     StockReservation[]
+
+  @@unique([storeId, sellerSku])
+  @@index([productId, status])
+  @@index([storeId, status])
+  @@index([status, publishedAt])
+  @@map("seller_offers")
+}
+
+model OfferPriceTier {
+  id             String   @id @default(uuid()) @db.Uuid
+  offerId        String   @db.Uuid
+  minimumQuantity Decimal @db.Decimal(12, 3)
+  maximumQuantity Decimal? @db.Decimal(12, 3)
+  unitPrice      BigInt
+  createdAt      DateTime @db.Timestamptz(3) @default(now())
+  updatedAt      DateTime @db.Timestamptz(3) @updatedAt
+
+  offer SellerOffer @relation(fields: [offerId], references: [id], onDelete: Cascade)
+
+  @@index([offerId, minimumQuantity])
+  @@map("offer_price_tiers")
+}
+
+enum StockMovementType {
+  PURCHASE_RECEIPT
+  SALE
+  RETURN
+  ADJUSTMENT_INCREASE
+  ADJUSTMENT_DECREASE
+  TRANSFER_IN
+  TRANSFER_OUT
+  RESERVATION
+  RESERVATION_RELEASE
+  DAMAGE
+  EXPIRATION
+}
+
+enum StockReservationStatus {
+  ACTIVE
+  CONFIRMED
+  RELEASED
+  EXPIRED
+  CANCELLED
+}
+
+enum WarehouseStatus {
+  ACTIVE
+  INACTIVE
+  CLOSED
+}
+
+model Warehouse {
+  id             String          @id @default(uuid()) @db.Uuid
+  organizationId String          @db.Uuid
+  name           String          @db.VarChar(160)
+  code           String          @db.VarChar(50)
+  description    String?         @db.Text
+  province       String?         @db.VarChar(100)
+  city           String?         @db.VarChar(100)
+  addressLine    String?         @db.VarChar(1000)
+  postalCode     String?         @db.VarChar(20)
+  phone          String?         @db.VarChar(20)
+  status         WarehouseStatus @default(ACTIVE)
+  isDefault      Boolean         @default(false)
+  createdAt      DateTime @db.Timestamptz(3)        @default(now())
+  updatedAt      DateTime @db.Timestamptz(3)        @updatedAt
+  deletedAt      DateTime? @db.Timestamptz(3)
+
+  organization Organization      @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  inventory    InventoryLevel[]
+  lots         InventoryLot[]
+  movements    StockMovement[]
+  reservations StockReservation[]
+
+  @@unique([organizationId, code])
+  @@index([organizationId, status])
+  @@map("warehouses")
+}
+
+model InventoryLevel {
+  id              String   @id @default(uuid()) @db.Uuid
+  warehouseId     String   @db.Uuid
+  offerId          String   @db.Uuid
+  onHandQuantity   Decimal  @default(0) @db.Decimal(14, 3)
+  reservedQuantity Decimal  @default(0) @db.Decimal(14, 3)
+  reorderPoint     Decimal? @db.Decimal(14, 3)
+  updatedAt        DateTime @db.Timestamptz(3) @updatedAt
+  createdAt        DateTime @db.Timestamptz(3) @default(now())
+
+  warehouse Warehouse   @relation(fields: [warehouseId], references: [id], onDelete: Restrict)
+  offer     SellerOffer @relation(fields: [offerId], references: [id], onDelete: Restrict)
+
+  @@unique([warehouseId, offerId])
+  @@index([offerId])
+  @@map("inventory_levels")
+}
+
+model InventoryLot {
+  id                String    @id @default(uuid()) @db.Uuid
+  warehouseId       String    @db.Uuid
+  offerId            String    @db.Uuid
+  lotNumber          String    @db.VarChar(100)
+  supplierLotNumber  String?   @db.VarChar(100)
+  manufactureDate    DateTime? @db.Timestamptz(3)
+  expirationDate     DateTime? @db.Timestamptz(3)
+  receivedAt         DateTime @db.Timestamptz(3)  @default(now())
+  initialQuantity    Decimal   @db.Decimal(14, 3)
+  remainingQuantity  Decimal   @db.Decimal(14, 3)
+  unitCost           BigInt?
+  currency           String    @default("IRR") @db.VarChar(3)
+  qualityNote        String?   @db.Text
+  createdAt          DateTime @db.Timestamptz(3)  @default(now())
+  updatedAt          DateTime @db.Timestamptz(3)  @updatedAt
+
+  warehouse Warehouse      @relation(fields: [warehouseId], references: [id], onDelete: Restrict)
+  offer     SellerOffer    @relation(fields: [offerId], references: [id], onDelete: Restrict)
+  movements   StockMovement[]
+  allocations StockReservationAllocation[]
+
+  @@unique([warehouseId, offerId, lotNumber])
+  @@index([offerId, expirationDate])
+  @@index([warehouseId, expirationDate])
+  @@index([warehouseId, offerId, expirationDate, receivedAt, id], map: "inventory_lots_wh_offer_exp_received_id_idx")
+  @@map("inventory_lots")
+}
+
+model StockMovement {
+  id                String            @id @default(uuid()) @db.Uuid
+  warehouseId       String            @db.Uuid
+  offerId            String            @db.Uuid
+  lotId              String?           @db.Uuid
+  type               StockMovementType
+  quantity           Decimal           @db.Decimal(14, 3)
+  referenceType      String?           @db.VarChar(60)
+  referenceId        String?           @db.VarChar(100)
+  idempotencyKey     String?           @unique @db.VarChar(150)
+  note               String?           @db.Text
+  createdAt          DateTime @db.Timestamptz(3)          @default(now())
+
+  warehouse Warehouse       @relation(fields: [warehouseId], references: [id], onDelete: Restrict)
+  offer     SellerOffer     @relation(fields: [offerId], references: [id], onDelete: Restrict)
+  lot       InventoryLot?   @relation(fields: [lotId], references: [id], onDelete: Restrict)
+
+  @@index([warehouseId, createdAt])
+  @@index([offerId, createdAt])
+  @@index([referenceType, referenceId])
+  @@map("stock_movements")
+}
+
+model StockReservation {
+  id             String                  @id @default(uuid()) @db.Uuid
+  warehouseId    String                  @db.Uuid
+  offerId         String                  @db.Uuid
+  orderItemId     String?                 @db.Uuid
+  idempotencyKey  String                  @unique @db.VarChar(150)
+  quantity        Decimal                 @db.Decimal(14, 3)
+  status          StockReservationStatus  @default(ACTIVE)
+  referenceType   String?                 @db.VarChar(60)
+  referenceId     String?                 @db.VarChar(100)
+  expiresAt       DateTime @db.Timestamptz(3)
+  confirmedAt     DateTime? @db.Timestamptz(3)
+  releasedAt      DateTime? @db.Timestamptz(3)
+  createdAt       DateTime @db.Timestamptz(3)                @default(now())
+  updatedAt       DateTime @db.Timestamptz(3)                @updatedAt
+
+  warehouse Warehouse   @relation(fields: [warehouseId], references: [id], onDelete: Restrict)
+  offer      SellerOffer @relation(fields: [offerId], references: [id], onDelete: Restrict)
+  orderItem  OrderItem?  @relation(fields: [orderItemId], references: [id], onDelete: Restrict)
+  allocations StockReservationAllocation[]
+
+  @@index([orderItemId])
+  @@index([warehouseId, offerId, status])
+  @@index([status, expiresAt])
+  @@index([referenceType, referenceId])
+  @@map("stock_reservations")
+}
+enum PaymentIntentStatus {
+  PENDING
+  PROCESSING
+  SUCCEEDED
+  FAILED
+  CANCELLED
+  EXPIRED
+  REQUIRES_RECONCILIATION
+}
+
+enum PaymentAttemptStatus {
+  INITIATING
+  PENDING
+  VERIFYING
+  SUCCEEDED
+  FAILED
+  CANCELLED
+  EXPIRED
+  UNKNOWN
+}
+
+enum PaymentProvider {
+  ZARINPAL
+}
+
+enum PaymentRefundStatus {
+  REQUESTED
+  APPROVED
+  REJECTED
+  PROCESSING
+  SUCCEEDED
+  FAILED
+  MANUAL_REVIEW
+}
+
+enum PaymentRefundExecutionJobStatus {
+  BLOCKED_PROVIDER_UNCONFIRMED
+  PENDING
+  PROCESSING
+  SUCCEEDED
+  FAILED
+  MANUAL_REVIEW
+}
+
+enum RefundEvidenceSource {
+  PROVIDER_DASHBOARD
+  PROVIDER_SUPPORT_CASE
+  BANK_STATEMENT
+  OTHER
+}
+
+enum RefundProviderObservation {
+  REFUNDED
+  NOT_REFUNDED
+  UNKNOWN
+}
+
+enum RefundEvidenceReviewDecision {
+  ACCEPTED
+  REJECTED
+  NEEDS_MORE_INFO
+}
+
+enum RefundReconciliationMatchDecision {
+  MATCHED
+  MISMATCH
+  NEEDS_REVIEW
+}
+
+enum RefundReconciliationDispositionDecision {
+  FINAL_RECONCILED
+  HOLD
+  ESCALATE
+}
+
+
+
+/// Append-only financial-field comparison of independently accepted refund evidence.
+/// A MATCHED result is an internal reconciliation assessment, never a settlement.
+model PaymentRefundReconciliationMatch {
+  id                   String                             @id @default(uuid()) @db.Uuid
+  evidenceId           String                             @unique @db.Uuid
+  actorUserId          String                             @db.Uuid
+  observedAmountRials  BigInt
+  currency             String                             @db.VarChar(3)
+  providerReference    String                             @db.VarChar(100)
+  decision             RefundReconciliationMatchDecision
+  reason               String                             @db.VarChar(1000)
+  idempotencyKey       String                             @unique @db.VarChar(120)
+  createdAt            DateTime                           @default(now()) @db.Timestamptz(3)
+  evidence             PaymentRefundReconciliationEvidence @relation(fields: [evidenceId], references: [id], onDelete: Restrict)
+
+  @@index([actorUserId, createdAt])
+  @@map("payment_refund_reconciliation_matches")
+}
+
+enum PaymentWebhookStatus {
+  RECEIVED
+  PROCESSING
+  PROCESSED
+  FAILED
+  IGNORED
+}
+
+enum PaymentReconciliationJobStatus {
+  PENDING
+  PROCESSING
+  COMPLETED
+  MANUAL_REVIEW
+  DEAD_LETTER
+}
+
+enum CartStatus {
+  ACTIVE
+  CONVERTED
+  ABANDONED
+  EXPIRED
+}
+
+enum OrderStatus {
+  PENDING_CONFIRMATION
+  CONFIRMED
+  PROCESSING
+  PARTIALLY_SHIPPED
+  SHIPPED
+  PARTIALLY_COMPLETED
+  COMPLETED
+  CANCELLED
+  REJECTED
+}
+
+enum SellerOrderStatus {
+  PENDING_CONFIRMATION
+  CONFIRMED
+  PROCESSING
+  READY_TO_SHIP
+  SHIPPED
+  DELIVERED
+  COMPLETED
+  CANCELLED
+  REJECTED
+}
+
+model Cart {
+  id                  String     @id @default(uuid()) @db.Uuid
+  buyerOrganizationId String     @db.Uuid
+  createdByUserId     String     @db.Uuid
+  name                String?    @db.VarChar(160)
+  status              CartStatus @default(ACTIVE)
+  currency            String     @default("IRR") @db.VarChar(3)
+  expiresAt           DateTime? @db.Timestamptz(3)
+  convertedAt         DateTime? @db.Timestamptz(3)
+  createdAt           DateTime @db.Timestamptz(3)   @default(now())
+  updatedAt           DateTime @db.Timestamptz(3)   @updatedAt
+
+  buyerOrganization Organization @relation(fields: [buyerOrganizationId], references: [id], onDelete: Restrict)
+  createdByUser     User         @relation(fields: [createdByUserId], references: [id], onDelete: Restrict)
+  items             CartItem[]
+
+  @@index([buyerOrganizationId, status, updatedAt])
+  @@index([createdByUserId, status])
+  @@map("carts")
+}
+
+model CartItem {
+  id             String   @id @default(uuid()) @db.Uuid
+  cartId         String   @db.Uuid
+  offerId        String   @db.Uuid
+  quantity       Decimal  @db.Decimal(14, 3)
+  note           String?  @db.VarChar(500)
+  priceSnapshot  BigInt?
+  currency       String   @default("IRR") @db.VarChar(3)
+  addedAt        DateTime @db.Timestamptz(3) @default(now())
+  updatedAt      DateTime @db.Timestamptz(3) @updatedAt
+
+  cart  Cart        @relation(fields: [cartId], references: [id], onDelete: Cascade)
+  offer SellerOffer @relation(fields: [offerId], references: [id], onDelete: Restrict)
+
+  @@unique([cartId, offerId])
+  @@index([offerId])
+  @@map("cart_items")
+}
+
+model Order {
+  id                       String      @id @default(uuid()) @db.Uuid
+  orderNumber              String      @unique @db.VarChar(40)
+  buyerOrganizationId      String      @db.Uuid
+  createdByUserId          String      @db.Uuid
+  sourceCartId             String?     @db.Uuid
+  status                   OrderStatus @default(PENDING_CONFIRMATION)
+  currency                 String      @default("IRR") @db.VarChar(3)
+  subtotalAmount           BigInt      @default(0)
+  discountAmount           BigInt      @default(0)
+  shippingAmount           BigInt      @default(0)
+  taxAmount                BigInt      @default(0)
+  totalAmount              BigInt      @default(0)
+  shippingAddressSnapshot  Json
+  billingAddressSnapshot   Json?
+  customerNote             String?     @db.Text
+  checkoutIdempotencyKey   String      @db.VarChar(120)
+  placedAt                 DateTime @db.Timestamptz(3)    @default(now())
+  confirmedAt              DateTime? @db.Timestamptz(3)
+  completedAt              DateTime? @db.Timestamptz(3)
+  cancelledAt              DateTime? @db.Timestamptz(3)
+  createdAt                DateTime @db.Timestamptz(3)    @default(now())
+  updatedAt                DateTime @db.Timestamptz(3)    @updatedAt
+
+  buyerOrganization Organization @relation(fields: [buyerOrganizationId], references: [id], onDelete: Restrict)
+  createdByUser     User         @relation("OrderCreator", fields: [createdByUserId], references: [id], onDelete: Restrict)
+  sellerOrders      SellerOrder[]
+  settlements       SellerSettlement[]
+  statusHistory     OrderStatusHistory[]
+  paymentIntent     PaymentIntent?
+
+  @@unique([buyerOrganizationId, checkoutIdempotencyKey])
+  @@index([buyerOrganizationId, status, createdAt])
+  @@index([createdByUserId, createdAt])
+  @@index([status, createdAt])
+  @@map("orders")
+}
+
+model SellerOrder {
+  id                String           @id @default(uuid()) @db.Uuid
+  orderId           String           @db.Uuid
+  storeId           String           @db.Uuid
+  sellerOrderNumber String           @unique @db.VarChar(45)
+  status            SellerOrderStatus @default(PENDING_CONFIRMATION)
+  currency          String           @default("IRR") @db.VarChar(3)
+  subtotalAmount    BigInt           @default(0)
+  discountAmount    BigInt           @default(0)
+  shippingAmount    BigInt           @default(0)
+  taxAmount         BigInt           @default(0)
+  totalAmount       BigInt           @default(0)
+  sellerNote        String?          @db.Text
+  confirmedAt       DateTime? @db.Timestamptz(3)
+  shippedAt         DateTime? @db.Timestamptz(3)
+  deliveredAt       DateTime? @db.Timestamptz(3)
+  completedAt       DateTime? @db.Timestamptz(3)
+  cancelledAt       DateTime? @db.Timestamptz(3)
+  createdAt         DateTime @db.Timestamptz(3)         @default(now())
+  updatedAt         DateTime @db.Timestamptz(3)         @updatedAt
+
+  order Order      @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  store SellerStore @relation(fields: [storeId], references: [id], onDelete: Restrict)
+  items OrderItem[]
+  statusHistory SellerOrderStatusHistory[]
+  settlement SellerSettlement?
+
+  @@unique([orderId, storeId])
+  @@index([storeId, status, createdAt])
+  @@index([orderId, status])
+  @@map("seller_orders")
+}
+
+model SellerOrderStatusHistory {
+  id            String            @id @default(uuid()) @db.Uuid
+  sellerOrderId String            @db.Uuid
+  fromStatus    SellerOrderStatus?
+  toStatus      SellerOrderStatus
+  reason        String?           @db.VarChar(500)
+  changedBy     String?           @db.Uuid
+  createdAt     DateTime          @default(now()) @db.Timestamptz(3)
+
+  sellerOrder SellerOrder @relation(fields: [sellerOrderId], references: [id], onDelete: Restrict)
+
+  @@index([sellerOrderId, createdAt], map: "seller_order_status_history_order_created_idx")
+  @@index([toStatus, createdAt], map: "seller_order_status_history_target_created_idx")
+  @@map("seller_order_status_history")
+}
+
+model OrderItem {
+  id                 String   @id @default(uuid()) @db.Uuid
+  sellerOrderId      String   @db.Uuid
+  offerId            String   @db.Uuid
+  productTitle       String   @db.VarChar(300)
+  variantTitle       String?  @db.VarChar(200)
+  sellerSku          String?  @db.VarChar(100)
+  productUnit        String   @db.VarChar(40)
+  quantity           Decimal  @db.Decimal(14, 3)
+  unitPrice          BigInt
+  discountAmount     BigInt    @default(0)
+  taxAmount          BigInt    @default(0)
+  lineTotalAmount    BigInt
+  currency           String    @default("IRR") @db.VarChar(3)
+  productSnapshot    Json?
+  variantSnapshot    Json?
+  createdAt          DateTime @db.Timestamptz(3)  @default(now())
+
+  sellerOrder SellerOrder @relation(fields: [sellerOrderId], references: [id], onDelete: Restrict)
+  offer            SellerOffer @relation(fields: [offerId], references: [id], onDelete: Restrict)
+  stockReservations StockReservation[]
+
+  @@index([sellerOrderId])
+  @@index([offerId])
+  @@map("order_items")
+}
+
+model OrderStatusHistory {
+  id          String      @id @default(uuid()) @db.Uuid
+  orderId     String      @db.Uuid
+  fromStatus  OrderStatus?
+  toStatus    OrderStatus
+  reason      String?     @db.VarChar(500)
+  note        String?     @db.Text
+  changedBy   String?     @db.Uuid
+  createdAt   DateTime @db.Timestamptz(3)    @default(now())
+
+  order Order @relation(fields: [orderId], references: [id], onDelete: Restrict)
+
+  @@index([orderId, createdAt])
+  @@index([toStatus, createdAt])
+  @@map("order_status_history")
+}
+model StockReservationAllocation {
+  id            String   @id @default(uuid()) @db.Uuid
+  reservationId String   @db.Uuid
+  lotId         String   @db.Uuid
+  quantity      Decimal  @db.Decimal(14, 3)
+  createdAt     DateTime @db.Timestamptz(3) @default(now())
+
+  reservation StockReservation @relation(fields: [reservationId], references: [id], onDelete: Restrict)
+  lot         InventoryLot     @relation(fields: [lotId], references: [id], onDelete: Restrict)
+
+  @@unique([reservationId, lotId])
+  @@index([lotId])
+  @@map("stock_reservation_allocations")
+}
+model AuthLoginAttempt {
+  bucketKey       String   @id @db.VarChar(64)
+  windowStartedAt DateTime @db.Timestamptz(3)
+  attempts        Int      @default(0)
+  updatedAt       DateTime @db.Timestamptz(3) @updatedAt
+
+  @@index([updatedAt])
+  @@map("auth_login_attempts")
+}
+
+
+/// One immutable amount snapshot per buyer order. Retries create new attempts.
+model PaymentIntent {
+  id              String               @id @default(uuid()) @db.Uuid
+  orderId         String               @unique @db.Uuid
+  amountRials     BigInt
+  currency        String               @default("IRR") @db.VarChar(3)
+  status          PaymentIntentStatus  @default(PENDING)
+  idempotencyKey  String               @unique @db.VarChar(120)
+  expiresAt       DateTime?            @db.Timestamptz(3)
+  succeededAt     DateTime?            @db.Timestamptz(3)
+  createdAt       DateTime             @default(now()) @db.Timestamptz(3)
+  updatedAt       DateTime             @updatedAt @db.Timestamptz(3)
+
+  order    Order            @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  attempts PaymentAttempt[]
+
+  @@index([status, expiresAt])
+  @@map("payment_intents")
+}
+
+/// A provider call attempt. Provider authority and reference are unique per provider.
+model PaymentAttempt {
+  id                 String               @id @default(uuid()) @db.Uuid
+  paymentIntentId    String               @db.Uuid
+  provider           PaymentProvider
+  idempotencyKey     String               @unique @db.VarChar(120)
+  status             PaymentAttemptStatus @default(INITIATING)
+  amountRials        BigInt
+  currency           String               @default("IRR") @db.VarChar(3)
+  authority          String?              @db.VarChar(80)
+  providerReferenceId String?             @db.VarChar(80)
+  failureCode        String?              @db.VarChar(100)
+  requestedAt        DateTime?            @db.Timestamptz(3)
+  verifiedAt         DateTime?            @db.Timestamptz(3)
+  createdAt          DateTime             @default(now()) @db.Timestamptz(3)
+  updatedAt          DateTime             @updatedAt @db.Timestamptz(3)
+
+  paymentIntent PaymentIntent  @relation(fields: [paymentIntentId], references: [id], onDelete: Restrict)
+  session       PaymentSession?
+  reconciliationJob PaymentReconciliationJob?
+  refundRequests PaymentRefundRequest[]
+
+  @@unique([provider, authority])
+  @@unique([provider, providerReferenceId])
+  @@index([paymentIntentId, createdAt])
+  @@index([provider, status, createdAt])
+  @@map("payment_attempts")
+}
+
+/// Durable browser redirect session; never authoritative proof of payment.
+model PaymentSession {
+  id          String    @id @default(uuid()) @db.Uuid
+  attemptId   String    @unique @db.Uuid
+  redirectUrl String    @db.VarChar(2000)
+  expiresAt   DateTime  @db.Timestamptz(3)
+  consumedAt  DateTime? @db.Timestamptz(3)
+  createdAt   DateTime  @default(now()) @db.Timestamptz(3)
+
+  attempt PaymentAttempt @relation(fields: [attemptId], references: [id], onDelete: Restrict)
+
+  @@index([expiresAt])
+  @@map("payment_sessions")
+}
+
+/// Idempotent inbox for provider callbacks. Raw payload is retained for reconciliation.
+model PaymentWebhookInbox {
+  id             String               @id @default(uuid()) @db.Uuid
+  provider       PaymentProvider
+  eventKey       String               @db.VarChar(160)
+  authority      String?              @db.VarChar(80)
+  payload        Json
+  status         PaymentWebhookStatus @default(RECEIVED)
+  processingTries Int                 @default(0)
+  receivedAt     DateTime             @default(now()) @db.Timestamptz(3)
+  processedAt    DateTime?            @db.Timestamptz(3)
+  lastError      String?              @db.VarChar(500)
+  updatedAt      DateTime             @updatedAt @db.Timestamptz(3)
+
+  @@unique([provider, eventKey])
+  @@index([status, receivedAt])
+  @@index([provider, authority])
+  @@map("payment_webhook_inbox")
+}
+
+
+/// Durable retry queue for ambiguous provider verification outcomes.
+model PaymentReconciliationJob {
+  id           String                         @id @default(uuid()) @db.Uuid
+  attemptId    String                         @unique @db.Uuid
+  status       PaymentReconciliationJobStatus @default(PENDING)
+  availableAt  DateTime                       @default(now()) @db.Timestamptz(3)
+  leaseToken   String?                        @db.VarChar(64)
+  leaseUntil   DateTime?                      @db.Timestamptz(3)
+  providerReferenceId String?                 @db.VarChar(80)
+  tries        Int                            @default(0)
+  lastError    String?                        @db.VarChar(500)
+  completedAt  DateTime?                      @db.Timestamptz(3)
+  createdAt    DateTime                       @default(now()) @db.Timestamptz(3)
+  updatedAt    DateTime                       @updatedAt @db.Timestamptz(3)
+
+  attempt PaymentAttempt @relation(fields: [attemptId], references: [id], onDelete: Restrict)
+
+  @@index([status, availableAt])
+  @@index([status, leaseUntil])
+  @@map("payment_reconciliation_jobs")
+}
+
+
+/// Append-only audit trail for privileged payment reconciliation actions.
+model PaymentAuditEvent {
+  id          String   @id @default(uuid()) @db.Uuid
+  attemptId   String   @db.Uuid
+  actorUserId String   @db.Uuid
+  action      String   @db.VarChar(80)
+  reason      String   @db.VarChar(1000)
+  metadata    Json?
+  createdAt   DateTime @default(now()) @db.Timestamptz(3)
+
+  @@index([attemptId, createdAt])
+  @@index([actorUserId, createdAt])
+  @@map("payment_audit_events")
+}
+
+
+/// Refund request and approval record. Provider execution is deliberately separate.
+model PaymentRefundRequest {
+  id                       String              @id @default(uuid()) @db.Uuid
+  attemptId                String              @db.Uuid
+  amountRials              BigInt
+  currency                 String              @default("IRR") @db.VarChar(3)
+  status                   PaymentRefundStatus @default(REQUESTED)
+  idempotencyKey           String              @unique @db.VarChar(120)
+  reason                   String              @db.VarChar(1000)
+  requestedByUserId        String              @db.Uuid
+  decidedByUserId          String?             @db.Uuid
+  decisionReason           String?             @db.VarChar(1000)
+  providerRefundReference  String?             @db.VarChar(100)
+  requestedAt              DateTime            @default(now()) @db.Timestamptz(3)
+  decidedAt                DateTime?           @db.Timestamptz(3)
+  completedAt              DateTime?           @db.Timestamptz(3)
+  createdAt                DateTime            @default(now()) @db.Timestamptz(3)
+  updatedAt                DateTime            @updatedAt @db.Timestamptz(3)
+
+  attempt PaymentAttempt @relation(fields: [attemptId], references: [id], onDelete: Restrict)
+  executionJob PaymentRefundExecutionJob?
+
+  @@index([attemptId, status, requestedAt])
+  @@index([status, requestedAt])
+  @@map("payment_refund_requests")
+}
+
+
+/// Durable execution intent. Jobs remain blocked until the merchant's provider refund API is explicitly configured and verified.
+model PaymentRefundExecutionJob {
+  id                String                           @id @default(uuid()) @db.Uuid
+  refundRequestId   String                           @unique @db.Uuid
+  status            PaymentRefundExecutionJobStatus  @default(BLOCKED_PROVIDER_UNCONFIRMED)
+  provider          PaymentProvider                  @default(ZARINPAL)
+  attempts          Int                              @default(0)
+  availableAt       DateTime                         @default(now()) @db.Timestamptz(3)
+  leaseToken        String?                          @db.Uuid
+  leaseUntil        DateTime?                        @db.Timestamptz(3)
+  lastError         String?                          @db.VarChar(500)
+  providerReference String?                          @db.VarChar(100)
+  createdAt         DateTime                         @default(now()) @db.Timestamptz(3)
+  updatedAt         DateTime                         @updatedAt @db.Timestamptz(3)
+  completedAt       DateTime?                        @db.Timestamptz(3)
+  refundRequest     PaymentRefundRequest              @relation(fields: [refundRequestId], references: [id], onDelete: Restrict)
+  reconciliationEvidence PaymentRefundReconciliationEvidence[]
+
+  @@index([status, availableAt])
+  @@index([status, leaseUntil])
+  @@map("payment_refund_execution_jobs")
+}
+
+
+/// Append-only evidence observations recorded during manual refund reconciliation.
+/// Observations never mutate refund/job financial state by themselves.
+model PaymentRefundReconciliationEvidence {
+  id                String                    @id @default(uuid()) @db.Uuid
+  executionJobId    String                    @db.Uuid
+  actorUserId       String                    @db.Uuid
+  source            RefundEvidenceSource
+  observation       RefundProviderObservation
+  evidenceReference String                    @db.VarChar(160)
+  reason            String                    @db.VarChar(1000)
+  idempotencyKey    String                    @unique @db.VarChar(120)
+  createdAt         DateTime                  @default(now()) @db.Timestamptz(3)
+  executionJob      PaymentRefundExecutionJob  @relation(fields: [executionJobId], references: [id], onDelete: Restrict)
+  review            PaymentRefundReconciliationReview?
+  amountMatch       PaymentRefundReconciliationMatch?
+  disposition       PaymentRefundReconciliationDisposition?
+
+  @@index([executionJobId, createdAt])
+  @@index([actorUserId, createdAt])
+  @@map("payment_refund_reconciliation_evidence")
+}
+
+
+/// Independent, append-only second-person review of a manually collected refund observation.
+/// A review never mutates the refund amount, request status, execution job, or provider state.
+model PaymentRefundReconciliationReview {
+  id             String                         @id @default(uuid()) @db.Uuid
+  evidenceId     String                         @unique @db.Uuid
+  actorUserId    String                         @db.Uuid
+  decision       RefundEvidenceReviewDecision
+  reason         String                         @db.VarChar(1000)
+  idempotencyKey String                         @unique @db.VarChar(120)
+  createdAt      DateTime                       @default(now()) @db.Timestamptz(3)
+  evidence       PaymentRefundReconciliationEvidence @relation(fields: [evidenceId], references: [id], onDelete: Restrict)
+
+  @@index([actorUserId, createdAt])
+  @@map("payment_refund_reconciliation_reviews")
+}
+
+
+/// Final internal operational disposition after independent evidence review and amount matching.
+/// It is not a provider settlement confirmation and never changes financial state.
+model PaymentRefundReconciliationDisposition {
+  id             String                                  @id @default(uuid()) @db.Uuid
+  evidenceId     String                                  @unique @db.Uuid
+  actorUserId    String                                  @db.Uuid
+  decision       RefundReconciliationDispositionDecision
+  reason         String                                  @db.VarChar(1000)
+  idempotencyKey String                                  @unique @db.VarChar(120)
+  createdAt      DateTime                                @default(now()) @db.Timestamptz(3)
+  evidence       PaymentRefundReconciliationEvidence     @relation(fields: [evidenceId], references: [id], onDelete: Restrict)
+
+  @@index([actorUserId, createdAt])
+  @@map("payment_refund_reconciliation_dispositions")
+}
+
+/// Financial snapshot and payout tracking per seller order. Amounts are stored in IRR rial.
+model SellerSettlement {
+  id                  String   @id @default(uuid()) @db.Uuid
+  sellerOrderId       String   @unique @db.Uuid
+  orderId             String   @db.Uuid
+  storeId             String   @db.Uuid
+  currency            String   @default("IRR") @db.VarChar(3)
+  grossAmountRials    BigInt
+  commissionBps       Int
+  commissionRials     BigInt
+  netAmountRials      BigInt
+  status              String   @default("READY") @db.VarChar(20)
+  payoutReference     String?  @db.VarChar(160)
+  payoutNote          String?  @db.VarChar(1000)
+  createdByUserId     String?  @db.Uuid
+  paidByUserId        String?  @db.Uuid
+  paidAt              DateTime? @db.Timestamptz(3)
+  createdAt           DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt           DateTime @updatedAt
+
+  sellerOrder SellerOrder @relation(fields: [sellerOrderId], references: [id], onDelete: Restrict)
+  order       Order       @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  store       SellerStore @relation(fields: [storeId], references: [id], onDelete: Restrict)
+
+  @@index([status, createdAt])
+  @@index([storeId, status, createdAt])
+  @@index([orderId])
+  @@map("seller_settlements")
+}

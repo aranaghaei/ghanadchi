@@ -1,0 +1,32 @@
+node_modules/
+dist/
+.next/
+out/
+build/
+coverage/
+.turbo/
+.vercel/
+.cache/
+.tmp/
+temp/
+
+.env
+.env.*
+!.env.example
+
+*.log
+*.tsbuildinfo
+.DS_Store
+Thumbs.db
+*.pem
+
+# Local databases and backups
+*.sqlite
+*.sqlite3
+*.db
+*.dump
+*.bak
+
+# Test and generated reports
+playwright-report/
+test-results/

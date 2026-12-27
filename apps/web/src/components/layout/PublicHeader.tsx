@@ -1,0 +1,109 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useState } from "react";
+import { buttonClasses } from "@/components/ui/Button";
+import { BrandLogo } from "@/components/brand/BrandLogo";
+import { Drawer } from "@/components/ui/Overlay";
+import { PUBLIC_MAIN_NAV, PUBLIC_SECONDARY_NAV } from "@/lib/nav/routes";
+import { useDemoStore } from "@/lib/state/demo-store";
+import styles from "./layout.module.css";
+
+export function PublicHeader() {
+  const pathname = usePathname();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const { cartCount, compare } = useDemoStore();
+
+  return (
+    <>
+      <div className={styles.topbar}>بزرگترین بازار تخصصی خرید عمده مواد اولیه و ملزومات قنادی در ایران</div>
+      <header className={styles.header}>
+        <div className={styles.headerInner}>
+          <BrandLogo size="header" priority />
+
+          <form action="/search" className={styles.headerSearch} role="search">
+            <label htmlFor="header-search" className="sr-only">جست‌وجوی کالا، برند یا تأمین‌کننده</label>
+            <div className={styles.headerSearchBox}>
+              <input
+                id="header-search"
+                name="q"
+                type="search"
+                placeholder="نام کالا، برند یا تأمین‌کننده را جست‌وجو کنید..."
+              />
+              <button type="submit" className={styles.headerSearchButton}>
+                جست‌وجو
+              </button>
+            </div>
+          </form>
+
+          <div className={styles.headerActions}>
+            <Link href="/cart" className={styles.headerIconLink}>
+              سبد
+              {cartCount > 0 && <span className={styles.countPill}>{cartCount}</span>}
+            </Link>
+            <Link href="/compare" className={styles.headerIconLink}>
+              مقایسه
+              {compare.length > 0 && <span className={styles.countPill}>{compare.length}</span>}
+            </Link>
+            <div className={styles.headerCta}>
+              <Link href="/login" className={[buttonClasses("ghost", "sm"), styles.headerCtaLogin].join(" ")}>
+                ورود
+              </Link>
+              <Link
+                href="/seller/register"
+                className={[buttonClasses("primary", "sm"), styles.headerCtaSeller].join(" ")}
+              >
+                فروش در قنادچی
+              </Link>
+            </div>
+            <button
+              type="button"
+              className={styles.mobileMenuButton}
+              onClick={() => setMenuOpen(true)}
+              aria-label="باز کردن فهرست منو"
+              aria-expanded={menuOpen}
+            >
+              ☰
+            </button>
+          </div>
+        </div>
+
+        <nav className={styles.navBar} aria-label="منوی اصلی بازار">
+          <div className={styles.navInner}>
+            {PUBLIC_MAIN_NAV.map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={[styles.navLink, pathname === item.href ? styles.navLinkActive : ""]
+                  .filter(Boolean)
+                  .join(" ")}
+                aria-current={pathname === item.href ? "page" : undefined}
+              >
+                {item.label}
+              </Link>
+            ))}
+            <Link href="/help" className={[styles.navLink, styles.navAccent].join(" ")}>
+              مرکز راهنمایی
+            </Link>
+          </div>
+        </nav>
+      </header>
+
+      <Drawer open={menuOpen} title="منوی قنادچی" onClose={() => setMenuOpen(false)}>
+        <nav className={styles.mobileNavList} aria-label="منوی موبایل">
+          {[...PUBLIC_MAIN_NAV, ...PUBLIC_SECONDARY_NAV].map((item) => (
+            <Link key={item.href} href={item.href} onClick={() => setMenuOpen(false)}>
+              {item.label}
+            </Link>
+          ))}
+          <Link href="/buyer" onClick={() => setMenuOpen(false)}>پنل خریدار</Link>
+          <Link href="/seller" onClick={() => setMenuOpen(false)}>پنل تأمین‌کننده</Link>
+          <Link href="/admin" onClick={() => setMenuOpen(false)}>پنل مدیریت</Link>
+          <Link href="/login" onClick={() => setMenuOpen(false)}>ورود به حساب</Link>
+          <Link href="/seller/register" onClick={() => setMenuOpen(false)}>فروش در قنادچی</Link>
+        </nav>
+      </Drawer>
+    </>
+  );
+}

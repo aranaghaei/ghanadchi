@@ -1,0 +1,255 @@
+/* Shared data table surface — dense, sortable, paginated and RTL-first. */
+
+.wrap {
+  display: grid;
+  gap: 0;
+  min-width: 0;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-subtle);
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  flex: 1 1 18rem;
+  min-width: 0;
+}
+
+.search {
+  flex: 1 1 12rem;
+  max-width: 20rem;
+}
+
+.statusSelect {
+  min-width: min(10rem, 100%);
+}
+
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-xs);
+  color: var(--foreground-muted);
+}
+
+.toggle {
+  padding: 0.25rem 0.6rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--foreground-muted);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  transition: background-color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
+}
+
+.toggle:hover {
+  border-color: var(--copper);
+  color: var(--brand-dark);
+}
+
+.toggleActive,
+.toggleActive:hover {
+  background: var(--brand);
+  border-color: var(--brand);
+  color: #fff;
+}
+
+.extraActions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.scroll {
+  width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+  text-align: start;
+}
+
+.table th,
+.table td {
+  padding: 0.7rem 0.9rem;
+  border-bottom: 1px solid var(--border);
+  text-align: start;
+  vertical-align: middle;
+}
+
+.table thead th {
+  background: var(--surface);
+  color: var(--foreground-muted);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  white-space: nowrap;
+  border-bottom: 1px solid var(--border-strong);
+}
+
+.table tbody tr {
+  transition: background-color var(--dur-fast) var(--ease);
+}
+
+.table tbody tr:hover {
+  background: var(--surface-subtle);
+}
+
+.table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.numeric {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.compact .table th,
+.compact .table td {
+  padding-block: 0.4rem;
+  font-size: var(--text-xs);
+}
+
+.sortButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.15rem 0.2rem;
+  border: 0;
+  border-radius: var(--radius-xs);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  transition: color var(--dur-fast) var(--ease), background-color var(--dur-fast) var(--ease);
+}
+
+.sortButton:hover {
+  background: var(--brand-soft);
+  color: var(--brand-dark);
+}
+
+.sortActive {
+  color: var(--copper-dark);
+}
+
+.sortIndicator {
+  font-size: 0.72rem;
+  line-height: 1;
+}
+
+.rowActions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-1);
+  white-space: nowrap;
+}
+
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-inline: var(--space-4);
+}
+
+.footerNote {
+  font-size: var(--text-xs);
+  color: var(--foreground-muted);
+}
+
+.emptyInline {
+  padding: var(--space-6) var(--space-4);
+  text-align: center;
+  color: var(--foreground-muted);
+  font-size: var(--text-sm);
+}
+
+/* Mobile table strategy: cards with labeled fields instead of cramped horizontal scrolling. */
+@media (max-width: 47.99rem) {
+  .toolbar {
+    padding: var(--space-3);
+  }
+  .search {
+    max-width: none;
+  }
+  .scroll {
+    overflow-x: visible;
+  }
+  .table,
+  .table tbody,
+  .table tr,
+  .table td {
+    display: block;
+    width: 100%;
+  }
+  .table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+  }
+  .table tbody tr {
+    display: grid;
+    gap: 0.15rem;
+    padding: var(--space-3);
+    border-bottom: 1px solid var(--border);
+  }
+  .table tbody tr:hover {
+    background: var(--surface-subtle);
+  }
+  .table td {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding: 0.25rem 0;
+    border-bottom: 0;
+    text-align: end;
+  }
+  .table td::before {
+    content: attr(data-label);
+    flex: 0 0 auto;
+    color: var(--foreground-muted);
+    font-size: var(--text-xs);
+    font-weight: 700;
+    text-align: start;
+  }
+  .table td:empty::before {
+    content: none;
+  }
+  .numeric {
+    text-align: end;
+  }
+  .rowActions {
+    justify-content: flex-end;
+    padding-block-start: var(--space-2);
+    border-top: 1px dashed var(--border);
+  }
+  .footer {
+    padding-inline: var(--space-3);
+  }
+}

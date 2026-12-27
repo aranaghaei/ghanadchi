@@ -1,0 +1,43 @@
+﻿import type { Metadata } from "next";
+import localFont from "next/font/local";
+import { DemoStoreProvider } from "@/lib/state/demo-store";
+import { ToastProvider } from "@/components/ui/Toast";
+import "./globals.css";
+
+const vazirmatn = localFont({
+  src: "../../public/fonts/Vazirmatn-Variable.woff2",
+  variable: "--font-vazirmatn",
+  display: "swap",
+  weight: "100 900",
+});
+
+export const metadata: Metadata = {
+  title: {
+    default: "قنادچی | بازار عمده‌فروشی مواد اولیه قنادی",
+    template: "%s | قنادچی",
+  },
+  description:
+    "بازار تخصصی عمده‌فروشی مواد اولیه، ابزار و ملزومات قنادی، شیرینی‌پزی و نانوایی در ایران.",
+  applicationName: "قنادچی",
+  metadataBase: new URL("https://ghanadchi.ir"),
+  openGraph: {
+    type: "website",
+    locale: "fa_IR",
+    siteName: "قنادچی",
+    title: "قنادچی | بازار عمده‌فروشی مواد اولیه قنادی",
+    description:
+      "بازار تخصصی ارتباط تأمین‌کنندگان و خریداران حرفه‌ای صنعت قنادی و شیرینی‌پزی ایران.",
+  },
+};
+
+export default function RootLayout({ children }: LayoutProps<"/">) {
+  return (
+    <html lang="fa" dir="rtl" className={vazirmatn.variable}>
+      <body>
+        <ToastProvider>
+          <DemoStoreProvider>{children}</DemoStoreProvider>
+        </ToastProvider>
+      </body>
+    </html>
+  );
+}

@@ -1,0 +1,14 @@
+import { Module } from '@nestjs/common';
+import { AuthModule } from '../auth/auth.module.js';
+import { PlatformPermissionsGuard } from '../admin/security/platform-permissions.guard.js';
+import { CategoryService } from './application/category.service.js';
+import { AdminCategoryController, PublicCategoryController } from './presentation/category.controller.js';
+import { SellerProductController } from './presentation/seller-product.controller.js';
+
+@Module({
+  imports: [AuthModule],
+  controllers: [PublicCategoryController, AdminCategoryController, SellerProductController],
+  providers: [CategoryService, PlatformPermissionsGuard],
+  exports: [CategoryService],
+})
+export class CatalogModule {}

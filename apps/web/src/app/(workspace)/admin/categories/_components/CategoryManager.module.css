@@ -1,0 +1,141 @@
+/* Layout-only styles; controls and feedback use the shared UI library. */
+
+.manager {
+  display: grid;
+  gap: var(--space-5);
+  color: var(--foreground);
+}
+
+.managerTop {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.managerTitle {
+  font-size: var(--text-lg);
+  font-weight: 700;
+}
+
+.managerSubtitle {
+  display: block;
+  margin-block-start: var(--space-1);
+  font-size: var(--text-xs);
+  color: var(--foreground-muted);
+}
+
+.form {
+  display: grid;
+  gap: var(--space-4);
+  padding: var(--space-5);
+  border: 1px solid var(--border);
+  border-top: 2px solid var(--admin-accent, var(--brand-dark));
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+
+.formHeading {
+  margin: 0;
+  font-size: var(--text-lg);
+  font-weight: 700;
+}
+
+.formGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr));
+  gap: var(--space-3) var(--space-4);
+}
+
+.formFull {
+  grid-column: 1 / -1;
+}
+
+.checkboxLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.checkboxLabel input {
+  width: 1.05rem;
+  height: 1.05rem;
+  accent-color: var(--admin-accent, var(--brand-dark));
+}
+
+.formActions {
+  display: flex;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+  padding-block-start: var(--space-2);
+  border-top: 1px solid var(--border);
+}
+
+.tree {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.treeHeading {
+  margin: 0;
+  font-size: var(--text-lg);
+  font-weight: 700;
+}
+
+.row {
+  display: grid;
+  gap: 0.65rem;
+  padding: var(--space-4);
+  border: 1px solid var(--border);
+  border-inline-start: 2px solid var(--admin-accent, var(--brand-dark));
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+
+.rowHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.rowName {
+  font-size: var(--text-sm);
+  font-weight: 700;
+}
+
+.rowMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-block-start: 0.35rem;
+  font-size: var(--text-xs);
+  color: var(--foreground-subtle);
+}
+
+.rowSlug {
+  direction: ltr;
+  unicode-bidi: isolate;
+  font-variant-numeric: tabular-nums;
+}
+
+.rowActions {
+  display: flex;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+@media (max-width: 640px) {
+  .row {
+    margin-inline-start: 0 !important;
+  }
+  .form {
+    padding: var(--space-4);
+  }
+}

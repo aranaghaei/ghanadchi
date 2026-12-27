@@ -1,0 +1,14 @@
+import { Module } from '@nestjs/common';
+import { AuthModule } from '../auth/auth.module.js';
+import { OrganizationSecurityModule } from '../organizations/security/organization-security.module.js';
+import { CancelOrderService } from './application/services/cancel-order.service.js';
+import { BuyerOrdersController } from './presentation/buyer-orders.controller.js';
+import { CancelOrderController } from './presentation/cancel-order.controller.js';
+import { SellerOrdersController } from './presentation/seller-orders.controller.js';
+
+@Module({
+  imports: [AuthModule, OrganizationSecurityModule],
+  controllers: [BuyerOrdersController, CancelOrderController, SellerOrdersController],
+  providers: [CancelOrderService],
+})
+export class OrdersModule {}

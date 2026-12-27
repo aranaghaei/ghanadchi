@@ -1,0 +1,133 @@
+/* Art-directed ingredient specimen plates — consistent, lightweight, ready for product photography. */
+
+.plate {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  min-height: inherit;
+  padding: var(--space-3);
+  overflow: hidden;
+  background: var(--specimen-bg, var(--surface-muted));
+  color: var(--specimen-ink, var(--copper-dark));
+  isolation: isolate;
+}
+
+.plate::before {
+  content: "";
+  position: absolute;
+  inset: 0.6rem;
+  border: 1px solid var(--specimen-rule, rgb(165 106 60 / 0.2));
+  border-radius: var(--radius-sm);
+  pointer-events: none;
+}
+
+.plate::after {
+  content: "";
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline: 0;
+  height: 1px;
+  background: var(--specimen-rule, rgb(165 106 60 / 0.12));
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+.compact {
+  padding: 0;
+}
+
+.compact::before,
+.compact::after {
+  display: none;
+}
+
+.toneCocoa { --specimen-bg: #ebe0d2; --specimen-ink: #5c3a28; --specimen-rule: rgb(92 58 40 / 0.22); }
+.toneWheat { --specimen-bg: #efe8d8; --specimen-ink: #7a5a2b; --specimen-rule: rgb(122 90 43 / 0.22); }
+.toneDairy { --specimen-bg: #efece5; --specimen-ink: #6b6358; --specimen-rule: rgb(107 99 88 / 0.2); }
+.toneTools { --specimen-bg: #e8e6e1; --specimen-ink: #4f4a43; --specimen-rule: rgb(79 74 67 / 0.2); }
+.toneBotanical { --specimen-bg: #e8ece3; --specimen-ink: #435c3d; --specimen-rule: rgb(67 92 61 / 0.2); }
+.tonePackaging { --specimen-bg: #eee5d8; --specimen-ink: #7d5736; --specimen-rule: rgb(125 87 54 / 0.22); }
+
+.code {
+  position: absolute;
+  inset-block-start: 0.9rem;
+  inset-inline-start: 0.95rem;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  opacity: 0.72;
+  font-variant-numeric: tabular-nums;
+}
+
+.motif {
+  position: relative;
+  z-index: 1;
+  width: clamp(4.5rem, 40%, 7.5rem);
+  height: clamp(4.5rem, 40%, 7.5rem);
+  color: var(--specimen-ink);
+  opacity: 0.85;
+  transition: transform var(--dur-base) var(--ease), opacity var(--dur-base) var(--ease);
+}
+
+.compact .motif {
+  width: 72%;
+  height: 72%;
+}
+
+.plate:hover .motif {
+  transform: scale(1.045);
+  opacity: 1;
+}
+
+.caption {
+  position: absolute;
+  inset-block-end: 0.9rem;
+  inset-inline-start: 0.95rem;
+  inset-inline-end: 0.95rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  font-size: 0.66rem;
+  font-weight: 700;
+  color: var(--specimen-ink);
+  opacity: 0.85;
+}
+
+.note {
+  font-size: 0.62rem;
+  font-weight: 500;
+  opacity: 0.7;
+  white-space: nowrap;
+}
+
+/* Optimized photography slot for when real product images are connected. */
+.photo {
+  object-fit: cover;
+  transition: transform var(--dur-slow) var(--ease);
+}
+
+.plate:hover .photo {
+  transform: scale(1.03);
+}
+
+.photoShade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 55%, rgb(29 26 23 / 0.58) 100%);
+  z-index: 1;
+}
+
+.photoCaption {
+  position: absolute;
+  inset-block-end: 0.8rem;
+  inset-inline: 0.9rem;
+  z-index: 2;
+  color: #fff;
+  font-size: 0.7rem;
+  font-weight: 700;
+}

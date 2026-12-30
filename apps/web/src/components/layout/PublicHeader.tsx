@@ -17,7 +17,7 @@ export function PublicHeader() {
 
   return (
     <>
-      <div className={styles.topbar}>بزرگترین بازار تخصصی خرید عمده مواد اولیه و ملزومات قنادی در ایران</div>
+      <div className={styles.topbar}>بازار تأمین حرفه‌ای مواد قنادی و نانوایی — خرید عمده، با تصمیم‌گیری مطمئن</div>
       <header className={styles.header}>
         <div className={styles.headerInner}>
           <BrandLogo size="header" priority />
@@ -29,7 +29,7 @@ export function PublicHeader() {
                 id="header-search"
                 name="q"
                 type="search"
-                placeholder="نام کالا، برند یا تأمین‌کننده را جست‌وجو کنید..."
+                placeholder="جست‌وجوی ماده اولیه، برند یا تأمین‌کننده…"
               />
               <button type="submit" className={styles.headerSearchButton}>
                 جست‌وجو

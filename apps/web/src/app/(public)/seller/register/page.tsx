@@ -1,16 +1,17 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import { Breadcrumbs } from "@/components/ui/Navigation";
-import { DemoNotice, PageTitle } from "@/components/ui/Surface";
+import { DemoNotice } from "@/components/ui/Surface";
 import { SellerRegisterForm } from "./_components/SellerRegisterForm";
 import styles from "../../public-pages.module.css";
 
 export const metadata: Metadata = { title: "ثبت‌نام تأمین‌کننده" };
 
 const BENEFITS = [
-  "معرفی محصولات به خریداران حرفه‌ای قنادی، شیرینی‌پزی و نانوایی",
-  "تعریف پله‌های قیمتی و حداقل سفارش متناسب با ظرفیت تولید",
-  "فضای کاری جداگانه برای مدیریت کالا، موجودی و سفارش‌ها",
-  "مسیر مشخص احراز هویت و بازبینی اطلاعات صنفی",
+  "معرفی محصولات به خریداران حرفه‌ای قنادی، شیرینی‌پزی و رستورانی",
+  "تعریف قیمت‌گذاری پله‌ای و حداقل سفارش متناسب با تعرفه تولید",
+  "فضای کاری جداگانه برای مدیریت کالای موجود و سفارش‌ها",
+  "مسیر معتبر احراز هویت و بارگذاری اطلاعات تعرفه",
 ];
 
 export default function SellerRegisterPage() {
@@ -18,26 +19,56 @@ export default function SellerRegisterPage() {
     <div className={styles.pageWrap}>
       <div style={{ paddingBlockStart: "var(--space-3)" }}>
         <Breadcrumbs items={[{ label: "خانه", href: "/" }, { label: "ثبت‌نام تأمین‌کننده" }]} />
-        <PageTitle
-          eyebrow="همکاری در بازار"
-          title="به جمع تأمین‌کنندگان قنادچی بپیوندید"
-          description="اطلاعات کسب‌وکار خود را آماده کنید تا پس از اتصال سرویس پذیرش، برای بازبینی احراز هویت ارسال شود."
-          action={<DemoNotice />}
-        />
       </div>
 
-      <div className={styles.grid2} style={{ marginBlockStart: "var(--space-6)", alignItems: "start" }}>
-        <div className={styles.article}>
-          <h2 style={{ marginBlockStart: 0 }}>مزایای همکاری</h2>
-          <ul>{BENEFITS.map((item) => <li key={item}>{item}</li>)}</ul>
-          <h3>مدارک موردنیاز پس از اتصال سرویس</h3>
-          <ul>
-            <li>پروانه کسب یا کارت صنفی معتبر</li>
-            <li>اطلاعات شناسه ملی / کد ملی و کد اقتصادی</li>
-            <li>نشانی محل فعالیت و شماره تماس کسب‌وکار</li>
-          </ul>
+      <section className={styles.sellerHero} aria-label="ثبت‌نام تأمین‌کننده در قنادچی">
+        <div className={styles.sellerHeroMedia} aria-hidden="true">
+          <Image src="/images/brand/ghanadchi-ath.png" alt="" fill priority sizes="100vw" className={styles.sellerHeroImage} />
+          <div className={styles.sellerHeroOverlay} />
         </div>
-        <SellerRegisterForm />
+        <div className={styles.sellerHeroInner}>
+          <p className={styles.sellerHeroEyebrow}>همکاری در بازار قنادچی</p>
+          <h1 className={styles.sellerHeroTitle}>
+            کالای خود را به
+            <br />
+            خریداران حرفه‌ای برسانید.
+          </h1>
+          <p className={styles.sellerHeroLead}>
+            اطلاعات کسب‌وکار خود را ثبت کنید تا پس از بررسی و فعال‌سازی، محصولات و قیمت‌گذاری عمده‌تان در قنادچی نمایش داده شود.
+          </p>
+          <div className={styles.sellerHeroMeta}>
+            <span>بررسی مدارک کسب‌وکار</span>
+            <span className={styles.sellerHeroMetaSep} aria-hidden="true" />
+            <span>نمایش حرفه‌ای محصولات</span>
+          </div>
+        </div>
+      </section>
+
+      <div className={styles.sellerRegisterLayout}>
+        <div className={styles.sellerRegisterAside}>
+          <p className={styles.sellerAsideEyebrow}>مزایای همکاری</p>
+          <h2 className={styles.sellerAsideTitle}>یک ویترین حرفه‌ای برای عرضه مواد اولیه</h2>
+          <ul className={styles.sellerBenefitList}>
+            {BENEFITS.map((item) => (
+              <li key={item} className={styles.sellerBenefitItem}>
+                <span className={styles.sellerBenefitDot} aria-hidden="true" />
+                <span>{item}</span>
+              </li>
+            ))}
+          </ul>
+          <div className={styles.sellerAsideNote}>
+            <h3>مدارک موردنیاز پس از ثبت</h3>
+            <ul>
+              <li>پروانه کسب یا کارت صنفی معتبر</li>
+              <li>اطلاعات شناسایی، نشانی و شماره تماس کسب‌وکار</li>
+              <li>مشخصات مسئول پیگیری و کد اقتصادی</li>
+            </ul>
+          </div>
+          <DemoNotice />
+        </div>
+        <div className={styles.sellerRegisterFormCol}>
+          <SellerRegisterForm />
+        </div>
       </div>
     </div>
   );

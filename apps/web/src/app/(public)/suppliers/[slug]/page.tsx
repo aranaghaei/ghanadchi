@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 import { ProductCard } from "@/components/marketplace/ProductCard";
 import { buttonClasses } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Feedback";
@@ -19,8 +20,8 @@ export async function generateMetadata(props: PageProps<"/suppliers/[slug]">): P
   return { title: findSupplier(slug)?.name ?? "تأمین‌کننده" };
 }
 
-export default async function SupplierDetailsPage(props: PageProps<"/suppliers/[slug]">) {
-  const { slug } = await props.params;
+async function SupplierDetailsContent({ params }: { params: PageProps<"/suppliers/[slug]">["params"] }) {
+  const { slug } = await params;
   const supplier = findSupplier(slug);
   if (!supplier) notFound();
   const products = DEMO_PRODUCTS.filter((item) => item.supplierSlug === supplier.slug);
@@ -78,5 +79,13 @@ export default async function SupplierDetailsPage(props: PageProps<"/suppliers/[
         )}
       </section>
     </div>
+  );
+}
+
+export default function SupplierDetailsPage(props: PageProps<"/suppliers/[slug]">) {
+  return (
+    <Suspense fallback={<div className={styles.pageWrap} aria-busy="true">در حال بارگذاری تأمین‌کننده...</div>}>
+      <SupplierDetailsContent params={props.params} />
+    </Suspense>
   );
 }

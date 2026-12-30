@@ -112,11 +112,11 @@ async function WorkspaceSessionGuard({
   }
 
   if (workspace === "seller" && me.memberships.length === 0 && !me.permissions.includes("admin:access")) {
-    redirect("/seller/register");
+    redirect(`/seller/register?next=${encodeURIComponent(homePath)}`);
   }
 
   return (
-    <WorkspaceShell role={workspace} user={me.user} permissions={me.permissions}>
+    <WorkspaceShell role={workspace} user={me.user} permissions={me.permissions} memberships={me.memberships}>
       {children}
     </WorkspaceShell>
   );

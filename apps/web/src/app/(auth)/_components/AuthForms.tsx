@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent, type ClipboardEvent, type KeyboardEvent } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Button, buttonClasses } from "@/components/ui/Button";
 import { Field, Input } from "@/components/ui/Form";
@@ -22,12 +22,187 @@ import {
 } from "@/lib/validation/iranian";
 import styles from "../auth.module.css";
 
-const codeInputStyle = {
-  textAlign: "center",
-  fontSize: "1.35rem",
-  letterSpacing: "0.35rem",
-  fontWeight: 800,
-} as const;
+const OTP_LENGTH = 6;
+
+function extractOtpDigits(value: string): string {
+  return toAsciiDigits(value).replace(/\D/g, "").slice(0, OTP_LENGTH);
+}
+
+type OtpCodeInputProps = {
+  id: string;
+  value: string;
+  onChange: (value: string) => void;
+  onComplete?: (value: string) => void;
+  disabled?: boolean;
+  error?: boolean;
+  autoFocus?: boolean;
+  ariaLabel?: string;
+};
+
+function OtpCodeInput({
+  id,
+  value,
+  onChange,
+  onComplete,
+  disabled = false,
+  error = false,
+  autoFocus = false,
+  ariaLabel = "کد تأیید ۶ رقمی",
+}: OtpCodeInputProps) {
+  const inputsRef = useRef<Array<HTMLInputElement | null>>([]);
+  const completedRef = useRef<string | null>(null);
+  const digits = Array.from({ length: OTP_LENGTH }, (_, i) => value[i] ?? "");
+
+  useEffect(() => {
+    if (value.length !== OTP_LENGTH) {
+      completedRef.current = null;
+      return;
+    }
+    if (completedRef.current === value || disabled) return;
+    completedRef.current = value;
+    onComplete?.(value);
+  }, [value, disabled, onComplete]);
+
+  const focusIndex = (index: number) => {
+    const el = inputsRef.current[Math.max(0, Math.min(OTP_LENGTH - 1, index))];
+    el?.focus();
+    el?.select();
+  };
+
+  const setDigits = (next: string[], focusAt?: number) => {
+    const joined = next.join("").slice(0, OTP_LENGTH);
+    onChange(joined);
+    if (typeof focusAt === "number") {
+      // focus after state update paint
+      requestAnimationFrame(() => focusIndex(focusAt));
+    }
+  };
+
+  const handleChange = (index: number, raw: string) => {
+    const incoming = extractOtpDigits(raw);
+    if (!incoming) {
+      const next = [...digits];
+      next[index] = "";
+      setDigits(next);
+      return;
+    }
+    const next = [...digits];
+    // if user typed/pasted multiple chars into one field, distribute
+    for (let i = 0; i < incoming.length && index + i < OTP_LENGTH; i++) {
+      next[index + i] = incoming[i]!;
+    }
+    const nextFocus = Math.min(index + incoming.length, OTP_LENGTH - 1);
+    setDigits(next, nextFocus);
+  };
+
+  const handleKeyDown = (index: number, event: KeyboardEvent<HTMLInputElement>) => {
+    if (event.key === "Backspace") {
+      if (digits[index]) {
+        const next = [...digits];
+        next[index] = "";
+        setDigits(next);
+        event.preventDefault();
+        return;
+      }
+      if (index > 0) {
+        const next = [...digits];
+        next[index - 1] = "";
+        setDigits(next, index - 1);
+        event.preventDefault();
+      }
+      return;
+    }
+    if (event.key === "ArrowLeft") {
+      event.preventDefault();
+      focusIndex(index - 1);
+      return;
+    }
+    if (event.key === "ArrowRight") {
+      event.preventDefault();
+      focusIndex(index + 1);
+      return;
+    }
+    if (event.key === "Delete") {
+      if (digits[index]) {
+        const next = [...digits];
+        next[index] = "";
+        setDigits(next);
+        event.preventDefault();
+      }
+    }
+  };
+
+  const handlePaste = (index: number, event: ClipboardEvent<HTMLInputElement>) => {
+    const pasted = extractOtpDigits(event.clipboardData.getData("text"));
+    if (!pasted) return;
+    event.preventDefault();
+    const next = [...digits];
+    for (let i = 0; i < pasted.length && index + i < OTP_LENGTH; i++) {
+      next[index + i] = pasted[i]!;
+    }
+    const nextFocus = Math.min(index + pasted.length, OTP_LENGTH - 1);
+    setDigits(next, nextFocus);
+  };
+
+  return (
+    <div className={styles.otpInputs} dir="ltr" aria-label={ariaLabel} role="group">
+      {digits.map((digit, index) => (
+        <input
+          key={index}
+          ref={(el) => {
+            inputsRef.current[index] = el;
+          }}
+          id={index === 0 ? id : `${id}-${index}`}
+          className={styles.otpDigitInput}
+          data-error={error ? "true" : "false"}
+          data-filled={digit ? "true" : "false"}
+          inputMode="numeric"
+          type="text"
+          pattern="[0-9]*"
+          maxLength={1}
+          autoComplete={index === 0 ? "one-time-code" : "off"}
+          autoFocus={autoFocus && index === 0}
+          value={digit}
+          disabled={disabled}
+          aria-label={`رقم ${toPersianDigits(index + 1)}`}
+          onChange={(e) => handleChange(index, e.target.value)}
+          onKeyDown={(e) => handleKeyDown(index, e)}
+          onPaste={(e) => handlePaste(index, e)}
+          onFocus={(e) => e.currentTarget.select()}
+        />
+      ))}
+    </div>
+  );
+}
+
+function useWebOtp(onCode: (code: string) => void, enabled: boolean) {
+  const onCodeRef = useRef(onCode);
+  useEffect(() => {
+    onCodeRef.current = onCode;
+  }, [onCode]);
+
+  useEffect(() => {
+    if (!enabled || typeof window === "undefined") return;
+    const nav = navigator as Navigator & {
+      credentials?: {
+        get: (options: CredentialRequestOptions) => Promise<Credential | null>;
+      };
+    };
+    if (!nav.credentials || !("OTPCredential" in window)) return;
+    const ac = new AbortController();
+    nav.credentials
+      .get({ otp: { transport: ["sms"] }, signal: ac.signal } as unknown as CredentialRequestOptions)
+      .then((cred) => {
+        const codeValue = (cred as (Credential & { code?: string }) | null)?.code;
+        const code = typeof codeValue === "string" ? extractOtpDigits(codeValue) : "";
+        if (code.length === OTP_LENGTH) onCodeRef.current(code);
+      })
+      .catch(() => {
+        // ignore (unsupported / denied / aborted / timeout)
+      });
+    return () => ac.abort();
+  }, [enabled]);
+}
 
 function useCountdown() {
   const [secondsLeft, setSecondsLeft] = useState(0);
@@ -83,6 +258,8 @@ export function LoginForm({ adminOnly = false }: { adminOnly?: boolean }) {
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [suspendedHint, setSuspendedHint] = useState(false);
+  const otpVerifyInFlightRef = useRef(false);
+  const lastAutoSubmittedOtpRef = useRef<string | null>(null);
 
   const submitPassword = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -144,6 +321,7 @@ export function LoginForm({ adminOnly = false }: { adminOnly?: boolean }) {
       setOtpRequestedFor(phone);
       setOtpPhone(phone);
       setOtpCode("");
+      lastAutoSubmittedOtpRef.current = null;
       setNotice(result.message);
       countdown.start(result.resendAfterSeconds || 120);
     } catch (cause) {
@@ -153,31 +331,48 @@ export function LoginForm({ adminOnly = false }: { adminOnly?: boolean }) {
     }
   };
 
-  const verifyLoginOtp = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
+  const verifyLoginOtpCode = async (codeOverride?: string) => {
+    const rawCode = (codeOverride ?? otpCode).trim();
+    const normalizedCode = extractOtpDigits(rawCode);
+    if (otpVerifyInFlightRef.current || busy) return;
     setError(null);
     setSuspendedHint(false);
     if (!otpRequestedFor || normalizeMobile(otpPhone) !== otpRequestedFor) {
       setError("ابتدا برای همین شماره کد تأیید را درخواست کنید.");
       return;
     }
-    if (!isValidOtp(otpCode)) {
+    if (!isValidOtp(normalizedCode)) {
       setError("کد تأیید باید ۶ رقم باشد.");
       return;
     }
+    otpVerifyInFlightRef.current = true;
     setBusy(true);
     try {
       const result = await apiRequest<AuthResult>("/auth/otp/verify", {
         method: "POST",
-        body: JSON.stringify({ code: toAsciiDigits(otpCode).replace(/\s/g, "") }),
+        body: JSON.stringify({ code: normalizedCode }),
       });
       await completeAuthNavigation(router, result, rawNext);
     } catch (cause) {
       if (cause instanceof ApiError && cause.code === "ACCOUNT_SUSPENDED") setSuspendedHint(true);
       setError(errorMessage(cause, "تأیید کد با خطا مواجه شد."));
       setBusy(false);
+      otpVerifyInFlightRef.current = false;
     }
   };
+
+  const verifyLoginOtp = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    await verifyLoginOtpCode();
+  };
+
+  useWebOtp((code) => {
+    if (method !== "otp" || !otpRequestedFor || busy || otpVerifyInFlightRef.current) return;
+    setOtpCode(code);
+    if (lastAutoSubmittedOtpRef.current === code) return;
+    lastAutoSubmittedOtpRef.current = code;
+    void verifyLoginOtpCode(code);
+  }, method === "otp" && !!otpRequestedFor && !busy);
 
   return (
     <div className={styles.form} style={{ marginBlockStart: 0 }}>
@@ -276,21 +471,32 @@ export function LoginForm({ adminOnly = false }: { adminOnly?: boolean }) {
                 ? "ارسال مجدد کد تأیید"
                 : "دریافت رمز یک‌بارمصرف"}
           </Button>
-          <Field label="رمز ۶ رقمی پیامک‌شده" htmlFor="login-otp-code" required>
-            <Input
+          <Field
+            label="کد ۶ رقمی پیامک‌شده"
+            htmlFor="login-otp-code"
+            required
+            hint="با وارد کردن رقم ششم، ورود به‌صورت خودکار انجام می‌شود."
+          >
+            <OtpCodeInput
               id="login-otp-code"
-              inputMode="numeric"
-              dir="ltr"
-              autoComplete="one-time-code"
-              maxLength={7}
               value={otpCode}
-              onChange={(event) => setOtpCode(event.target.value)}
-              placeholder="123456"
-              style={codeInputStyle}
+              onChange={(value) => {
+                setOtpCode(value);
+                if (error) setError(null);
+                if (lastAutoSubmittedOtpRef.current && lastAutoSubmittedOtpRef.current !== value) {
+                  lastAutoSubmittedOtpRef.current = null;
+                }
+              }}
+              onComplete={(code) => {
+                if (!busy && !otpVerifyInFlightRef.current) void verifyLoginOtpCode(code);
+              }}
+              disabled={busy || !otpRequestedFor}
+              error={Boolean(error)}
+              ariaLabel="کد ۶ رقمی ورود"
             />
           </Field>
-          <Button type="submit" size="lg" fullWidth disabled={busy || !otpRequestedFor}>
-            {busy ? "در حال بررسی..." : "تأیید و ورود"}
+          <Button type="submit" size="lg" fullWidth disabled={busy || !otpRequestedFor || extractOtpDigits(otpCode).length !== OTP_LENGTH}>
+            {busy ? "در حال بررسی و ورود..." : "تأیید و ورود"}
           </Button>
         </form>
       )}
@@ -452,17 +658,17 @@ export function RegisterForm() {
         </button>
       </div>
 
-      <Field label="رمز ۶ رقمی پیامک‌شده" htmlFor="register-otp" required>
-        <Input
+      <Field label="کد ۶ رقمی پیامک‌شده" htmlFor="register-otp" required hint="کد را می‌توانید تایپ یا جای‌گذاری کنید.">
+        <OtpCodeInput
           id="register-otp"
-          inputMode="numeric"
-          dir="ltr"
-          autoComplete="one-time-code"
-          maxLength={7}
           value={otpCode}
-          onChange={(event) => setOtpCode(event.target.value)}
-          placeholder="123456"
-          style={codeInputStyle}
+          onChange={(value) => {
+            setOtpCode(value);
+            if (error) setError(null);
+          }}
+          disabled={busy}
+          error={Boolean(error && !isValidOtp(extractOtpDigits(otpCode)) && otpCode.length > 0)}
+          ariaLabel="کد ۶ رقمی ثبت‌نام"
         />
       </Field>
       <Button
@@ -732,6 +938,8 @@ export function VerifyOtpForm() {
   const [otpRequestedFor, setOtpRequestedFor] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const countdown = useCountdown();
+  const otpVerifyInFlightRef = useRef(false);
+  const lastAutoSubmittedOtpRef = useRef<string | null>(null);
 
   const requestCode = async () => {
     if (!isValidIranianMobile(mobile)) {
@@ -750,6 +958,7 @@ export function VerifyOtpForm() {
       setOtpRequestedFor(phone);
       setMobile(phone);
       setOtpCode("");
+      lastAutoSubmittedOtpRef.current = null;
       setNotice(result.message);
       countdown.start(result.resendAfterSeconds || 120);
     } catch (cause) {
@@ -759,26 +968,42 @@ export function VerifyOtpForm() {
     }
   };
 
-  const onSubmit = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
+  const verifyCode = async (codeOverride?: string) => {
+    const normalizedCode = extractOtpDigits((codeOverride ?? otpCode).trim());
+    if (otpVerifyInFlightRef.current || busy) return;
     setError(null);
     if (!otpRequestedFor || normalizeMobile(mobile) !== otpRequestedFor) {
       setError("شماره همراه تغییر کرده یا کدی درخواست نشده است؛ دوباره کد تأیید درخواست کنید.");
       return;
     }
-    if (!isValidOtp(otpCode)) return setError("کد تأیید باید ۶ رقم باشد.");
+    if (!isValidOtp(normalizedCode)) return setError("کد تأیید باید ۶ رقم باشد.");
+    otpVerifyInFlightRef.current = true;
     setBusy(true);
     try {
       const result = await apiRequest<AuthResult>("/auth/otp/verify", {
         method: "POST",
-        body: JSON.stringify({ code: toAsciiDigits(otpCode).replace(/\s/g, "") }),
+        body: JSON.stringify({ code: normalizedCode }),
       });
       await completeAuthNavigation(router, result, rawNext);
     } catch (cause) {
       setError(errorMessage(cause, "تأیید کد با خطا مواجه شد."));
       setBusy(false);
+      otpVerifyInFlightRef.current = false;
     }
   };
+
+  const onSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    await verifyCode();
+  };
+
+  useWebOtp((code) => {
+    if (!otpRequestedFor || busy || otpVerifyInFlightRef.current) return;
+    setOtpCode(code);
+    if (lastAutoSubmittedOtpRef.current === code) return;
+    lastAutoSubmittedOtpRef.current = code;
+    void verifyCode(code);
+  }, !!otpRequestedFor && !busy);
 
   return (
     <form className={styles.form} onSubmit={onSubmit} noValidate>
@@ -814,21 +1039,27 @@ export function VerifyOtpForm() {
             ? "ارسال مجدد کد تأیید"
             : "دریافت کد تأیید"}
       </Button>
-      <Field label="رمز ۶ رقمی یک‌بارمصرف" htmlFor="otp-code" required>
-        <Input
+      <Field label="کد ۶ رقمی یک‌بارمصرف" htmlFor="otp-code" required hint="پس از تکمیل ۶ رقم، تأیید به‌صورت خودکار انجام می‌شود.">
+        <OtpCodeInput
           id="otp-code"
-          inputMode="numeric"
-          dir="ltr"
-          autoComplete="one-time-code"
-          maxLength={7}
           value={otpCode}
-          onChange={(event) => setOtpCode(event.target.value)}
-          placeholder="123456"
-          style={codeInputStyle}
+          onChange={(value) => {
+            setOtpCode(value);
+            if (error) setError(null);
+            if (lastAutoSubmittedOtpRef.current && lastAutoSubmittedOtpRef.current !== value) {
+              lastAutoSubmittedOtpRef.current = null;
+            }
+          }}
+          onComplete={(code) => {
+            if (!busy && !otpVerifyInFlightRef.current) void verifyCode(code);
+          }}
+          disabled={busy || !otpRequestedFor}
+          error={Boolean(error)}
+          ariaLabel="کد ۶ رقمی ورود"
         />
       </Field>
-      <Button type="submit" size="lg" fullWidth disabled={busy || !otpRequestedFor}>
-        {busy ? "در حال بررسی..." : "تأیید کد و ورود"}
+      <Button type="submit" size="lg" fullWidth disabled={busy || !otpRequestedFor || extractOtpDigits(otpCode).length !== OTP_LENGTH}>
+        {busy ? "در حال بررسی و ورود..." : "تأیید کد و ورود"}
       </Button>
       <div className={styles.footerLinks}>
         <Link href="/forgot-password">بازیابی گذرواژه</Link>

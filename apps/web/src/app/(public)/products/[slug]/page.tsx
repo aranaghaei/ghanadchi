@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 import { ProductCard } from "@/components/marketplace/ProductCard";
 import { ProductGallery } from "@/components/marketplace/ProductGallery";
 import { Badge } from "@/components/ui/Feedback";
@@ -28,8 +29,33 @@ type DemoProductDetails = NonNullable<ReturnType<typeof findProduct>> & {
   description: string;
 };
 
-export default async function ProductDetailsPage(props: PageProps<"/products/[slug]">) {
-  const { slug } = await props.params;
+function ProductDetailsSkeleton() {
+  return (
+    <div
+      className={styles.page}
+      style={{ maxWidth: "var(--container-max)", marginInline: "auto", paddingInline: "var(--space-4)" }}
+      aria-busy="true"
+      aria-label="در حال بارگذاری صفحه کالا"
+    >
+      <div className={styles.breadcrumbRow}>
+        <div className={styles.skeletonLine} style={{ width: "min(24rem, 100%)" }} />
+      </div>
+      <div className={styles.mainGrid}>
+        <div className={styles.skeletonMedia} />
+        <div className={styles.skeletonPanel}>
+          <div className={styles.skeletonLine} style={{ width: "8rem" }} />
+          <div className={styles.skeletonLine} style={{ width: "min(28rem, 100%)", height: "1.4rem" }} />
+          <div className={styles.skeletonLine} style={{ width: "100%" }} />
+          <div className={styles.skeletonLine} style={{ width: "88%" }} />
+          <div className={styles.skeletonLine} style={{ width: "100%", height: "10rem", marginBlockStart: "var(--space-4)" }} />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+async function ProductDetailsContent({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
   // This page renders curated mock-catalog entries, whose presentation-only
   // fields are intentionally not part of the production API Product contract.
   const product = findProduct(slug) as DemoProductDetails | undefined;
@@ -90,5 +116,13 @@ export default async function ProductDetailsPage(props: PageProps<"/products/[sl
         </section>
       )}
     </div>
+  );
+}
+
+export default function ProductDetailsPage(props: PageProps<"/products/[slug]">) {
+  return (
+    <Suspense fallback={<ProductDetailsSkeleton />}>
+      <ProductDetailsContent params={props.params} />
+    </Suspense>
   );
 }

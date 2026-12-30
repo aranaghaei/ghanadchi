@@ -256,3 +256,120 @@
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
+
+
+/* ===== Seller register (warm editorial) ===== */
+.sellerHero {
+  position: relative;
+  overflow: hidden;
+  border-radius: calc(var(--radius-xl) + 2px);
+  border: 1px solid #d9ccb9;
+  min-height: 19rem;
+  display: flex;
+  align-items: flex-end;
+  margin-block: var(--space-4) var(--space-6);
+  background: #ddd0bc;
+}
+.sellerHeroMedia { position: absolute; inset: 0; }
+.sellerHeroImage {
+  width: 100%; height: 100%; object-fit: cover; object-position: center 38%;
+  display: block; filter: saturate(0.82) brightness(0.98) contrast(1.02);
+}
+.sellerHeroOverlay {
+  position: absolute; inset: 0;
+  background:
+    linear-gradient(90deg, rgb(251 246 238 / 0.18) 0%, rgb(251 246 238 / 0.40) 28%, rgb(251 246 238 / 0.82) 58%, rgb(251 246 238 / 0.95) 100%),
+    linear-gradient(180deg, rgb(251 246 238 / 0.10) 0%, rgb(251 246 238 / 0.00) 35%, rgb(251 246 238 / 0.30) 100%);
+}
+.sellerHeroInner {
+  position: relative; z-index: 2;
+  max-width: 38rem;
+  padding: clamp(1.25rem, 3.5vw, 2.5rem);
+  margin-inline-start: 0;
+  margin-inline-end: auto;
+}
+.sellerHeroEyebrow {
+  display: inline-flex; align-items: center; gap: 0.65rem;
+  margin: 0; font-size: 0.7rem; font-weight: 700; color: #7a4f2c;
+}
+.sellerHeroEyebrow::before { content:""; width:1.5rem; height:1px; background:#a86a3e; flex:0 0 auto; }
+.sellerHeroTitle {
+  margin: var(--space-3) 0 0;
+  font-size: clamp(1.7rem, 3.8vw, 2.8rem);
+  font-weight: 700; line-height: 1.4; color: #2a2119; text-wrap: balance;
+}
+.sellerHeroLead {
+  margin: var(--space-4) 0 0;
+  max-width: 33rem;
+  font-size: 0.9rem; line-height: 2; color: #564d43;
+}
+.sellerHeroMeta {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 0.9rem;
+  margin-top: var(--space-5);
+  font-size: 0.74rem; font-weight: 600; color: #6a5f53;
+}
+.sellerHeroMetaSep { width: 0.28rem; height: 0.28rem; border-radius: 50%; background: #b08a63; flex: 0 0 auto; }
+
+.sellerRegisterLayout {
+  display: grid;
+  gap: var(--space-6);
+  align-items: start;
+}
+.sellerRegisterAside {
+  padding: clamp(1rem, 2.5vw, 1.5rem) 0;
+}
+.sellerAsideEyebrow {
+  display: inline-flex; align-items: center; gap: 0.65rem;
+  margin: 0; font-size: 0.7rem; font-weight: 700; color: #7a4f2c;
+}
+.sellerAsideEyebrow::before { content:""; width:1.5rem; height:1px; background:#a86a3e; flex:0 0 auto; }
+.sellerAsideTitle {
+  margin: var(--space-3) 0 0;
+  font-size: clamp(1.25rem, 2.2vw, 1.7rem);
+  font-weight: 700; line-height: 1.55; color: #2a2119; max-width: 24rem;
+}
+.sellerBenefitList {
+  list-style: none; padding: 0; margin: var(--space-5) 0 0;
+  display: grid; gap: 0.85rem;
+}
+.sellerBenefitItem {
+  display: flex; gap: 0.75rem; align-items: flex-start;
+  font-size: 0.84rem; line-height: 1.9; color: #544b41;
+}
+.sellerBenefitDot {
+  width: 0.38rem; height: 0.38rem; margin-top: 0.6rem;
+  border-radius: 50%; background: #b98d5e; flex: 0 0 auto;
+}
+.sellerAsideNote {
+  margin-top: var(--space-6);
+  padding: 1.1rem 1.1rem 1rem;
+  background: #f7f2ea;
+  border: 1px solid #e3d8c8;
+  border-radius: var(--radius-md);
+}
+.sellerAsideNote h3 {
+  margin: 0; font-size: 0.92rem; font-weight: 700; color: #2a2119;
+}
+.sellerAsideNote ul {
+  margin: 0.75rem 0 0; padding-inline-start: 1.1rem;
+  display: grid; gap: 0.45rem;
+}
+.sellerAsideNote li { font-size: 0.8rem; line-height: 1.85; color: #5f554a; }
+.sellerRegisterFormCol { min-width: 0; }
+
+@media (max-width: 47.99rem) {
+  .sellerHero {
+    min-height: 18rem;
+    align-items: flex-end;
+    background-position: 30% 35%;
+  }
+  .sellerHeroOverlay {
+    background:
+      linear-gradient(180deg, rgb(251 246 238 / 0.18) 0%, rgb(251 246 238 / 0.50) 32%, rgb(251 246 238 / 0.90) 72%, rgb(251 246 238 / 0.97) 100%);
+  }
+  .sellerHeroInner { max-width: none; }
+}
+@media (min-width: 64rem) {
+  .sellerRegisterLayout { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: var(--space-7); }
+  .sellerRegisterAside { padding-inline-start: var(--space-2); position: sticky; top: calc(var(--space-6) + 70px); }
+}

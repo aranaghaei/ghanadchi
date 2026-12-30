@@ -63,11 +63,32 @@ export function canAccessAdmin(context: RoleAwareContext): boolean {
 }
 
 export function canAccessSeller(context: RoleAwareContext): boolean {
-  return (context.memberships?.length ?? 0) > 0 || canAccessAdmin(context);
+  return (context.memberships?.length ?? 0) > 0;
+}
+
+export function hasAnyMembership(context: RoleAwareContext): boolean {
+  return (context.memberships?.length ?? 0) > 0;
+}
+
+export type WorkspaceOption = { href: string; label: string; description: string; kind: "buyer" | "seller" | "admin" };
+
+export function availableWorkspaces(context: RoleAwareContext): WorkspaceOption[] {
+  const options: WorkspaceOption[] = [
+    { href: "/buyer", label: "فضای خریدار", description: "خرید، سفارش‌ها، پیام‌ها و تنظیمات حساب", kind: "buyer" },
+  ];
+  if (canAccessSeller(context)) {
+    options.push({ href: "/seller", label: "فضای تأمین‌کننده", description: "مدیریت محصولات، قیمت‌گذاری و سفارش‌های فروشگاه", kind: "seller" });
+  }
+  if (canAccessAdmin(context)) {
+    options.push({ href: "/admin", label: "پنل مدیریت", description: "مدیریت عملیات، کاربران و نظارت پلتفرم", kind: "admin" });
+  }
+  return options;
 }
 
 export function defaultWorkspaceFor(context: RoleAwareContext): string {
-  if (canAccessAdmin(context)) return "/admin";
+  // Prefer buyer as the safe default for general login; admin-only flow passes /admin explicitly.
+  // Multi-role users can switch from workspace shell.
+  if (canAccessAdmin(context) && !hasAnyMembership(context)) return "/admin";
   return "/buyer";
 }
 
@@ -90,7 +111,8 @@ export function roleAwareNextPath(
     return canAccessAdmin(context) ? candidate : "/access-denied";
   }
   if (pathname === "/seller" || pathname.startsWith("/seller/")) {
-    return canAccessSeller(context) ? candidate : "/seller/register";
+    if (canAccessSeller(context) || canAccessAdmin(context)) return candidate;
+    return "/seller/register";
   }
   return candidate;
 }

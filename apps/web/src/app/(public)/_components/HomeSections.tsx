@@ -13,17 +13,19 @@ function SectionIntro({
   title,
   subtitle,
   action,
+  id,
 }: {
   eyebrow: string;
   title: string;
   subtitle?: string;
   action?: ReactNode;
+  id?: string;
 }) {
   return (
     <div className={styles.sectionHeader}>
       <div className={styles.sectionHeaderMain}>
         <span className={styles.eyebrow}>{eyebrow}</span>
-        <h2 className={styles.sectionTitle}>{title}</h2>
+        <h2 className={styles.sectionTitle} id={id}>{title}</h2>
         {subtitle ? <p className={styles.sectionSubtitle}>{subtitle}</p> : null}
       </div>
       {action ? <div>{action}</div> : null}
@@ -33,122 +35,94 @@ function SectionIntro({
 
 export function HeroSection() {
   return (
-    <section className={styles.hero} aria-label="معرفی بازار قنادچی">
-      <div className={styles.heroBanner} data-dark-surface="true">
+    <section className={styles.hero} aria-label="قنادچی؛ بازار تخصصی خرید عمده مواد اولیه قنادی">
+      <div className={styles.heroBanner}>
         <div className={styles.heroInner}>
-          <span className={styles.heroEyebrow}>پلتفرم تخصصی تأمین مواد قنادی و نانوایی</span>
+          <p className={styles.heroEyebrow}>بازار تخصصی تأمین قنادی و شیرینی‌پزی</p>
           <h1 className={styles.heroTitle}>
-            تأمین حرفه‌ای مواد اولیه
-            <br />
-            <span className={styles.heroHighlight}>برای کسب‌وکارهایی که کیفیت و قیمت را جدی می‌گیرند</span>
+            <span className={styles.heroTitleLine}>مواد اولیه خوب،</span>
+            <span className={styles.heroTitleLine}>شروع یک محصول ماندگار است.</span>
           </h1>
           <p className={styles.heroDescription}>
-            قنادچی تولیدکنندگان، تأمین‌کنندگان و خریداران حرفه‌ای را در یک بازار تخصصی کنار هم می‌آورد؛
-            با قیمت‌گذاری پله‌ای شفاف، حداقل سفارش مشخص و مسیر خریدی مطمئن برای رشد کسب‌وکار شما.
+            قنادچی، بازار تخصصی خرید عمده مواد اولیه قنادی و شیرینی‌پزی؛ جایی برای پیدا کردن کالا،
+            مقایسه قیمت و ارتباط با تأمین‌کننده‌ها.
           </p>
+
           <div className={styles.heroActions}>
             <Link href="/products" className={`${buttonClasses("primary", "lg")} ${styles.heroPrimaryAction}`}>
-              مشاهده محصولات عمده
+              مشاهده مواد اولیه
             </Link>
-            <Link href="/seller/register" className={`${buttonClasses("ghost", "lg")} ${styles.heroSecondaryAction}`}>
-              همکاری به‌عنوان تأمین‌کننده
+            <Link href="/seller/register" className={`${buttonClasses("secondary", "lg")} ${styles.heroSecondaryAction}`}>
+              عرضه در قنادچی
             </Link>
           </div>
 
           <form action="/search" className={styles.heroSearch} role="search">
-            <label htmlFor="home-search" className="sr-only">جست‌وجوی کالا، برند یا تأمین‌کننده</label>
+            <label htmlFor="home-search" className="sr-only">جست‌وجوی ماده اولیه، برند یا تأمین‌کننده</label>
             <input
               id="home-search"
               name="q"
               type="search"
-              placeholder="جست‌وجوی شکلات، خامه، مغز آجیل، ابزار یا برند..."
+              placeholder="نام ماده اولیه، برند یا تأمین‌کننده را جست‌وجو کنید…"
             />
             <button type="submit" className={buttonClasses("primary")}>جست‌وجو</button>
           </form>
-        </div>
 
-        <div className={styles.heroTrust} aria-label="مزیت‌های کلیدی">
-          <div className={styles.trustItem}>
-            <span className={styles.trustIcon} aria-hidden="true">◈</span>
-            <div className={styles.trustText}>
-              <strong>تأمین‌کنندگان منتخب</strong>
-              <span>شبکه فروشندگان تخصصی بازار</span>
-            </div>
-          </div>
-          <div className={styles.trustItem}>
-            <span className={styles.trustIcon} aria-hidden="true">▤</span>
-            <div className={styles.trustText}>
-              <strong>قیمت پله‌ای شفاف</strong>
-              <span>تصمیم‌گیری سریع برای خرید عمده</span>
-            </div>
-          </div>
-          <div className={styles.trustItem}>
-            <span className={styles.trustIcon} aria-hidden="true">✓</span>
-            <div className={styles.trustText}>
-              <strong>خرید حرفه‌ای و مطمئن</strong>
-              <span>مناسب قنادی، کافه و تولید</span>
-            </div>
-          </div>
+          <p className={styles.heroNotes} aria-label="ویژگی‌های خرید در قنادچی">
+            <span className={styles.heroNote}>تأمین‌کننده‌های بررسی‌شده</span>
+            <span className={styles.heroNoteSep} aria-hidden="true" />
+            <span className={styles.heroNote}>قیمت پله‌ای شفاف</span>
+            <span className={styles.heroNoteSep} aria-hidden="true" />
+            <span className={styles.heroNote}>خرید عمده با دید روشن</span>
+          </p>
         </div>
       </div>
 
-      <aside className={styles.roleCards} aria-label="مسیرهای ورود به بازار" data-dark-surface="true">
-        <div className={styles.indexHeader}>
-          <span className={styles.indexEyebrow}>نمای کلی بازار</span>
-          <h2 className={styles.indexTitle}>مسیرهای همکاری</h2>
-          <p className={styles.indexSubtitle}>
-            بسته به نقش کسب‌وکار خود، وارد فضای متناسب با نیاز خرید یا عرضه شوید.
-          </p>
+      <div className={styles.roleRail} aria-label="مسیرهای ورود به قنادچی">
+        <p className={styles.roleRailLead}>
+          <span className={styles.roleRailEyebrow}>مسیر شما</span>
+          <span className={styles.roleRailTitle}>با نقشی که دارید وارد شوید.</span>
+        </p>
+        <div className={styles.roleList}>
+          <Link href="/login?role=buyer" className={styles.roleItem}>
+            <span className={styles.roleIndex} aria-hidden="true">۰۱</span>
+            <span className={styles.roleBody}>
+              <strong>خریدار حرفه‌ای</strong>
+              <span>مقایسه کالا و سفارش عمده</span>
+            </span>
+            <span className={styles.roleArrow} aria-hidden="true">←</span>
+          </Link>
+          <Link href="/seller/register" className={styles.roleItem}>
+            <span className={styles.roleIndex} aria-hidden="true">۰۲</span>
+            <span className={styles.roleBody}>
+              <strong>تأمین‌کننده</strong>
+              <span>عرضه کالا به خریدار واقعی</span>
+            </span>
+            <span className={styles.roleArrow} aria-hidden="true">←</span>
+          </Link>
+          <Link href="/admin/login" className={styles.roleItem}>
+            <span className={styles.roleIndex} aria-hidden="true">۰۳</span>
+            <span className={styles.roleBody}>
+              <strong>تیم عملیاتی</strong>
+              <span>مدیریت و نظارت بازار</span>
+            </span>
+            <span className={styles.roleArrow} aria-hidden="true">←</span>
+          </Link>
         </div>
-
-        <div className={styles.roleCard}>
-          <span className={styles.roleTag} data-index="01">برای خریداران حرفه‌ای</span>
-          <h3 className={styles.roleTitle}>تأمین هوشمند برای کسب‌وکار شما</h3>
-          <p className={styles.roleText}>مقایسه کالا، بررسی شرایط تأمین‌کنندگان و ثبت سفارش عمده.</p>
-          <Link href="/login?role=buyer" className={styles.roleAction}>ورود خریدار ←</Link>
-        </div>
-
-        <div className={styles.roleCard}>
-          <span className={styles.roleTag} data-index="02">برای فروشندگان و تولیدکنندگان</span>
-          <h3 className={styles.roleTitle}>محصولات شما، در معرض خریداران واقعی</h3>
-          <p className={styles.roleText}>حضور حرفه‌ای در بازار تخصصی و توسعه هدفمند فروش عمده.</p>
-          <Link href="/seller/register" className={styles.roleAction}>ثبت‌نام تأمین‌کننده ←</Link>
-        </div>
-
-        <div className={styles.roleCard}>
-          <span className={styles.roleTag} data-index="03">برای تیم‌های عملیاتی</span>
-          <h3 className={styles.roleTitle}>نظارت و مدیریت یکپارچه پلتفرم</h3>
-          <p className={styles.roleText}>دسترسی تخصصی به احراز هویت، سفارش‌ها و گزارش‌های مالی.</p>
-          <Link href="/admin/login" className={styles.roleAction}>ورود مدیریت ←</Link>
-        </div>
-
-        <div className={styles.indexFooter}>
-          <div className={styles.indexStat}>
-            <strong>{toPersianDigits(DEMO_CATEGORIES.length)}</strong>
-            <span>دسته تخصصی</span>
-          </div>
-          <div className={styles.indexStat}>
-            <strong>{toPersianDigits(DEMO_PRODUCTS.length)}</strong>
-            <span>کالای پیش‌نمایش</span>
-          </div>
-          <div className={styles.indexStat}>
-            <strong>{toPersianDigits(DEMO_SUPPLIERS.length)}</strong>
-            <span>تأمین‌کننده نمونه</span>
-          </div>
-        </div>
-      </aside>
+      </div>
     </section>
   );
 }
 
 export function FeaturedCategories() {
   return (
-    <section className={styles.section}>
+    <section className={styles.section} aria-labelledby="home-categories-title">
       <SectionIntro
-        eyebrow="دسته‌بندی‌های تخصصی"
-        title="هر آنچه برای تولید حرفه‌ای نیاز دارید"
-        subtitle="از مواد اولیه و مغزیجات تا ابزار و بسته‌بندی؛ در دسته‌بندی‌هایی دقیق برای انتخاب سریع و مطمئن."
-        action={<Link href="/categories" className={`${buttonClasses("ghost", "sm")} ${styles.sectionAction}`}>مشاهده همه دسته‌ها</Link>}
+        id="home-categories-title"
+        eyebrow="دسته‌بندی‌ها"
+        title="آنچه میز کار شما می‌خواهد، اینجاست."
+        subtitle="از مواد اولیه تا ابزار و بسته‌بندی؛ دسته‌بندی‌هایی دقیق برای اینکه سریع به آنچه می‌خواهید برسید."
+        action={<Link href="/categories" className={`${buttonClasses("ghost", "sm")} ${styles.sectionAction}`}>همه دسته‌ها</Link>}
       />
       <div className={styles.categoryGrid}>
         {DEMO_CATEGORIES.slice(0, 8).map((category, index) => (
@@ -160,7 +134,7 @@ export function FeaturedCategories() {
             <h3 className={styles.categoryIndexTitle}>{category.title}</h3>
             <p className={styles.categoryIndexDesc}>{category.description}</p>
             <span className={styles.categoryIndexFoot}>
-              {toPersianDigits(category.subcategories.length)} زیردسته ←
+              {toPersianDigits(category.subcategories.length)} زیردسته <span aria-hidden="true">←</span>
             </span>
           </Link>
         ))}
@@ -177,18 +151,19 @@ export function FeaturedProducts() {
   };
 
   return (
-    <section className={styles.section}>
+    <section className={styles.section} aria-labelledby="home-products-title">
       <SectionIntro
-        eyebrow="منتخب بازار"
-        title="محصولات برگزیده برای خرید عمده"
-        subtitle="نمونه کالاهای نمایشی با ساختار قیمت پله‌ای و اطلاعات شفاف برای تصمیم‌گیری سریع‌تر."
-        action={<Link href="/products" className={`${buttonClasses("ghost", "sm")} ${styles.sectionAction}`}>مشاهده همه محصولات</Link>}
+        id="home-products-title"
+        eyebrow="گزیدهٔ بازار"
+        title="کالاهایی که ارزش مقایسه دارند."
+        subtitle="نمونه‌هایی با قیمت پله‌ای و شرایط روشن؛ برای اینکه پیش از سفارش، تصویر کاملی داشته باشید."
+        action={<Link href="/products" className={`${buttonClasses("ghost", "sm")} ${styles.sectionAction}`}>همه کالاها</Link>}
       />
       <DemoNotice />
       <div className={styles.featuredLayout} style={{ marginBlockStart: "var(--space-5)" }}>
         <article className={styles.featuredLot} data-dark-surface="true">
           <div>
-            <span className={styles.featuredEyebrow}>کالای شاخص این هفته</span>
+            <span className={styles.featuredEyebrow}>گزیدهٔ این فصل</span>
             <h3 className={styles.featuredTitle} style={{ marginBlockStart: "var(--space-3)" }}>
               <Link href={`/products/${featured.slug}`}>{featured.title}</Link>
             </h3>
@@ -206,17 +181,17 @@ export function FeaturedProducts() {
               <strong>{toPersianDigits(featured.minOrderQuantity)} {featured.unit}</strong>
             </div>
             <div className={styles.featuredSpecRow}>
-              <span>پله نهایی قیمت</span>
+              <span>پلهٔ پیشنهادی</span>
               <strong>از {toPersianDigits(bestTier.minQuantity)} {featured.unit}</strong>
             </div>
           </div>
           <div className={styles.featuredFooter}>
             <div className={styles.featuredPrice}>
-              <span>قیمت عمده هر {featured.unit}</span>
+              <span>قیمت هر {featured.unit} در این پله</span>
               <strong>{formatToman(bestTier.unitPrice)}</strong>
             </div>
             <Link href={`/products/${featured.slug}`} className={`${buttonClasses("primary", "sm")} ${styles.heroPrimaryAction}`}>
-              بررسی کالا و پله‌ها
+              دیدن جزئیات و پله‌ها
             </Link>
           </div>
         </article>
@@ -233,12 +208,13 @@ export function FeaturedProducts() {
 
 export function SupplierSpotlight() {
   return (
-    <section className={styles.section}>
+    <section className={styles.section} aria-labelledby="home-suppliers-title">
       <SectionIntro
-        eyebrow="تأمین‌کنندگان منتخب"
-        title="با عرضه‌کنندگان معتبر بازار آشنا شوید"
-        subtitle="پروفایل تأمین‌کنندگان فعال را بررسی کنید و برای همکاری عمده انتخاب آگاهانه داشته باشید."
-        action={<Link href="/suppliers" className={`${buttonClasses("ghost", "sm")} ${styles.sectionAction}`}>مشاهده همه تأمین‌کنندگان</Link>}
+        id="home-suppliers-title"
+        eyebrow="تأمین‌کننده‌ها"
+        title="پشت هر کالای خوب، تأمین‌کننده‌ای قابل اعتماد است."
+        subtitle="پیشینه، شهر فعالیت و حوزه تخصصی را ببینید؛ بعد با شناخت انتخاب کنید."
+        action={<Link href="/suppliers" className={`${buttonClasses("ghost", "sm")} ${styles.sectionAction}`}>همه تأمین‌کننده‌ها</Link>}
       />
       <div className={styles.supplierGrid}>
         {DEMO_SUPPLIERS.slice(0, 3).map((supplier) => (
@@ -249,40 +225,54 @@ export function SupplierSpotlight() {
   );
 }
 
-export function BenefitsSection() {
-  const benefits = [
+export function AssuranceSection() {
+  const assurances = [
     {
-      index: "01",
-      title: "بازاری تخصصی و قابل اعتماد",
-      body: "محیطی متمرکز بر نیاز واقعی قنادی‌ها، شیرینی‌پزی‌ها و تولیدکنندگان حرفه‌ای.",
+      index: "۰۱",
+      title: "انتخاب، با اطلاعات کامل",
+      body: "مشخصات، حداقل سفارش و پله‌های قیمت کنار هم دیده می‌شوند؛ نه بعد از تماس، نه بعد از حدس.",
     },
     {
-      index: "02",
-      title: "شفافیت در قیمت و شرایط خرید",
-      body: "مقایسه قیمت پله‌ای، حداقل سفارش و شرایط تأمین در یک مسیر ساده و حرفه‌ای.",
+      index: "۰۲",
+      title: "تأمین‌کننده، نه فقط یک نام",
+      body: "پشت هر کالا یک عرضه‌کننده مشخص است با پیشینه و حوزه فعالیت؛ تا بدانید از چه کسی می‌خرید.",
     },
     {
-      index: "03",
-      title: "ارتباط مستقیم و هدفمند",
-      body: "پیوند مؤثر میان خریداران و تأمین‌کنندگان برای تصمیم‌گیری سریع‌تر و خرید مطمئن‌تر.",
+      index: "۰۳",
+      title: "مناسب ریتم کار حرفه‌ای",
+      body: "از تأمین روزمره یک قنادی تا خرید حجیم تولید؛ مسیر خرید طوری طراحی شده که وقت شما را بگیرد، نه انرژی‌تان را.",
     },
   ];
 
   return (
-    <section className={styles.sectionMuted}>
-      <SectionIntro
-        eyebrow="استاندارد تأمین"
-        title="تجربه‌ای ساخته‌شده برای خرید حرفه‌ای"
-        subtitle="ساختاری منظم برای کسب‌وکارهایی که به کیفیت، ثبات تأمین و سرعت تصمیم‌گیری اهمیت می‌دهند."
-      />
-      <div className={styles.valueBand}>
-        {benefits.map((item) => (
-          <div key={item.index} className={styles.benefitItem}>
-            <span aria-hidden="true" className={styles.benefitIcon}>{item.index}</span>
-            <strong>{item.title}</strong>
-            <p>{item.body}</p>
+    <section className={styles.assuranceSection} aria-labelledby="home-assurance-title">
+      <div className={styles.assuranceGrid}>
+        <div className={styles.assuranceLead}>
+          <span className={styles.eyebrow}>روش قنادچی</span>
+          <h2 className={styles.assuranceTitle} id="home-assurance-title">
+            خرید عمده،
+            <br />
+            وقتی شفاف باشد، ساده می‌شود.
+          </h2>
+          <p className={styles.assuranceLeadText}>
+            ما بازار را شلوغ‌تر نکرده‌ایم. فقط شرایط انتخاب را روشن کرده‌ایم؛
+            تا تصمیم‌گیری برای تأمین مواد اولیه، حرفه‌ای و آرام باشد.
+          </p>
+          <div className={styles.assuranceSignature} aria-hidden="true">
+            <span className={styles.assuranceSignatureLine} />
+            <span className={styles.assuranceSignatureText}>استانداردِ تأمین</span>
           </div>
-        ))}
+        </div>
+
+        <div className={styles.valueBand}>
+          {assurances.map((item) => (
+            <div key={item.index} className={styles.benefitItem}>
+              <span aria-hidden="true" className={styles.benefitIcon}>{item.index}</span>
+              <strong>{item.title}</strong>
+              <p>{item.body}</p>
+            </div>
+          ))}
+        </div>
       </div>
     </section>
   );
@@ -293,15 +283,15 @@ export function CtaBand() {
     <section className={styles.section}>
       <div className={styles.ctaBand} data-dark-surface="true">
         <div className={styles.ctaContent}>
-          <span className={styles.ctaEyebrow}>همکاری حرفه‌ای در بازار قنادچی</span>
-          <h2 className={styles.ctaTitle}>برای تأمین مطمئن و رشد فروش عمده، کنار شما هستیم</h2>
+          <span className={styles.ctaEyebrow}>آغاز همکاری</span>
+          <h2 className={styles.ctaTitle}>تأمین خوب، پشتِ کار خوب دیده می‌شود.</h2>
           <p className={styles.ctaText}>
-            چه خریدار حرفه‌ای باشید و چه تأمین‌کننده، قنادچی مسیری شفاف و معتبر برای همکاری‌های بلندمدت فراهم می‌کند.
+            اگر مواد اولیه می‌خرید یا عرضه می‌کنید، قنادچی جای مشخصی برای شروع یک همکاری جدی است.
           </p>
         </div>
         <div className={styles.ctaActions}>
-          <Link href="/register" className={`${buttonClasses("primary", "lg")} ${styles.ctaPrimary}`}>شروع همکاری</Link>
-          <Link href="/contact" className={`${buttonClasses("secondary", "lg")} ${styles.ctaSecondary}`}>مشاوره و تماس</Link>
+          <Link href="/register" className={`${buttonClasses("primary", "lg")} ${styles.ctaPrimary}`}>ایجاد حساب</Link>
+          <Link href="/contact" className={`${buttonClasses("secondary", "lg")} ${styles.ctaSecondary}`}>گفت‌وگو با قنادچی</Link>
         </div>
       </div>
     </section>

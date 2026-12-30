@@ -144,6 +144,43 @@
   }
 }
 
+/* Route-level loading skeleton (keeps shared shell stable while params resolve). */
+.skeletonLine,
+.skeletonMedia,
+.skeletonPanel {
+  border-radius: var(--radius-sm);
+  background: linear-gradient(90deg, var(--surface-muted) 25%, #e0d7c9 50%, var(--surface-muted) 75%);
+  background-size: 200% 100%;
+  animation: productShimmer 1.4s infinite;
+}
+
+.skeletonLine {
+  height: 0.85rem;
+  margin-block-end: var(--space-2);
+}
+
+.skeletonMedia {
+  min-height: 19rem;
+  border: 1px solid var(--border);
+}
+
+.skeletonPanel {
+  min-height: 20rem;
+  padding: var(--space-4);
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+
+.skeletonPanel .skeletonLine {
+  background: linear-gradient(90deg, var(--surface-muted) 25%, #e0d7c9 50%, var(--surface-muted) 75%);
+  background-size: 200% 100%;
+}
+
+@keyframes productShimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
 /* Wide desktop */
 @media (min-width: 90rem) {
   .mainGrid {

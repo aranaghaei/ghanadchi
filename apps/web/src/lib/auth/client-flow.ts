@@ -1,6 +1,6 @@
 import type { AuthResult, MeResponse } from "@/lib/api/contracts";
 import { ApiError, apiRequest } from "@/lib/api/client";
-import { roleAwareNextPath, safeNextPath } from "@/lib/auth/redirect";
+import { availableWorkspaces, roleAwareNextPath, safeNextPath } from "@/lib/auth/redirect";
 
 export interface RouterLike {
   replace: (href: string) => void;
@@ -15,6 +15,8 @@ export async function fetchMe(): Promise<MeResponse> {
  * Post-authentication navigation. Never trusts a client-selected role:
  * - If MFA is still required, routes to enrollment or TOTP challenge first.
  * - Otherwise resolves permissions/memberships from GET /auth/me on the server.
+ * - If no explicit next was requested and the verified account has multiple
+ *   workspaces, routes to /select-workspace (which re-verifies from server).
  */
 export async function completeAuthNavigation(
   router: RouterLike,
@@ -46,6 +48,14 @@ export async function completeAuthNavigation(
     );
   }
 
+  const requestedExplicit = typeof rawNext === "string" && rawNext.trim().length > 0;
+  const workspaces = availableWorkspaces(me);
+  if (!requestedExplicit && !options.adminOnly && workspaces.length > 1) {
+    router.replace(`/select-workspace?next=${encodeURIComponent(safeNext)}`);
+    router.refresh();
+    return;
+  }
+
   router.replace(roleAwareNextPath(safeNext, me, defaultNext));
   router.refresh();
 }
@@ -56,7 +66,7 @@ export async function completeAuthNavigation(
  */
 export function redirectOnSessionSecurityError(cause: unknown, loginPath = "/login"): boolean {
   if (typeof window === "undefined" || !(cause instanceof ApiError)) return false;
-  const here = window.location.pathname;
+  const here = `${window.location.pathname}${window.location.search}`;
   switch (cause.code) {
     case "MFA_CHALLENGE_REQUIRED":
       // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- auth/session security redirect requires a full browser navigation.

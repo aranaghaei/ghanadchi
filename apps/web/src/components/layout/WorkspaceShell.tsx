@@ -7,7 +7,8 @@ import { Drawer } from "@/components/ui/Overlay";
 import { Button } from "@/components/ui/Button";
 import { ADMIN_NAV, BUYER_NAV, SELLER_NAV, type WorkspaceNavSection } from "@/lib/nav/routes";
 import { apiRequest, clearCsrfMemory } from "@/lib/api/client";
-import type { AuthUser } from "@/lib/api/contracts";
+import type { AuthUser, MembershipItem } from "@/lib/api/contracts";
+import { canAccessAdmin, canAccessSeller } from "@/lib/auth/redirect";
 import { roleLabel } from "@/lib/auth/permissions";
 import { WorkspaceRoleContext, type WorkspaceRole } from "@/components/workspace/WorkspaceRoleContext";
 import styles from "./layout.module.css";
@@ -63,11 +64,13 @@ export function WorkspaceShell({
   role,
   user,
   permissions,
+  memberships,
   children,
 }: {
   role: WorkspaceRole;
   user?: AuthUser | null;
   permissions?: string[];
+  memberships?: MembershipItem[];
   children: ReactNode;
 }) {
   const pathname = usePathname();
@@ -91,6 +94,12 @@ export function WorkspaceShell({
 
   const isActive = (href: string) =>
     pathname === href || (href !== basePath && pathname.startsWith(`${href}/`));
+
+  const workspaceContext = { permissions: permissions ?? [], memberships: memberships ?? [] };
+  const canBuyer = true;
+  const canSeller = canAccessSeller(workspaceContext);
+  const canAdmin = canAccessAdmin(workspaceContext);
+  const showSwitcher = [canBuyer, canSeller, canAdmin].filter(Boolean).length > 1;
 
   const logout = async () => {
     if (loggingOut) return;
@@ -161,6 +170,14 @@ export function WorkspaceShell({
             <span style={{ fontSize: "var(--text-xs)", fontWeight: 700, color: "var(--foreground)" }}>
               {userDisplayName(user)}
             </span>
+            {showSwitcher ? (
+              <span style={{ display: "inline-flex", alignItems: "center", gap: "0.35rem", fontSize: "var(--text-xs)" }}>
+                <span style={{ color: "var(--foreground-muted)" }}>فضا:</span>
+                {canBuyer && role !== "buyer" ? <Link href="/buyer" style={{ color: "var(--copper-dark)", fontWeight: 700 }}>خریدار</Link> : null}
+                {canSeller && role !== "seller" ? <Link href="/seller" style={{ color: "var(--copper-dark)", fontWeight: 700 }}>تأمین‌کننده</Link> : null}
+                {canAdmin && role !== "admin" ? <Link href="/admin" style={{ color: "var(--copper-dark)", fontWeight: 700 }}>مدیریت</Link> : null}
+              </span>
+            ) : null}
             <Link href="/" style={{ color: "var(--foreground-muted)", fontWeight: 700, fontSize: "var(--text-xs)" }}>
               بازار عمده
             </Link>
@@ -181,6 +198,13 @@ export function WorkspaceShell({
       <Drawer open={menuOpen} title={config.title} onClose={() => setMenuOpen(false)}>
         {sidebarContent}
         <div className={styles.workspaceDrawerLinks}>
+          {showSwitcher ? (
+            <>
+              {canBuyer && role !== "buyer" ? <Link href="/buyer" onClick={() => setMenuOpen(false)}>فضای خریدار</Link> : null}
+              {canSeller && role !== "seller" ? <Link href="/seller" onClick={() => setMenuOpen(false)}>فضای تأمین‌کننده</Link> : null}
+              {canAdmin && role !== "admin" ? <Link href="/admin" onClick={() => setMenuOpen(false)}>پنل مدیریت</Link> : null}
+            </>
+          ) : null}
           <Link href="/" onClick={() => setMenuOpen(false)}>بازار عمده</Link>
           <Link href={SECURITY_LINK[role]} onClick={() => setMenuOpen(false)}>امنیت حساب</Link>
           <button

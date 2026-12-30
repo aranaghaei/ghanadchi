@@ -6,14 +6,22 @@ import { LoadingState } from "@/components/ui/Feedback";
 import { MfaChallengeForm } from "@/app/(auth)/_components/MfaForms";
 import styles from "@/app/(auth)/auth.module.css";
 
-export const metadata: Metadata = { title: "تأیید دو مرحله‌ای مدیران" };
+export const metadata: Metadata = { title: "تأیید دومرحله‌ای مدیران" };
 export const instant = false;
 
 export default function AdminMfaPage() {
   return (
-    <AuthShell>
+    <AuthShell
+      eyebrow="امنیت مدیریتی"
+      title={<>تأیید دومرحله‌ای<br />دسترسی مدیران.</>}
+      description="برای ورود به پنل مدیریت، کد امنیتی خود را وارد کنید."
+      imageSrc="/images/brand/ghanadchi-ath.png"
+      highlights={["محافظت از دسترسی‌های حساس مدیریتی", "تأیید با اپلیکیشن احراز هویت یا کد بازیابی", "گام نهایی ورود امن"]}
+      compact
+    >
       <section className={styles.card}>
-        <h1 className={styles.title}>تأیید دومرحله‌ای مدیران</h1>
+        <p className={styles.cardEyebrow}>تأیید امنیتی</p>
+        <h2 className={styles.title}>تأیید دومرحله‌ای مدیران</h2>
         <p className={styles.subtitle}>
           کد ۶ رقمی اپلیکیشن احراز هویت یا کد بازیابی یک‌بارمصرف خود را وارد کنید.
         </p>

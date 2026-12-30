@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 import { ProductCard } from "@/components/marketplace/ProductCard";
 import { Badge } from "@/components/ui/Feedback";
 import { Breadcrumbs } from "@/components/ui/Navigation";
@@ -17,8 +18,8 @@ export async function generateMetadata(props: PageProps<"/brands/[slug]">): Prom
   return { title: findBrand(slug)?.title ?? "برند" };
 }
 
-export default async function BrandDetailsPage(props: PageProps<"/brands/[slug]">) {
-  const { slug } = await props.params;
+async function BrandDetailsContent({ params }: { params: PageProps<"/brands/[slug]">["params"] }) {
+  const { slug } = await params;
   const brand = findBrand(slug);
   if (!brand) notFound();
   const products = DEMO_PRODUCTS.filter((item) => item.brandSlug === brand.slug);
@@ -73,5 +74,13 @@ export default async function BrandDetailsPage(props: PageProps<"/brands/[slug]"
         </div>
       </section>
     </div>
+  );
+}
+
+export default function BrandDetailsPage(props: PageProps<"/brands/[slug]">) {
+  return (
+    <Suspense fallback={<div className={styles.pageWrap} aria-busy="true">در حال بارگذاری برند...</div>}>
+      <BrandDetailsContent params={props.params} />
+    </Suspense>
   );
 }

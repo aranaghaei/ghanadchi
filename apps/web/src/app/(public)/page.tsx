@@ -1,6 +1,6 @@
 ﻿import type { Metadata } from "next";
 import {
-  BenefitsSection,
+  AssuranceSection,
   CtaBand,
   FeaturedCategories,
   FeaturedProducts,
@@ -10,9 +10,9 @@ import {
 import styles from "./home-page.module.css";
 
 export const metadata: Metadata = {
-  title: "قنادچی | بازار تخصصی تأمین مواد قنادی و نانوایی",
+  title: "قنادچی | بازار تخصصی خرید عمده مواد اولیه قنادی",
   description:
-    "خرید عمده مواد اولیه قنادی و نانوایی از تأمین‌کنندگان منتخب، با قیمت پله‌ای شفاف و تجربه‌ای حرفه‌ای.",
+    "قنادچی، بازار تخصصی خرید عمده مواد اولیه قنادی و شیرینی‌پزی؛ جایی برای پیدا کردن کالا، مقایسه قیمت و ارتباط با تأمین‌کننده‌ها.",
 };
 
 export default function HomePage() {
@@ -23,7 +23,7 @@ export default function HomePage() {
         <FeaturedCategories />
         <FeaturedProducts />
         <SupplierSpotlight />
-        <BenefitsSection />
+        <AssuranceSection />
         <CtaBand />
       </div>
     </div>

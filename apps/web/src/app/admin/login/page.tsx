@@ -10,11 +10,23 @@ export const instant = false;
 
 export default function AdminLoginPage() {
   return (
-    <AuthShell>
+    <AuthShell
+      eyebrow="دسترسی مدیریتی"
+      title={<>ورود امن به<br />مدیریت قنادچی.</>}
+      description="این بخش مخصوص کارکنان و مدیران پلتفرم است و با احراز هویت دومرحله‌ای محافظت می‌شود."
+      imageSrc="/images/brand/ghanadchi-ath.png"
+      highlights={[
+        "دسترسی محدود به نقش‌های مدیریتی",
+        "ورود با گذرواژه و تأیید دومرحله‌ای",
+        "نظارت امن بر عملیات پلتفرم",
+      ]}
+      compact
+    >
       <section className={styles.card}>
-        <h1 className={styles.title}>ورود به مدیریت پلتفرم</h1>
+        <p className={styles.cardEyebrow}>پنل مدیریت</p>
+        <h2 className={styles.title}>ورود مدیران پلتفرم</h2>
         <p className={styles.subtitle}>
-          دسترسی اختصاصی کارکنان و مدیران با گذرواژه و احراز هویت دومرحله‌ای اجباری.
+          برای ادامه، اطلاعات ورود مدیریتی خود را وارد کنید.
         </p>
         <Suspense fallback={<LoadingState label="در حال آماده‌سازی صفحه ورود مدیران..." />}>
           <LoginForm adminOnly />

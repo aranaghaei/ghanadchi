@@ -138,6 +138,31 @@ class EnvironmentVariables {
   @Min(5)
   @Max(120)
   PASSWORD_RESET_TTL_MINUTES?: number = 30;
+
+    @IsOptional()
+    @IsString()
+    S3_ENDPOINT?: string;
+
+  @IsOptional()
+  @IsString()
+  S3_REGION?: string;
+
+  @IsOptional()
+  @IsString()
+  @Matches(/^[a-z0-9][a-z0-9.-]{1,62}$/)
+  S3_BUCKET?: string;
+
+  @IsOptional()
+  @IsString()
+  S3_ACCESS_KEY_ID?: string;
+
+  @IsOptional()
+  @IsString()
+  S3_SECRET_ACCESS_KEY?: string;
+
+  @IsOptional()
+  @IsIn(['true', 'false'])
+  S3_FORCE_PATH_STYLE?: string = 'true';
 }
 
 const INTEGER_ENV_KEYS = [
@@ -216,6 +241,66 @@ export function validateEnvironment(
   }
 
   const production = validatedConfig.NODE_ENV === 'production';
+
+  const s3Keys = [
+    'S3_ENDPOINT',
+    'S3_REGION',
+    'S3_BUCKET',
+    'S3_ACCESS_KEY_ID',
+    'S3_SECRET_ACCESS_KEY',
+  ] as const;
+
+  const configuredS3Keys = s3Keys.filter(
+    (key) =>
+      typeof validatedConfig[key] === 'string' &&
+      (validatedConfig[key] as string).trim() !== '',
+  );
+
+  if (configuredS3Keys.length !== 0 && configuredS3Keys.length !== s3Keys.length) {
+    throw new Error(
+      'Environment validation failed: all S3 settings must be configured together',
+    );
+  }
+
+  if (configuredS3Keys.length === s3Keys.length) {
+    const endpoint = validatedConfig.S3_ENDPOINT as string;
+
+    if (!isValidHttpUrl(endpoint, production)) {
+  throw new Error(
+    'Environment validation failed: S3_ENDPOINT must be a valid absolute HTTP(S) URL',
+  );
+}
+
+const endpointUrl = new URL(endpoint);
+
+    if (
+      endpointUrl.pathname !== '/' ||
+      endpointUrl.search ||
+      endpointUrl.hash
+    ) {
+      throw new Error(
+        'Environment validation failed: S3_ENDPOINT must contain only protocol, host and port',
+      );
+    }
+
+    if (endpoint.endsWith('/')) {
+      throw new Error(
+        'Environment validation failed: S3_ENDPOINT must not end with a slash',
+      );
+    }
+
+    if (!(validatedConfig.S3_REGION as string).trim()) {
+      throw new Error('Environment validation failed: S3_REGION cannot be empty');
+    }
+
+    if (!(validatedConfig.S3_ACCESS_KEY_ID as string).trim()) {
+      throw new Error('Environment validation failed: S3_ACCESS_KEY_ID cannot be empty');
+    }
+
+    if (!(validatedConfig.S3_SECRET_ACCESS_KEY as string).trim()) {
+      throw new Error('Environment validation failed: S3_SECRET_ACCESS_KEY cannot be empty');
+    }
+  }
 
   if (production && normalizedConfig.PUBLIC_WEB_URL === undefined) {
     throw new Error('Environment validation failed: production requires explicit PUBLIC_WEB_URL');

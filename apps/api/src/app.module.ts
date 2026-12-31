@@ -13,6 +13,7 @@ import { CsrfGuard } from './modules/auth/application/csrf.guard.js';
 import { MfaEnforcementGuard } from './modules/auth/application/mfa-enforcement.guard.js';
 import { CatalogModule } from './modules/catalog/catalog.module.js';
 import { OrdersModule } from './modules/orders/orders.module.js';
+import { StorageModule } from './infrastructure/storage/storage.module.js';
 
 @Module({
   imports: [
@@ -26,6 +27,7 @@ import { OrdersModule } from './modules/orders/orders.module.js';
     PaymentsModule,
     CatalogModule,
     OrdersModule,
+    StorageModule,
   ],
   providers: [
     { provide: APP_GUARD, useExisting: CorsOriginGuard },

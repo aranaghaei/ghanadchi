@@ -25,7 +25,12 @@ import { validateEnvironment } from './env.validation.js';
           'MFA_ENCRYPTION_KEY', 'PUBLIC_WEB_URL',
           'SESSION_IDLE_TTL_MINUTES', 'SESSION_ABSOLUTE_TTL_HOURS',
           'SESSION_MAX_CONCURRENT', 'STEP_UP_TTL_MINUTES',
-          'PASSWORD_RESET_TTL_MINUTES',
+          'PASSWORD_RESET_TTL_MINUTES','S3_ENDPOINT',
+          'S3_REGION',
+          'S3_BUCKET',
+          'S3_ACCESS_KEY_ID',
+          'S3_SECRET_ACCESS_KEY',
+          'S3_FORCE_PATH_STYLE',
         ];
 
         const applicationConfig = Object.fromEntries(

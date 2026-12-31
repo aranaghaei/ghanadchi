@@ -1,8 +1,11 @@
 ﻿import type { Metadata } from "next";
+import Script from "next/script";
 import localFont from "next/font/local";
 import { DemoStoreProvider } from "@/lib/state/demo-store";
 import { ToastProvider } from "@/components/ui/Toast";
 import "./globals.css";
+
+const GA_MEASUREMENT_ID = "G-1XEHKDBE22";
 
 const vazirmatn = localFont({
   src: "../../public/fonts/Vazirmatn-Variable.woff2",
@@ -19,7 +22,7 @@ export const metadata: Metadata = {
   description:
     "بازار تخصصی عمده‌فروشی مواد اولیه، ابزار و ملزومات قنادی، شیرینی‌پزی و نانوایی در ایران.",
   applicationName: "قنادچی",
-  metadataBase: new URL("https://ghanadchi.ir"),
+  metadataBase: new URL("https://ghanadchi.com"),
   openGraph: {
     type: "website",
     locale: "fa_IR",
@@ -34,6 +37,20 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="fa" dir="rtl" className={vazirmatn.variable}>
       <body>
+        <Script
+          src={`https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}`}
+          strategy="afterInteractive"
+        />
+
+        <Script id="google-analytics" strategy="afterInteractive">
+          {`
+            window.dataLayer = window.dataLayer || [];
+            function gtag(){window.dataLayer.push(arguments);}
+            gtag('js', new Date());
+            gtag('config', '${GA_MEASUREMENT_ID}');
+          `}
+        </Script>
+
         <ToastProvider>
           <DemoStoreProvider>{children}</DemoStoreProvider>
         </ToastProvider>

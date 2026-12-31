@@ -41,9 +41,7 @@ export function AuthShell({
 
         <div className={styles.authAsideInner}>
           <div className={styles.authAsideTop}>
-            <Link href="/" className={styles.authBrandLink} aria-label="بازگشت به صفحه اصلی قنادچی">
               <BrandLogo size="auth" className={styles.authBrandAside} />
-            </Link>
           </div>
 
           <div className={styles.authAsideBody}>
@@ -62,16 +60,13 @@ export function AuthShell({
             ) : null}
           </div>
 
-          <p className={styles.authAsideFoot}>بازار تخصصی مواد اولیه قنادی و شیرینی‌پزی</p>
         </div>
       </aside>
 
       <main className={styles.authMain}>
         <div className={styles.authMainInner}>
           <div className={styles.authMobileBrand}>
-            <Link href="/" aria-label="صفحه اصلی قنادچی">
               <BrandLogo size="header" priority />
-            </Link>
           </div>
           <div className={styles.authMobileVisual} aria-hidden="true">
             <Image src={imageSrc} alt="" fill priority sizes="(max-width: 63.99rem) 100vw, 0px" className={styles.authMobileVisualImage} />

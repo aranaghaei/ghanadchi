@@ -26,7 +26,8 @@ export function PublicFooter() {
         ))}
       </div>
       <div className={styles.footerBottom}>
-        قنادچی · تمامی حقوق محفوظ است · نمایش رابط به زبان فارسی و چیدمان راست‌به‌چپ
+        <span className={styles.footerCopyright}>© ۱۴۰۵ قنادچی. تمامی حقوق محفوظ است.</span>
+        <span className={styles.footerSignature}>بازار تخصصی مواد اولیه و ملزومات قنادی</span>
       </div>
     </footer>
   );

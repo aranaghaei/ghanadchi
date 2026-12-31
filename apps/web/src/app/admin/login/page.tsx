@@ -12,7 +12,7 @@ export default function AdminLoginPage() {
   return (
     <AuthShell
       eyebrow="دسترسی مدیریتی"
-      title={<>ورود امن به<br />مدیریت قنادچی.</>}
+      title={<>ورود امن به<br />مدیریت قنادچی</>}
       description="این بخش مخصوص کارکنان و مدیران پلتفرم است و با احراز هویت دومرحله‌ای محافظت می‌شود."
       imageSrc="/images/brand/ghanadchi-ath.png"
       highlights={[

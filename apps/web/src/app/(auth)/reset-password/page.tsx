@@ -11,7 +11,7 @@ export default function ResetPasswordPage() {
   return (
     <AuthShell
       eyebrow="گذرواژه جدید"
-      title={<>یک گذرواژه تازه،<br />یک شروع مطمئن.</>}
+      title={<>یک گذرواژه تازه<br />یک شروع مطمئن</>}
       description="گذرواژه جدید خود را با دقت انتخاب کنید تا امنیت حساب و دسترسی شما حفظ شود."
       imageSrc="/images/brand/ghanadchi-ath.png"
       highlights={[

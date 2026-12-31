@@ -9,7 +9,7 @@ export default function ForgotPasswordPage() {
   return (
     <AuthShell
       eyebrow="بازیابی دسترسی"
-      title={<>بازیابی آرام و امن<br />گذرواژه حساب.</>}
+      title={<>بازیابی آرام و امن<br />گذرواژه حساب</>}
       description="در چند قدم ساده، درخواست بازیابی را ثبت کنید تا لینک امن یک‌بارمصرف برای شما ارسال شود."
       imageSrc="/images/brand/ghanadchi-ath.png"
       highlights={[

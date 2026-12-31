@@ -40,8 +40,8 @@ export function HeroSection() {
         <div className={styles.heroInner}>
           <p className={styles.heroEyebrow}>بازار تخصصی تأمین قنادی و شیرینی‌پزی</p>
           <h1 className={styles.heroTitle}>
-            <span className={styles.heroTitleLine}>مواد اولیه خوب،</span>
-            <span className={styles.heroTitleLine}>شروع یک محصول ماندگار است.</span>
+            <span className={styles.heroTitleLine}>مواد اولیه خوب</span>
+            <span className={styles.heroTitleLine}>شروع یک محصول ماندگار است</span>
           </h1>
           <p className={styles.heroDescription}>
             قنادچی، بازار تخصصی خرید عمده مواد اولیه قنادی و شیرینی‌پزی؛ جایی برای پیدا کردن کالا،
@@ -120,8 +120,8 @@ export function FeaturedCategories() {
       <SectionIntro
         id="home-categories-title"
         eyebrow="دسته‌بندی‌ها"
-        title="آنچه میز کار شما می‌خواهد، اینجاست."
-        subtitle="از مواد اولیه تا ابزار و بسته‌بندی؛ دسته‌بندی‌هایی دقیق برای اینکه سریع به آنچه می‌خواهید برسید."
+        title="آنچه میز کار شما می‌خواهد، اینجاست"
+        subtitle="از مواد اولیه تا ابزار و بسته‌بندی؛ دسته‌بندی‌هایی دقیق برای اینکه سریع به آنچه می‌خواهید برسید"
         action={<Link href="/categories" className={`${buttonClasses("ghost", "sm")} ${styles.sectionAction}`}>همه دسته‌ها</Link>}
       />
       <div className={styles.categoryGrid}>
@@ -155,8 +155,8 @@ export function FeaturedProducts() {
       <SectionIntro
         id="home-products-title"
         eyebrow="گزیدهٔ بازار"
-        title="کالاهایی که ارزش مقایسه دارند."
-        subtitle="نمونه‌هایی با قیمت پله‌ای و شرایط روشن؛ برای اینکه پیش از سفارش، تصویر کاملی داشته باشید."
+        title="کالاهایی که ارزش مقایسه دارند"
+        subtitle="نمونه‌هایی با قیمت پله‌ای و شرایط روشن؛ برای اینکه پیش از سفارش، تصویر کاملی داشته باشید"
         action={<Link href="/products" className={`${buttonClasses("ghost", "sm")} ${styles.sectionAction}`}>همه کالاها</Link>}
       />
       <DemoNotice />
@@ -212,8 +212,8 @@ export function SupplierSpotlight() {
       <SectionIntro
         id="home-suppliers-title"
         eyebrow="تأمین‌کننده‌ها"
-        title="پشت هر کالای خوب، تأمین‌کننده‌ای قابل اعتماد است."
-        subtitle="پیشینه، شهر فعالیت و حوزه تخصصی را ببینید؛ بعد با شناخت انتخاب کنید."
+        title="پشت هر کالای خوب، تأمین‌کننده‌ای قابل اعتماد است"
+        subtitle="پیشینه، شهر فعالیت و حوزه تخصصی را ببینید؛ بعد با شناخت انتخاب کنید"
         action={<Link href="/suppliers" className={`${buttonClasses("ghost", "sm")} ${styles.sectionAction}`}>همه تأمین‌کننده‌ها</Link>}
       />
       <div className={styles.supplierGrid}>
@@ -252,7 +252,7 @@ export function AssuranceSection() {
           <h2 className={styles.assuranceTitle} id="home-assurance-title">
             خرید عمده،
             <br />
-            وقتی شفاف باشد، ساده می‌شود.
+            وقتی شفاف باشد، ساده می‌شود
           </h2>
           <p className={styles.assuranceLeadText}>
             ما بازار را شلوغ‌تر نکرده‌ایم. فقط شرایط انتخاب را روشن کرده‌ایم؛
@@ -284,9 +284,9 @@ export function CtaBand() {
       <div className={styles.ctaBand} data-dark-surface="true">
         <div className={styles.ctaContent}>
           <span className={styles.ctaEyebrow}>آغاز همکاری</span>
-          <h2 className={styles.ctaTitle}>تأمین خوب، پشتِ کار خوب دیده می‌شود.</h2>
+          <h2 className={styles.ctaTitle}>تأمین خوب، پشتِ کار خوب دیده می‌شود</h2>
           <p className={styles.ctaText}>
-            اگر مواد اولیه می‌خرید یا عرضه می‌کنید، قنادچی جای مشخصی برای شروع یک همکاری جدی است.
+            اگر مواد اولیه می‌خرید یا عرضه می‌کنید، قنادچی جای مشخصی برای شروع یک همکاری جدی است
           </p>
         </div>
         <div className={styles.ctaActions}>

@@ -330,11 +330,28 @@
 }
 
 .footerBottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.65rem 1.5rem;
   border-top: 1px solid var(--border-dark);
-  padding: var(--space-4) var(--gutter);
-  text-align: center;
+  padding: 1.15rem var(--gutter) calc(1.15rem + env(safe-area-inset-bottom));
+  max-width: var(--container-max);
+  margin-inline: auto;
   font-size: var(--text-xs);
+  line-height: 1.8;
   color: #9d9083;
+}
+
+.footerCopyright {
+  color: #c8b9a8;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.footerSignature {
+  color: #8e8175;
 }
 
 /* Auth shell — warm editorial split (matches home hero identity) */
@@ -342,7 +359,7 @@
   display: grid;
   min-height: 100dvh;
   grid-template-columns: 1fr;
-  background: #fbf7f1;
+  background: #F7F2E9;
 }
 
 .authAside {
@@ -397,12 +414,13 @@
   max-width: 30rem;
   margin-block-start: auto;
   padding: clamp(1.1rem, 2.2vw, 1.6rem);
-  background: rgb(251 246 238 / 0.84);
+  /* warm ivory translucent cover - soft glass feel aligned with home hero */
+  background: rgba(248, 241, 229, 0.86);
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
-  border: 1px solid rgb(226 214 196 / 0.9);
+  border: 1px solid rgba(227, 214, 194, 0.92);
   border-radius: var(--radius-md);
-  box-shadow: 0 12px 30px rgb(42 31 22 / 0.08);
+  box-shadow: 0 12px 30px rgba(56, 39, 30, 0.08);
 }
 .authAsideEyebrow {
   display: inline-flex;
@@ -472,8 +490,8 @@
   justify-content: center;
   padding: clamp(1rem, 3vw, 2rem) var(--gutter) calc(var(--space-8) + env(safe-area-inset-bottom));
   background:
-    radial-gradient(ellipse 55% 30% at 15% 0%, rgb(200 163 107 / 0.10), transparent 60%),
-    linear-gradient(180deg, #fbf7f1 0%, #f6f0e7 100%);
+    radial-gradient(ellipse 55% 30% at 15% 0%, rgba(200, 163, 107, 0.10), transparent 60%),
+    linear-gradient(180deg, #FAF6EF 0%, #F5F0E6 100%);
   min-width: 0;
 }
 .authMainInner {
@@ -737,12 +755,19 @@
 @media (min-width: 64rem) {
   .authShell {
     grid-template-columns: 0.9fr 1.1fr;
+    align-items: start;
   }
+  /* Sticky viewport-sized panel keeps image crop/zoom identical when switching password <-> OTP. */
   .authAside {
     display: flex;
     padding: var(--space-8);
     min-width: 0;
     background-position: center 42%;
+    min-height: 100dvh;
+    height: 100dvh;
+    position: sticky;
+    top: 0;
+    align-self: start;
   }
   .workspace {
     grid-template-columns: 16.5rem 1fr;
@@ -800,6 +825,10 @@
 
 /* Mobile (below 640px) */
 @media (max-width: 39.99rem) {
+  .footerBottom {
+    justify-content: center;
+    text-align: center;
+  }
   .topbar {
     font-size: 0.68rem;
     padding-block: 0.35rem;

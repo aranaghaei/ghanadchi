@@ -11,7 +11,7 @@ export default function LoginPage() {
   return (
     <AuthShell
       eyebrow="ورود به حساب"
-      title={<>به فضای کاری<br />قنادچی خوش آمدید.</>}
+      title={<>به فضای کاری<br />قنادچی خوش آمدید</>}
       description="برای ادامه خرید عمده، مدیریت سفارش‌ها یا پیگیری همکاری، وارد حساب خود شوید."
       imageSrc="/images/brand/ghanadchi-ath.png"
       highlights={[

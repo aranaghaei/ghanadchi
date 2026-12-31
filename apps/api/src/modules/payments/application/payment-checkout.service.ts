@@ -1,4 +1,4 @@
-import {
+﻿import {
   BadGatewayException, ConflictException, ForbiddenException, Injectable,
   NotFoundException, ServiceUnavailableException,
 } from '@nestjs/common';
@@ -149,7 +149,7 @@ export class PaymentCheckoutService {
       where: { provider_authority: { provider: 'ZARINPAL', authority } },
       include: { paymentIntent: { include: { order: true } } },
     });
-    if (!attempt) return { status: 'not-found', duplicate: false };
+    if (!attempt) return { status: 'not-found', duplicate: false, orderId: '' };
 
     const eventKey = createHash('sha256').update(`${authority}:${providerStatus}`).digest('hex');
     const inbox = await this.prisma.paymentWebhookInbox.upsert({
@@ -157,16 +157,16 @@ export class PaymentCheckoutService {
       create: { provider: 'ZARINPAL', eventKey, authority, payload: { authority, status: providerStatus }, status: 'RECEIVED' },
       update: {},
     });
-    if (inbox.status === 'PROCESSED') return { status: 'processed', duplicate: true };
+    if (inbox.status === 'PROCESSED') return { status: 'processed', duplicate: true, orderId: attempt.paymentIntent.orderId };
     if (attempt.status === 'SUCCEEDED' && attempt.providerReferenceId) {
       await this.markInboxProcessed(inbox.id);
-      return { status: 'already-paid', duplicate: true, referenceId: attempt.providerReferenceId };
+      return { status: 'already-paid', duplicate: true, referenceId: attempt.providerReferenceId, orderId: attempt.paymentIntent.orderId };
     }
     if (!['PENDING', 'UNKNOWN', 'VERIFYING'].includes(attempt.status)) {
       await this.prisma.paymentWebhookInbox.update({ where: { id: inbox.id }, data: {
         status: 'FAILED', lastError: 'PAYMENT_STATE_REQUIRES_RECONCILIATION',
       } });
-      return { status: 'reconciliation-required', duplicate: false };
+      return { status: 'reconciliation-required', duplicate: false, orderId: attempt.paymentIntent.orderId };
     }
 
     if (providerStatus === 'NOK') {
@@ -177,7 +177,7 @@ export class PaymentCheckoutService {
         status: 'PROCESSED', processedAt: new Date(),
         processingTries: { increment: 1 }, lastError: 'NON_AUTHORITATIVE_NOK_RETURN',
       } });
-      return { status: 'cancel-return-recorded', duplicate: false };
+      return { status: 'cancel-return-recorded', duplicate: false, orderId: attempt.paymentIntent.orderId };
     }
 
     // Phase 9 CAS claim: exactly one callback may move the inbox and attempt
@@ -215,7 +215,7 @@ export class PaymentCheckoutService {
       if (latest?.status === 'SUCCEEDED' && latest.providerReferenceId) {
         return { status: 'already-paid', duplicate: true, referenceId: latest.providerReferenceId };
       }
-      return { status: 'verification-in-progress', duplicate: true };
+      return { status: 'verification-in-progress', duplicate: true, orderId: attempt.paymentIntent.orderId };
     }
 
     try {
@@ -227,7 +227,7 @@ export class PaymentCheckoutService {
           return { status: 'already-paid', duplicate: true, referenceId: latest.providerReferenceId };
         }
         await this.requireReconciliation(attempt.id, attempt.paymentIntentId, inbox.id, 'PROVIDER_ALREADY_VERIFIED_WITHOUT_LOCAL_REFERENCE');
-        return { status: 'reconciliation-required', duplicate: false };
+        return { status: 'reconciliation-required', duplicate: false, orderId: attempt.paymentIntent.orderId };
       }
 
       const settled = await this.prisma.$transaction(async (tx) => {
@@ -267,17 +267,104 @@ export class PaymentCheckoutService {
           status: 'SUCCEEDED', providerReferenceId: verification.referenceId, verifiedAt: new Date(), failureCode: null,
         } });
         await tx.paymentIntent.update({ where: { id: intent.id }, data: { status: 'SUCCEEDED', succeededAt: new Date() } });
+
+        // Mark order paid (idempotent). Do this only after a verified successful attempt is recorded.
+        const paidOrder = await tx.order.findUnique({ where: { id: intent.orderId }, select: { id: true, status: true } });
+        if (paidOrder && !['CANCELLED', 'REJECTED'].includes(paidOrder.status)) {
+          if (paidOrder.status !== 'CONFIRMED' && paidOrder.status !== 'PROCESSING' && paidOrder.status !== 'SHIPPED' && paidOrder.status !== 'COMPLETED' && paidOrder.status !== 'PARTIALLY_SHIPPED' && paidOrder.status !== 'PARTIALLY_COMPLETED') {
+            await tx.order.update({ where: { id: paidOrder.id }, data: { status: 'CONFIRMED' } });
+            await tx.orderStatusHistory.create({ data: { orderId: paidOrder.id, fromStatus: paidOrder.status, toStatus: 'CONFIRMED', note: 'Payment verified (Zarinpal).' } });
+            await tx.sellerOrder.updateMany({ where: { orderId: paidOrder.id, status: 'PENDING_CONFIRMATION' }, data: { status: 'CONFIRMED', confirmedAt: new Date() } });
+          }
+          // Confirm stock reservations for this order (idempotent). Runs inside the same DB tx as payment success.
+          try {
+            await this.confirmOrderReservations(tx, paidOrder.id, `payment:${currentAttempt.id}`);
+          } catch (e) {
+            // Payment is already verified/succeeded; do not roll it back. Mark for manual reconciliation.
+            const reason = `RESERVATION_CONFIRMATION_FAILED:${((e as Error).message ?? 'unknown').slice(0, 400)}`;
+            await tx.orderStatusHistory.create({ data: { orderId: paidOrder.id, fromStatus: 'CONFIRMED', toStatus: 'CONFIRMED', note: `Payment succeeded but reservation confirmation needs reconciliation: ${((e as Error).message ?? 'unknown').slice(0, 300)}` } });
+            await tx.paymentReconciliationJob.upsert({
+              where: { attemptId: currentAttempt.id },
+              create: { attemptId: currentAttempt.id, status: 'PENDING', availableAt: new Date(), lastError: reason },
+              update: { status: 'PENDING', availableAt: new Date(), lastError: reason },
+            });
+          }
+        }
+
         await tx.paymentSession.updateMany({ where: { attemptId: currentAttempt.id, consumedAt: null }, data: { consumedAt: new Date() } });
         await tx.paymentWebhookInbox.update({ where: { id: inbox.id }, data: { status: 'PROCESSED', processedAt: new Date(), lastError: null } });
         return true;
       });
-      return settled ? { status: 'paid', duplicate: false, referenceId: verification.referenceId } : { status: 'reconciliation-required', duplicate: false };
+      return settled ? { status: 'paid', duplicate: false, referenceId: verification.referenceId, orderId: attempt.paymentIntent.orderId } : { status: 'reconciliation-required', duplicate: false, orderId: attempt.paymentIntent.orderId };
     } catch (error) {
       await this.requireReconciliation(attempt.id, attempt.paymentIntentId, inbox.id,
         error instanceof ZarinpalGatewayError ? error.code : 'VERIFICATION_FAILED');
       if (error instanceof NotFoundException) throw error;
-      return { status: 'verification-pending', duplicate: false };
+      return { status: 'verification-pending', duplicate: false, orderId: attempt.paymentIntent.orderId };
     }
+  }
+
+  private async confirmOrderReservations(tx: any, orderId: string, idempotencyPrefix: string) {
+    const reservations = await tx.stockReservation.findMany({
+      where: { orderItem: { sellerOrder: { orderId } }, status: { in: ['ACTIVE', 'CONFIRMED'] } },
+      select: { id: true, status: true, warehouseId: true, offerId: true, quantity: true, warehouse: { select: { organizationId: true } } },
+      orderBy: { id: 'asc' },
+    });
+    for (const reservation of reservations) {
+      if (reservation.status === 'CONFIRMED') continue;
+      await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`stock-reservation:${reservation.id}`}, 0))`;
+      const locked = await tx.stockReservation.findUnique({ where: { id: reservation.id }, include: { allocations: true } });
+      if (!locked || locked.status !== 'ACTIVE') continue;
+      const warehouse = await tx.warehouse.findUnique({ where: { id: locked.warehouseId }, select: { organizationId: true, status: true, deletedAt: true, organization: { select: { status: true } } } });
+      if (!warehouse || warehouse.status !== 'ACTIVE' || warehouse.deletedAt || warehouse.organization.status !== 'ACTIVE') {
+        throw new ConflictException('Reservation warehouse is no longer active.');
+      }
+      const offer = await tx.sellerOffer.findUnique({ where: { id: locked.offerId }, select: { status: true, deletedAt: true, store: { select: { organizationId: true, status: true, organization: { select: { status: true } } } } } });
+      if (!offer || offer.status !== 'ACTIVE' || offer.deletedAt || offer.store.status !== 'ACTIVE' || offer.store.organization.status !== 'ACTIVE') {
+        throw new ConflictException('Seller offer is no longer active.');
+      }
+      if (warehouse.organizationId !== offer.store.organizationId) throw new ConflictException('Reservation ownership mismatch.');
+      await tx.$queryRaw`SELECT "id" FROM "inventory_levels" WHERE "warehouseId" = ${locked.warehouseId}::uuid AND "offerId" = ${locked.offerId}::uuid FOR UPDATE`;
+      const level = await tx.inventoryLevel.findUnique({ where: { warehouseId_offerId: { warehouseId: locked.warehouseId, offerId: locked.offerId } } });
+      if (!level) throw new ConflictException('Reservation inventory level no longer exists.');
+      const requested = this.toMilliUnits(locked.quantity.toString());
+      const allocations = [...locked.allocations].sort((a: any, b: any) => a.lotId.localeCompare(b.lotId));
+      const allocated = allocations.reduce((s: bigint, a: any) => s + this.toMilliUnits(a.quantity.toString()), 0n);
+      if (allocated !== requested) throw new ConflictException('Reservation allocations do not match reserved quantity.');
+      for (const allocation of allocations) {
+        await tx.$queryRaw`SELECT "id" FROM "inventory_lots" WHERE "id" = ${allocation.lotId}::uuid FOR UPDATE`;
+      }
+      const lots = await tx.inventoryLot.findMany({ where: { id: { in: allocations.map((a: any) => a.lotId) } } });
+      if (lots.length !== allocations.length) throw new ConflictException('Allocated inventory lot missing.');
+      const lotsById = new Map(lots.map((l: any) => [l.id, l]));
+      const now = new Date();
+      if (locked.expiresAt.getTime() <= now.getTime()) throw new ConflictException('Stock reservation has expired and cannot be confirmed.');
+      for (const allocation of allocations) {
+        const lot: any = lotsById.get(allocation.lotId);
+        const lotQty = this.toMilliUnits(lot.remainingQuantity.toString());
+        const allocQty = this.toMilliUnits(allocation.quantity.toString());
+        if (lotQty < allocQty) throw new ConflictException('Inventory lot no longer has enough quantity.');
+        await tx.inventoryLot.update({ where: { id: allocation.lotId }, data: { remainingQuantity: this.fromMilliUnits(lotQty - allocQty) as any } });
+        await tx.stockMovement.create({ data: { warehouseId: locked.warehouseId, offerId: locked.offerId, lotId: allocation.lotId, type: 'SALE', quantity: this.fromMilliUnits(allocQty) as any, referenceType: 'STOCK_RESERVATION', referenceId: locked.id, idempotencyKey: `reservation-sale:${locked.id}:${allocation.lotId}` } });
+      }
+      const onHand = this.toMilliUnits(level.onHandQuantity.toString());
+      const reserved = this.toMilliUnits(level.reservedQuantity.toString());
+      if (onHand < requested || reserved < requested) throw new ConflictException('Inventory quantities are inconsistent with this reservation.');
+      await tx.inventoryLevel.update({ where: { id: level.id }, data: { onHandQuantity: this.fromMilliUnits(onHand - requested) as any, reservedQuantity: this.fromMilliUnits(reserved - requested) as any } });
+      await tx.stockReservation.update({ where: { id: locked.id }, data: { status: 'CONFIRMED', confirmedAt: new Date(), releasedAt: null } });
+    }
+  }
+
+  private toMilliUnits(value: string): bigint {
+    const normalized = String(value).trim();
+    if (!/^\d+(\.\d{1,3})?$/.test(normalized)) throw new ConflictException('Invalid inventory quantity data.');
+    const [whole, fraction = ''] = normalized.split('.');
+    return BigInt(whole) * 1000n + BigInt(fraction.padEnd(3, '0'));
+  }
+  private fromMilliUnits(value: bigint): string {
+    const whole = value / 1000n;
+    const fraction = String(value % 1000n).padStart(3, '0');
+    return `${whole}.${fraction}`;
   }
 
   private async markInboxProcessed(id: string) {
@@ -297,3 +384,12 @@ export class PaymentCheckoutService {
     });
   }
 }
+
+
+
+
+
+
+
+
+

@@ -1,7 +1,7 @@
 /**
  * Declared API integration boundary.
- * Auth, MFA, session, and platform IAM endpoints below are implemented in apps/api.
- * Unimplemented marketplace/seller endpoints remain explicit preview markers.
+ * Entries here reflect real NestJS endpoints in apps/api (not aspirations).
+ * `implemented: false` means no real backend endpoint exists yet for that surface.
  */
 export const API_ENDPOINTS = {
   health: { path: "/health", implemented: true },
@@ -33,8 +33,8 @@ export const API_ENDPOINTS = {
   },
 
   catalog: {
-    products: { path: "/catalog/products", implemented: false },
-    productDetails: { path: "/catalog/products/:slug", implemented: false },
+    products: { path: "/catalog/products", implemented: true },
+    productDetails: { path: "/catalog/products/:slug", implemented: true },
     categories: { path: "/catalog/categories", implemented: true },
     brands: { path: "/catalog/brands", implemented: false },
     suppliers: { path: "/catalog/suppliers", implemented: false },
@@ -43,9 +43,10 @@ export const API_ENDPOINTS = {
 
   buyer: {
     profile: { path: "/buyer/profile", implemented: false },
-    addresses: { path: "/buyer/addresses", implemented: false },
-    cart: { path: "/buyer/cart", implemented: false },
-    orders: { path: "/buyer/orders", implemented: false },
+    addresses: { path: "/buyer/addresses", implemented: true },
+    cart: { path: "/buyer/cart", implemented: true },
+    checkout: { path: "/buyer/checkout", implemented: true },
+    orders: { path: "/buyer/orders", implemented: true },
     cancelOrder: { path: "/orders/:orderId/cancel", implemented: true },
     payments: { path: "/buyer/payments", implemented: false },
     favorites: { path: "/buyer/favorites", implemented: false },
@@ -54,11 +55,17 @@ export const API_ENDPOINTS = {
 
   seller: {
     onboarding: { path: "/seller/onboarding", implemented: false },
-    products: { path: "/seller/products", implemented: false },
+    products: { path: "/seller/products", implemented: true },
     inventory: { path: "/seller/inventory", implemented: false },
     pricing: { path: "/seller/pricing", implemented: false },
-    orders: { path: "/seller/orders", implemented: false },
+    orders: { path: "/seller/orders", implemented: true },
+    payments: { path: "/seller/payments", implemented: true },
     reports: { path: "/seller/reports", implemented: false },
+  },
+
+  payments: {
+    checkout: { path: "/payments/orders/:orderId/checkout", implemented: true },
+    callback: { path: "/payments/zarinpal/callback", implemented: true },
   },
 
   organizations: {
@@ -82,6 +89,7 @@ export const API_ENDPOINTS = {
     moderation: { path: "/admin/moderation", implemented: false },
     orders: { path: "/admin/orders", implemented: false },
     finance: { path: "/admin/finance", implemented: false },
+    paymentsReconciliation: { path: "/admin/payments/reconciliation", implemented: true },
     settings: { path: "/admin/settings", implemented: false },
   },
 } as const;

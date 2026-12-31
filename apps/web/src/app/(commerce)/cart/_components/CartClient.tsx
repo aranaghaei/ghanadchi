@@ -1,30 +1,51 @@
-"use client";
+﻿"use client";
 
 import Link from "next/link";
-import { ProductSpecimen } from "@/components/marketplace/ProductSpecimen";
+import { useEffect, useState } from "react";
 import { Button, buttonClasses } from "@/components/ui/Button";
-import { Badge, EmptyState } from "@/components/ui/Feedback";
+import { EmptyState, Skeleton } from "@/components/ui/Feedback";
 import { Alert } from "@/components/ui/Surface";
-import { findProduct } from "@/lib/mock/catalog";
 import { formatToman, toPersianDigits } from "@/lib/format/persian";
-import { useDemoStore } from "@/lib/state/demo-store";
+import { apiRequest, ApiError } from "@/lib/api/client";
+import type { ApiCart } from "@/lib/api/commerce";
 import styles from "../../commerce.module.css";
 
-function unitPriceFor(slug: string, quantity: number): number {
-  const product = findProduct(slug);
-  if (!product) return 0;
-  const tier = [...product.wholesaleTiers].reverse().find((entry) => quantity >= entry.minQuantity);
-  return tier?.unitPrice ?? product.basePrice;
-}
+function rialToToman(v: string | null) { if (!v) return 0; return Number(BigInt(v) / 10n); }
 
 export function CartClient() {
-  const { cart, cartTotal, updateCartQuantity, removeFromCart, clearCart } = useDemoStore();
-  const lines = cart
-    .map((line) => ({ ...line, product: findProduct(line.slug) }))
-    .filter((entry): entry is typeof entry & { product: NonNullable<typeof entry.product> } => entry.product !== undefined);
+  const [cart, setCart] = useState<ApiCart | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [busyId, setBusyId] = useState<string | null>(null);
 
-  const invalidLines = lines.filter((line) => line.quantity < line.product.minOrderQuantity || line.quantity > line.product.stockQuantity);
-  const total = lines.reduce((sum, line) => sum + unitPriceFor(line.slug, line.quantity) * line.quantity, 0);
+  const load = async () => {
+    setLoading(true); setError(null);
+    try { setCart(await apiRequest<ApiCart>("/buyer/cart")); }
+    catch (e) { setError(e instanceof ApiError ? e.message : "خطا در دریافت سبد خرید."); }
+    finally { setLoading(false); }
+  };
+  useEffect(() => { void load(); }, []);
+
+  const updateQty = async (id: string, quantity: number) => {
+    setBusyId(id); setError(null);
+    try { setCart(await apiRequest<ApiCart>(`/buyer/cart/items/${id}`, { method: "PATCH", body: JSON.stringify({ quantity }) })); window.dispatchEvent(new Event('cart:changed')); }
+    catch (e) { setError(e instanceof ApiError ? e.message : "به‌روزرسانی تعداد ناموفق بود."); }
+    finally { setBusyId(null); }
+  };
+  const removeLine = async (id: string) => {
+    setBusyId(id); setError(null);
+    try { setCart(await apiRequest<ApiCart>(`/buyer/cart/items/${id}`, { method: "DELETE" })); window.dispatchEvent(new Event('cart:changed')); }
+    catch (e) { setError(e instanceof ApiError ? e.message : "حذف کالا ناموفق بود."); }
+    finally { setBusyId(null); }
+  };
+  const clear = async () => {
+    setError(null);
+    try { setCart(await apiRequest<ApiCart>("/buyer/cart", { method: "DELETE" })); window.dispatchEvent(new Event('cart:changed')); }
+    catch (e) { setError(e instanceof ApiError ? e.message : "خالی کردن سبد ناموفق بود."); }
+  };
+
+  const lines = cart?.items ?? [];
+  const total = rialToToman(cart?.total ?? "0");
 
   return (
     <div className={styles.page}>
@@ -34,112 +55,94 @@ export function CartClient() {
         <span className={styles.step}>۳. بررسی نهایی</span>
       </div>
 
-      <Alert tone="warning" title="سبد محلی پیش‌نمایش">
-        کالاها فقط در مرورگر شما نگهداری می‌شوند. ثبت سفارش، استعلام موجودی زنده و پرداخت هنوز به سرویس بک‌اند متصل نشده است.
-      </Alert>
+      {error && <Alert tone="danger" title="خطا">{error}</Alert>}
+      {loading && <Skeleton lines={6} />}
 
-      <div className={styles.layout} style={{ marginBlockStart: "var(--space-6)" }}>
-        <section>
-          <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "var(--space-3)", marginBlockEnd: "var(--space-4)" }}>
-            <h1 style={{ fontSize: "var(--text-2xl)" }}>سبد خرید</h1>
-            {lines.length > 0 && (
-              <button type="button" onClick={clearCart} style={{ color: "var(--danger)", fontSize: "var(--text-xs)", fontWeight: 700 }}>
-                خالی‌کردن سبد
-              </button>
-            )}
-          </div>
-
-          {lines.length === 0 ? (
-            <EmptyState
-              icon="▣"
-              title="سبد خرید خالی است"
-              description="از کاتالوگ محصولات، کالاهای عمده موردنیاز خود را به سبد پیش‌نمایش اضافه کنید."
-              action={<Link href="/products" className={buttonClasses("primary")}>مشاهده محصولات</Link>}
-            />
-          ) : (
-            <div className={styles.cartLines}>
-              {lines.map((line) => {
-                const unitPrice = unitPriceFor(line.slug, line.quantity);
-                const belowMoq = line.quantity < line.product.minOrderQuantity;
-                const aboveStock = line.quantity > line.product.stockQuantity;
-                return (
-                  <article key={line.slug} className={styles.cartLine}>
-                    <div className={styles.cartThumb}>
-                      <ProductSpecimen
-                        slug={line.slug}
-                        title={line.product.title}
-                        categorySlug={line.product.categorySlug}
-                        compact
-                        sizes="4.5rem"
-                      />
-                    </div>
-                    <div style={{ display: "grid", gap: "var(--space-2)" }}>
-                      <div className={styles.lineMeta}>
-                        <div>
-                          <Link href={`/products/${line.slug}`} style={{ fontWeight: 800, color: "var(--brand)" }}>
-                            {line.product.title}
-                          </Link>
-                          <p style={{ fontSize: "var(--text-xs)", color: "var(--foreground-muted)", marginBlockStart: "0.25rem" }}>
-                            {line.product.supplierName} · حداقل سفارش {toPersianDigits(line.product.minOrderQuantity)} {line.product.unit}
-                          </p>
-                        </div>
-                        <Badge tone={belowMoq || aboveStock ? "danger" : "success"}>
-                          {belowMoq ? "کمتر از حداقل سفارش" : aboveStock ? "بیش از موجودی نمایشی" : "قابل ادامه"}
-                        </Badge>
-                      </div>
-                      <div className={styles.lineMeta}>
-                        <div className={styles.quantityControl}>
-                          <button type="button" aria-label="کاهش تعداد" onClick={() => updateCartQuantity(line.slug, line.quantity - 1)}>−</button>
-                          <input
-                            type="number"
-                            aria-label={`تعداد ${line.product.title}`}
-                            min={1}
-                            max={Math.max(line.product.stockQuantity, line.quantity)}
-                            value={line.quantity}
-                            onChange={(event) => updateCartQuantity(line.slug, Number(event.target.value))}
-                          />
-                          <button type="button" aria-label="افزایش تعداد" onClick={() => updateCartQuantity(line.slug, line.quantity + 1)}>+</button>
-                        </div>
-                        <strong>{formatToman(unitPrice)} / {line.product.unit}</strong>
-                        <strong style={{ fontSize: "var(--text-base)" }}>{formatToman(unitPrice * line.quantity)}</strong>
-                        <button
-                          type="button"
-                          onClick={() => removeFromCart(line.slug)}
-                          style={{ fontSize: "var(--text-xs)", color: "var(--danger)", fontWeight: 700 }}
-                        >
-                          حذف
-                        </button>
-                      </div>
-                    </div>
-                  </article>
-                );
-              })}
+      {!loading && (
+        <div className={styles.layout} style={{ marginBlockStart: "var(--space-6)" }}>
+          <section>
+            <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "var(--space-3)", marginBlockEnd: "var(--space-4)" }}>
+              <h1 style={{ fontSize: "var(--text-2xl)" }}>سبد خرید</h1>
+              {lines.length > 0 && (
+                <button type="button" onClick={() => void clear()} style={{ color: "var(--danger)", fontSize: "var(--text-xs)", fontWeight: 700 }}>
+                  خالی کردن سبد
+                </button>
+              )}
             </div>
-          )}
-        </section>
 
-        <aside className={styles.summary}>
-          <h2 style={{ fontSize: "var(--text-lg)" }}>خلاصه سبد</h2>
-          <div className={styles.summaryRow}><span>تعداد اقلام</span><strong>{toPersianDigits(lines.length)}</strong></div>
-          <div className={styles.summaryRow}><span>جمع کالاها</span><strong>{formatToman(total || cartTotal)}</strong></div>
-          <div className={styles.summaryRow}><span>هزینه ارسال</span><span>پس از استعلام</span></div>
-          <div className={styles.summaryRow}><span>مالیات و عوارض</span><span>پس از صدور پیش‌فاکتور</span></div>
-          <div className={styles.summaryTotal}><span>برآورد نمایشی</span><span>{formatToman(total)}</span></div>
-          {invalidLines.length > 0 && (
-            <Alert tone="danger">تعداد {toPersianDigits(invalidLines.length)} قلم خارج از محدوده حداقل سفارش یا موجودی نمایشی است.</Alert>
-          )}
-          <Link
-            href={lines.length > 0 && invalidLines.length === 0 ? "/checkout" : "#"}
-            className={buttonClasses("primary", "lg", true)}
-            aria-disabled={lines.length === 0 || invalidLines.length > 0}
-            style={(lines.length === 0 || invalidLines.length > 0) ? { pointerEvents: "none", opacity: 0.5 } : undefined}
-          >
-            ادامه به نشانی و ارسال ←
-          </Link>
-          <Link href="/products" className={buttonClasses("ghost", "sm", true)}>افزودن کالای دیگر</Link>
-          <Button variant="secondary" size="sm" fullWidth onClick={() => window.print()}>چاپ فهرست پیش‌نمایش</Button>
-        </aside>
-      </div>
+            {lines.length === 0 ? (
+              <EmptyState
+                icon="🛒"
+                title="سبد خرید خالی است"
+                description="از کاتالوگ محصولات، کالای موردنظر خود را به سبد اضافه کنید."
+                action={<Link href="/products" className={buttonClasses("primary")}>مشاهده محصولات</Link>}
+              />
+            ) : (
+              <div className={styles.cartLines}>
+                {lines.map((line) => {
+                  const qty = Number(line.quantity);
+                  const min = Number(line.minQuantity);
+                  const max = line.maxQuantity ? Number(line.maxQuantity) : null;
+                  const step = Number(line.quantityStep) || 1;
+                  const available = Number(line.availableQuantity);
+                  const invalid = qty < min || (max !== null && qty > max) || qty > available;
+                  return (
+                    <article key={line.id} className={styles.cartLine}>
+                      <div style={{ display: "grid", gap: "var(--space-2)" }}>
+                        <div className={styles.lineMeta}>
+                          <div>
+                            <Link href={`/products/${line.productSlug}`} style={{ fontWeight: 800, color: "var(--brand)" }}>
+                              {line.productName}
+                            </Link>
+                            <p style={{ color: "var(--foreground-muted)", fontSize: "var(--text-xs)", marginBlockStart: "0.25rem" }}>
+                              فروشنده: {line.storeName} {line.sellerSku ? `• کد: ${line.sellerSku}` : ""}
+                            </p>
+                          </div>
+                          <button type="button" onClick={() => void removeLine(line.id)} disabled={busyId === line.id} style={{ color: "var(--foreground-muted)", fontSize: "var(--text-xs)" }}>حذف</button>
+                        </div>
+
+                        <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "var(--space-3)" }}>
+                          <div>
+                            <div className={styles.qtyControl} aria-label={`تعداد ${line.productName}`}>
+                              <button type="button" className={styles.qtyButton} disabled={busyId === line.id} onClick={() => void updateQty(line.id, Math.max(min, qty - step))} aria-label="کاهش">−</button>
+                              <span className={styles.qtyValue}>{toPersianDigits(qty)}</span>
+                              <button type="button" className={styles.qtyButton} disabled={busyId === line.id} onClick={() => void updateQty(line.id, qty + step)} aria-label="افزایش">+</button>
+                            </div>
+                            <p style={{ marginBlockStart: "0.35rem", fontSize: "var(--text-xs)", color: "var(--foreground-muted)" }}>
+                              حداقل {toPersianDigits(min)} • گام {toPersianDigits(step)} • موجودی قابل تخصیص {toPersianDigits(available)} {line.baseUnit}
+                            </p>
+                            {invalid && <p style={{ marginBlockStart: "0.35rem", fontSize: "var(--text-xs)", color: "var(--danger)", fontWeight: 700 }}>تعداد انتخابی با موجودی/شرایط فروش هم‌خوانی ندارد.</p>}
+                          </div>
+                          <div style={{ textAlign: "end" }}>
+                            <p style={{ fontSize: "var(--text-xs)", color: "var(--foreground-muted)" }}>قیمت واحد: {line.unitPrice ? formatToman(rialToToman(line.unitPrice)) : "نامشخص"}</p>
+                            <p style={{ fontWeight: 900, color: "var(--brand)" }}>{line.unitPrice ? formatToman(rialToToman(line.unitPrice) * qty) : "—"}</p>
+                          </div>
+                        </div>
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+            )}
+          </section>
+
+          <aside className={styles.summary}>
+            <h2 style={{ fontSize: "var(--text-lg)" }}>خلاصه سبد</h2>
+            <div className={styles.summaryRow}><span>تعداد اقلام</span><strong>{toPersianDigits(lines.length)}</strong></div>
+            <div className={styles.summaryRow}><span>جمع کالاها</span><strong>{formatToman(total)}</strong></div>
+            <div className={styles.summaryRow}><span>هزینه ارسال</span><span>در مرحله بعد محاسبه می‌شود</span></div>
+            <div className={styles.summaryTotal}><span>مبلغ قابل پرداخت (برآورد)</span><span>{formatToman(total)}</span></div>
+            {lines.length > 0 ? (
+              <Link href="/checkout" className={buttonClasses("primary", "lg", true)}>ادامه به ثبت سفارش</Link>
+            ) : (
+              <Button disabled fullWidth>ادامه به ثبت سفارش</Button>
+            )}
+            <p style={{ fontSize: "var(--text-xs)", color: "var(--foreground-muted)", textAlign: "center" }}>
+              قیمت و موجودی نهایی در مرحله ثبت سفارش توسط سرور کنترل می‌شود.
+            </p>
+          </aside>
+        </div>
+      )}
     </div>
   );
 }

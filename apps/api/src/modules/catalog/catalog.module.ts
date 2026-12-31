@@ -4,6 +4,7 @@ import { PlatformPermissionsGuard } from '../admin/security/platform-permissions
 import { MediaModule } from '../../infrastructure/media/media.module.js';
 import { SellerProductMediaService } from './application/seller-product-media.service.js';
 import { CategoryService } from './application/category.service.js';
+import { PublicCatalogService } from './application/public-catalog.service.js';
 
 import {
   AdminCategoryController,
@@ -11,6 +12,7 @@ import {
 } from './presentation/category.controller.js';
 
 import { SellerProductController } from './presentation/seller-product.controller.js';
+import { PublicCatalogController } from './presentation/public-catalog.controller.js';
 
 @Module({
   imports: [AuthModule, MediaModule],
@@ -18,11 +20,13 @@ import { SellerProductController } from './presentation/seller-product.controlle
     PublicCategoryController,
     AdminCategoryController,
     SellerProductController,
+    PublicCatalogController,
   ],
   providers: [
     CategoryService,
     PlatformPermissionsGuard,
     SellerProductMediaService,
+    PublicCatalogService,
   ],
   exports: [CategoryService],
 })

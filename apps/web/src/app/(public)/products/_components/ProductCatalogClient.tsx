@@ -1,122 +1,63 @@
-"use client";
+﻿"use client";
 
 import { useSearchParams } from "next/navigation";
-import { useMemo, useState } from "react";
-import { ProductCard } from "@/components/marketplace/ProductCard";
+import { useEffect, useState } from "react";
+import Link from "next/link";
 import { Drawer } from "@/components/ui/Overlay";
-import { Badge, EmptyState } from "@/components/ui/Feedback";
+import { EmptyState, Skeleton } from "@/components/ui/Feedback";
 import { Input, Select } from "@/components/ui/Form";
-import { DEMO_BRANDS, DEMO_CATEGORIES, DEMO_PRODUCTS, DEMO_SUPPLIERS } from "@/lib/mock/catalog";
-import { toPersianDigits } from "@/lib/format/persian";
+import { Alert } from "@/components/ui/Surface";
+import { apiRequest, ApiError } from "@/lib/api/client";
+import { formatToman, toPersianDigits } from "@/lib/format/persian";
 import styles from "../product-list-page.module.css";
 
-const PAGE_SIZE = 8;
+type CatalogItem = { id: string; slug: string; name: string; shortDescription: string | null; baseUnit: string; brand: { name: string; slug: string } | null; category: { name: string; slug: string } | null; offer: { id: string; unitPrice: string | null; minimumQuantity: string; availableQuantity: string; store: { name: string; slug: string } } };
+type CatalogResponse = { items: CatalogItem[]; page: number; pageSize: number; total: number };
+
+function rialToToman(v: string | null) { return v ? Number(BigInt(v) / 10n) : null; }
 
 export function ProductCatalogClient() {
   const searchParams = useSearchParams();
   const [query, setQuery] = useState(searchParams.get("q") ?? "");
   const [category, setCategory] = useState(searchParams.get("category") ?? "");
-  const [brand, setBrand] = useState(searchParams.get("brand") ?? "");
-  const [supplier, setSupplier] = useState(searchParams.get("supplier") ?? "");
-  const [sort, setSort] = useState("featured");
-  const [onlyAvailable, setOnlyAvailable] = useState(false);
   const [page, setPage] = useState(1);
   const [filtersOpen, setFiltersOpen] = useState(false);
+  const [data, setData] = useState<CatalogResponse | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
-  const filtered = useMemo(() => {
-    const normalized = query.trim().toLowerCase();
-    const result = DEMO_PRODUCTS.filter((item) => {
-      if (category && item.categorySlug !== category) return false;
-      if (brand && item.brandSlug !== brand) return false;
-      if (supplier && item.supplierSlug !== supplier) return false;
-      if (onlyAvailable && item.stockState === "out_of_stock") return false;
-      if (!normalized) return true;
-      return [item.title, item.brandName, item.categoryName, item.supplierName, ...item.tags]
-        .join(" ")
-        .toLowerCase()
-        .includes(normalized);
-    });
-    if (sort === "price_asc") result.sort((a, b) => a.basePrice - b.basePrice);
-    if (sort === "price_desc") result.sort((a, b) => b.basePrice - a.basePrice);
-    if (sort === "rating") result.sort((a, b) => b.rating - a.rating);
-    return result;
-  }, [query, category, brand, supplier, sort, onlyAvailable]);
+  useEffect(() => {
+    const t = setTimeout(async () => {
+      setLoading(true); setError(null);
+      try {
+        const qs = new URLSearchParams();
+        if (query.trim()) qs.set("q", query.trim());
+        if (category.trim()) qs.set("categorySlug", category.trim());
+        qs.set("page", String(page));
+        qs.set("pageSize", "12");
+        setData(await apiRequest<CatalogResponse>(`/catalog/products?${qs.toString()}`));
+      } catch (e) { setError(e instanceof ApiError ? e.message : "خطا در دریافت محصولات."); }
+      finally { setLoading(false); }
+    }, 250);
+    return () => clearTimeout(t);
+  }, [query, category, page]);
 
-  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
-  const safePage = Math.min(page, totalPages);
-  const visible = filtered.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
-
-  const reset = () => {
-    setQuery("");
-    setCategory("");
-    setBrand("");
-    setSupplier("");
-    setOnlyAvailable(false);
-    setSort("featured");
-    setPage(1);
-  };
+  const items = data?.items ?? [];
+  const totalPages = Math.max(1, Math.ceil((data?.total ?? 0) / (data?.pageSize ?? 12)));
 
   const filterControls = (
     <div className={styles.filters}>
       <div className={styles.filterGroup}>
-        <label className={styles.filterTitle} htmlFor="catalog-query">جست‌وجو در کالاها</label>
-        <Input
-          id="catalog-query"
-          type="search"
-          placeholder="نام کالا یا برند..."
-          value={query}
-          onChange={(event) => { setQuery(event.target.value); setPage(1); }}
-        />
+        <label className={styles.filterTitle} htmlFor="catalog-query">جستجو</label>
+        <Input id="catalog-query" type="search" placeholder="نام محصول..." value={query} onChange={(e) => { setQuery(e.target.value); setPage(1); }} />
       </div>
-
-      <fieldset className={styles.filterGroup} style={{ border: 0, padding: 0, margin: 0 }}>
-        <legend className={styles.filterTitle}>دسته‌بندی</legend>
-        <label className={styles.checkOption}>
-          <input type="radio" name="catalog-category" checked={category === ""} onChange={() => { setCategory(""); setPage(1); }} />
-          همه دسته‌ها
-        </label>
-        {DEMO_CATEGORIES.map((item) => (
-          <label key={item.slug} className={styles.checkOption}>
-            <input
-              type="radio"
-              name="catalog-category"
-              checked={category === item.slug}
-              onChange={() => { setCategory(item.slug); setPage(1); }}
-            />
-            {item.title}
-          </label>
-        ))}
-      </fieldset>
-
       <div className={styles.filterGroup}>
-        <label className={styles.filterTitle} htmlFor="catalog-brand">برند</label>
-        <Select id="catalog-brand" value={brand} onChange={(event) => { setBrand(event.target.value); setPage(1); }}>
-          <option value="">همه برندها</option>
-          {DEMO_BRANDS.map((item) => <option key={item.slug} value={item.slug}>{item.title}</option>)}
-        </Select>
+        <label className={styles.filterTitle} htmlFor="catalog-category">اسلاگ دسته (اختیاری)</label>
+        <Input id="catalog-category" value={category} onChange={(e) => { setCategory(e.target.value); setPage(1); }} placeholder="مثلاً oil" />
       </div>
-
-      <div className={styles.filterGroup}>
-        <label className={styles.filterTitle} htmlFor="catalog-supplier">تأمین‌کننده</label>
-        <Select id="catalog-supplier" value={supplier} onChange={(event) => { setSupplier(event.target.value); setPage(1); }}>
-          <option value="">همه تأمین‌کنندگان</option>
-          {DEMO_SUPPLIERS.map((item) => <option key={item.slug} value={item.slug}>{item.name}</option>)}
-        </Select>
-      </div>
-
-      <label className={styles.checkOption}>
-        <input type="checkbox" checked={onlyAvailable} onChange={(event) => { setOnlyAvailable(event.target.checked); setPage(1); }} />
-        فقط کالاهای موجود
-      </label>
+      <p style={{ fontSize: "var(--text-xs)", color: "var(--foreground-muted)" }}>فقط محصولات فعال با oferta فعال نمایش داده می‌شوند.</p>
     </div>
   );
-
-  const chips: Array<{ label: string; onRemove: () => void }> = [];
-  if (query) chips.push({ label: `جست‌وجو: ${query}`, onRemove: () => setQuery("") });
-  if (category) chips.push({ label: DEMO_CATEGORIES.find((c) => c.slug === category)?.title ?? category, onRemove: () => setCategory("") });
-  if (brand) chips.push({ label: DEMO_BRANDS.find((b) => b.slug === brand)?.title ?? brand, onRemove: () => setBrand("") });
-  if (supplier) chips.push({ label: DEMO_SUPPLIERS.find((s) => s.slug === supplier)?.name ?? supplier, onRemove: () => setSupplier("") });
-  if (onlyAvailable) chips.push({ label: "فقط موجود", onRemove: () => setOnlyAvailable(false) });
 
   return (
     <div className={styles.layout}>
@@ -124,78 +65,49 @@ export function ProductCatalogClient() {
       <div>
         <div className={styles.resultsHeader}>
           <div style={{ display: "flex", alignItems: "center", gap: "0.75rem", flexWrap: "wrap" }}>
-            <button type="button" className={styles.mobileFilterButton} onClick={() => setFiltersOpen(true)}>
-              ⚙ فیلترها
-            </button>
-            <strong>{toPersianDigits(filtered.length)} کالا</strong>
-          </div>
-          <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
-            <label htmlFor="catalog-sort" style={{ fontSize: "var(--text-xs)", color: "var(--foreground-muted)" }}>مرتب‌سازی:</label>
-            <Select id="catalog-sort" value={sort} onChange={(event) => setSort(event.target.value)} style={{ minWidth: "min(10rem, 100%)" }}>
-              <option value="featured">پیشنهادی</option>
-              <option value="price_asc">قیمت: کم به زیاد</option>
-              <option value="price_desc">قیمت: زیاد به کم</option>
-              <option value="rating">امتیاز کاربران</option>
-            </Select>
+            <button type="button" className={styles.mobileFilterButton} onClick={() => setFiltersOpen(true)}>فیلتر</button>
+            <strong>{toPersianDigits(data?.total ?? 0)} کالا</strong>
           </div>
         </div>
 
-        {chips.length > 0 && (
-          <div className={styles.activeChips}>
-            {chips.map((chip) => (
-              <button key={chip.label} type="button" onClick={chip.onRemove}>
-                <Badge tone="brand">{chip.label} ×</Badge>
-              </button>
-            ))}
-            <button type="button" onClick={reset} style={{ fontSize: "var(--text-xs)", color: "var(--brand)", fontWeight: 700 }}>
-              پاک‌سازی همه
-            </button>
-          </div>
-        )}
+        {error && <Alert tone="danger">{error}</Alert>}
+        {loading && <Skeleton lines={8} />}
 
-        {visible.length === 0 ? (
+        {!loading && items.length === 0 ? (
           <div style={{ marginBlockStart: "var(--space-5)" }}>
-            <EmptyState
-              title="کالایی با این شرایط یافت نشد"
-              description="فیلترها را گشادتر کنید یا جست‌وجوی دیگری امتحان نمایید."
-              action={<button type="button" onClick={reset} style={{ color: "var(--brand)", fontWeight: 700 }}>بازنشانی فیلترها</button>}
-            />
+            <EmptyState title="کالایی یافت نشد" description="فیلترها را تغییر دهید یا عبارت دیگری جستجو کنید." action={<button type="button" onClick={() => { setQuery(""); setCategory(""); setPage(1); }} style={{ color: "var(--brand)", fontWeight: 700 }}>پاک‌سازی فیلتر</button>} />
           </div>
         ) : (
           <>
             <div className={styles.grid} style={{ marginBlockStart: "var(--space-5)" }}>
-              {visible.map((product) => <ProductCard key={product.slug} product={product} />)}
+              {items.map((product) => {
+                const price = rialToToman(product.offer.unitPrice);
+                return (
+                  <article key={product.id} className={styles.card} style={{ border: "1px solid var(--border)", borderRadius: "var(--radius-md)", padding: "var(--space-4)", background: "var(--surface)" }}>
+                    <div style={{ display: "grid", gap: "0.5rem" }}>
+                      <span style={{ fontSize: "var(--text-xs)", color: "var(--foreground-muted)" }}>{product.category?.name ?? "بدون دسته"}{product.brand ? ` • ${product.brand.name}` : ""}</span>
+                      <h3 style={{ margin: 0 }}><Link href={`/products/${product.slug}`} style={{ color: "inherit", textDecoration: "none" }}>{product.name}</Link></h3>
+                      <p style={{ margin: 0, color: "var(--foreground-muted)", fontSize: "var(--text-sm)" }}>{product.shortDescription ?? "بدون توضیح کوتاه."}</p>
+                      <div style={{ fontSize: "var(--text-sm)" }}>فروشنده: <strong>{product.offer.store.name}</strong></div>
+                      <div style={{ fontWeight: 800, color: "var(--brand)" }}>{price !== null ? formatToman(price) : "استعلام قیمت"} <span style={{ fontSize: "var(--text-xs)", color: "var(--foreground-muted)" }}>/ {product.baseUnit}</span></div>
+                      <div style={{ fontSize: "var(--text-xs)", color: "var(--foreground-muted)" }}>حداقل سفارش: {toPersianDigits(Number(product.offer.minimumQuantity))} • موجودی قابل تخصیص: {toPersianDigits(Number(product.offer.availableQuantity))}</div>
+                      <Link href={`/products/${product.slug}`} style={{ color: "var(--brand)", fontWeight: 700 }}>مشاهده و خرید →</Link>
+                    </div>
+                  </article>
+                );
+              })}
             </div>
-            <nav className={styles.pageControls} aria-label="صفحه‌بندی کالاها">
-              {safePage > 1 && (
-                <button type="button" className={styles.pageButton} onClick={() => setPage(safePage - 1)}>قبل</button>
-              )}
-              {Array.from({ length: totalPages }, (_, index) => index + 1).map((item) => (
-                <button
-                  key={item}
-                  type="button"
-                  onClick={() => setPage(item)}
-                  className={[styles.pageButton, item === safePage ? styles.pageButtonActive : ""].join(" ")}
-                  aria-current={item === safePage ? "page" : undefined}
-                >
-                  {toPersianDigits(item)}
-                </button>
-              ))}
-              {safePage < totalPages && (
-                <button type="button" className={styles.pageButton} onClick={() => setPage(safePage + 1)}>بعد</button>
-              )}
+            <nav className={styles.pageControls} aria-label="صفحه‌بندی">
+              {page > 1 && <button type="button" className={styles.pageButton} onClick={() => setPage(page - 1)}>قبل</button>}
+              <span style={{ fontSize: "var(--text-sm)" }}>صفحه {toPersianDigits(page)} از {toPersianDigits(totalPages)}</span>
+              {page < totalPages && <button type="button" className={styles.pageButton} onClick={() => setPage(page + 1)}>بعد</button>}
             </nav>
           </>
         )}
       </div>
 
-      <Drawer open={filtersOpen} title="فیلترهای کالاها" onClose={() => setFiltersOpen(false)}>
+      <Drawer open={filtersOpen} title="فیلترها" onClose={() => setFiltersOpen(false)}>
         {filterControls}
-        <div style={{ display: "flex", gap: "var(--space-2)", marginBlockStart: "var(--space-4)" }}>
-          <button type="button" onClick={() => setFiltersOpen(false)} style={{ color: "var(--brand)", fontWeight: 800 }}>
-            نمایش {toPersianDigits(filtered.length)} نتیجه
-          </button>
-        </div>
       </Drawer>
     </div>
   );

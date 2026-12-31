@@ -1,0 +1,159 @@
+﻿import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import { Prisma } from '../../../infrastructure/database/generated/client.js';
+import { PrismaService } from '../../../infrastructure/database/prisma.service.js';
+
+function toQtyString(v: string | number): string {
+  const n = typeof v === 'number' ? v : Number(String(v).trim());
+  if (!Number.isFinite(n) || n <= 0) throw new BadRequestException('Quantity must be greater than zero.');
+  return n.toString();
+}
+
+@Injectable()
+export class CartService {
+  constructor(private readonly prisma: PrismaService) {}
+
+  private async getOrCreateCart(tx: Prisma.TransactionClient, orgId: string, userId: string) {
+    const existing = await tx.cart.findFirst({ where: { buyerOrganizationId: orgId, status: 'ACTIVE' }, orderBy: { updatedAt: 'desc' }, select: { id: true } });
+    if (existing) return existing.id;
+    const created = await tx.cart.create({ data: { buyerOrganizationId: orgId, createdByUserId: userId, status: 'ACTIVE', currency: 'IRR' }, select: { id: true } });
+    return created.id;
+  }
+
+  async getCart(orgId: string, userId: string) {
+    return this.prisma.$transaction(async (tx) => {
+      const cartId = await this.getOrCreateCart(tx, orgId, userId);
+      return this.loadCart(tx, cartId, orgId);
+    });
+  }
+
+  async addItem(orgId: string, userId: string, input: { offerId: string; quantity: string | number; note?: string }) {
+    const qty = toQtyString(input.quantity);
+    return this.prisma.$transaction(async (tx) => {
+      const cartId = await this.getOrCreateCart(tx, orgId, userId);
+      const offer = await tx.sellerOffer.findFirst({
+        where: { id: input.offerId, deletedAt: null, status: 'ACTIVE', store: { status: 'ACTIVE', organization: { status: 'ACTIVE' } } },
+        select: { id: true, currency: true, unitPrice: true, minimumQuantity: true, maximumQuantity: true, quantityStep: true, product: { select: { name: true, slug: true } } },
+      });
+      if (!offer || offer.unitPrice == null) throw new NotFoundException('Offer is not available.');
+      if (offer.currency !== 'IRR') throw new ConflictException('Unsupported offer currency.');
+
+      const min = Number(offer.minimumQuantity.toString());
+      const step = Number(offer.quantityStep.toString());
+      const max = offer.maximumQuantity ? Number(offer.maximumQuantity.toString()) : null;
+      const qn = Number(qty);
+      if (qn < min) throw new BadRequestException(`Minimum quantity is ${offer.minimumQuantity.toString()}.`);
+      if (max !== null && qn > max) throw new BadRequestException('Maximum quantity exceeded.');
+      if (step > 0) {
+        const rem = (qn - min) / step;
+        if (Math.abs(rem - Math.round(rem)) > 1e-9) throw new BadRequestException('Quantity does not match quantity step.');
+      }
+
+      const existing = await tx.cartItem.findFirst({ where: { cartId, offerId: offer.id }, select: { id: true, quantity: true } });
+      if (existing) {
+        const next = (Number(existing.quantity.toString()) + qn).toString();
+        if (max !== null && Number(next) > max) throw new BadRequestException('Maximum quantity exceeded.');
+        await tx.cartItem.update({ where: { id: existing.id }, data: { quantity: next as any, priceSnapshot: offer.unitPrice, currency: offer.currency, note: input.note?.trim() || null } });
+      } else {
+        await tx.cartItem.create({ data: { cartId, offerId: offer.id, quantity: qty as any, priceSnapshot: offer.unitPrice, currency: offer.currency, note: input.note?.trim() || null } });
+      }
+      await tx.cart.update({ where: { id: cartId }, data: { updatedAt: new Date() } });
+      return this.loadCart(tx, cartId, orgId);
+    });
+  }
+
+  async updateItem(orgId: string, userId: string, itemId: string, quantity: string | number) {
+    const qty = toQtyString(quantity);
+    return this.prisma.$transaction(async (tx) => {
+      const cartId = await this.getOrCreateCart(tx, orgId, userId);
+      const item = await tx.cartItem.findFirst({ where: { id: itemId, cartId }, select: { id: true, offerId: true } });
+      if (!item) throw new NotFoundException('Cart item not found.');
+      const offer = await tx.sellerOffer.findUnique({ where: { id: item.offerId }, select: { minimumQuantity: true, maximumQuantity: true, quantityStep: true } });
+      if (!offer) throw new NotFoundException('Offer not found.');
+      const min = Number(offer.minimumQuantity.toString());
+      const step = Number(offer.quantityStep.toString());
+      const max = offer.maximumQuantity ? Number(offer.maximumQuantity.toString()) : null;
+      const qn = Number(qty);
+      if (qn < min) throw new BadRequestException(`Minimum quantity is ${offer.minimumQuantity.toString()}.`);
+      if (max !== null && qn > max) throw new BadRequestException('Maximum quantity exceeded.');
+      if (step > 0) { const rem = (qn - min) / step; if (Math.abs(rem - Math.round(rem)) > 1e-9) throw new BadRequestException('Quantity does not match quantity step.'); }
+      await tx.cartItem.update({ where: { id: itemId }, data: { quantity: qty as any } });
+      await tx.cart.update({ where: { id: cartId }, data: { updatedAt: new Date() } });
+      return this.loadCart(tx, cartId, orgId);
+    });
+  }
+
+  async removeItem(orgId: string, userId: string, itemId: string) {
+    return this.prisma.$transaction(async (tx) => {
+      const cartId = await this.getOrCreateCart(tx, orgId, userId);
+      const item = await tx.cartItem.findFirst({ where: { id: itemId, cartId }, select: { id: true } });
+      if (!item) throw new NotFoundException('Cart item not found.');
+      await tx.cartItem.delete({ where: { id: itemId } });
+      await tx.cart.update({ where: { id: cartId }, data: { updatedAt: new Date() } });
+      return this.loadCart(tx, cartId, orgId);
+    });
+  }
+
+  async clear(orgId: string, userId: string) {
+    return this.prisma.$transaction(async (tx) => {
+      const cartId = await this.getOrCreateCart(tx, orgId, userId);
+      await tx.cartItem.deleteMany({ where: { cartId } });
+      await tx.cart.update({ where: { id: cartId }, data: { updatedAt: new Date() } });
+      return this.loadCart(tx, cartId, orgId);
+    });
+  }
+
+  private async loadCart(tx: Prisma.TransactionClient, cartId: string, orgId: string) {
+    const cart = await tx.cart.findFirst({
+      where: { id: cartId, buyerOrganizationId: orgId },
+      select: {
+        id: true, currency: true, status: true, updatedAt: true,
+        items: {
+          orderBy: { addedAt: 'asc' },
+          select: {
+            id: true, quantity: true, note: true, priceSnapshot: true, currency: true,
+            offer: {
+              select: {
+                id: true, unitPrice: true, currency: true, minimumQuantity: true, maximumQuantity: true, quantityStep: true, status: true, deletedAt: true,
+                store: { select: { id: true, name: true, slug: true } },
+                product: { select: { id: true, name: true, slug: true, baseUnit: true, media: { orderBy: [{ isPrimary: 'desc' }, { sortOrder: 'asc' }], take: 1, select: { storageKey: true, thumbnailKey: true, mediumKey: true, altText: true } } } },
+              },
+            },
+          },
+        },
+      },
+    });
+    if (!cart) throw new NotFoundException('Cart not found.');
+    const items = cart.items.map((item) => {
+      const unitPrice = item.offer.unitPrice ?? item.priceSnapshot ?? 0n;
+      const qty = Number(item.quantity.toString());
+      const lineTotal = (unitPrice * BigInt(Math.round(qty * 1000))) / 1000n;
+      const available = item.offer.status === 'ACTIVE' && !item.offer.deletedAt;
+      return {
+        id: item.id,
+        quantity: item.quantity.toString(),
+        note: item.note,
+        currency: item.currency,
+        unitPrice: unitPrice.toString(),
+        lineTotal: lineTotal.toString(),
+        available,
+        offer: {
+          id: item.offer.id,
+          minimumQuantity: item.offer.minimumQuantity.toString(),
+          maximumQuantity: item.offer.maximumQuantity?.toString() ?? null,
+          quantityStep: item.offer.quantityStep.toString(),
+        },
+        product: {
+          id: item.offer.product.id,
+          name: item.offer.product.name,
+          slug: item.offer.product.slug,
+          baseUnit: item.offer.product.baseUnit,
+          image: item.offer.product.media[0] ?? null,
+        },
+        store: item.offer.store,
+      };
+    });
+    const subtotal = items.filter((i) => i.available).reduce((sum, i) => sum + BigInt(i.lineTotal), 0n);
+    return { id: cart.id, currency: cart.currency, status: cart.status, updatedAt: cart.updatedAt, items, subtotal: subtotal.toString(), total: subtotal.toString() };
+  }
+}
+

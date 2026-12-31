@@ -1,128 +1,62 @@
-import type { Metadata } from "next";
+﻿import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Suspense } from "react";
-import { ProductCard } from "@/components/marketplace/ProductCard";
-import { ProductGallery } from "@/components/marketplace/ProductGallery";
-import { Badge } from "@/components/ui/Feedback";
 import { Breadcrumbs } from "@/components/ui/Navigation";
-import { DemoNotice, SectionHeading } from "@/components/ui/Surface";
-import { DEMO_PRODUCTS, demoCatalogSlugs, findProduct } from "@/lib/mock/catalog";
+import { API_BASE_URL } from "@/lib/api/client";
 import { toPersianDigits } from "@/lib/format/persian";
 import { ProductPurchasePanel } from "./_components/ProductPurchasePanel";
-import { ProductDetailTabs } from "./_components/ProductDetailTabs";
 import styles from "./product-details-page.module.css";
 
-export function generateStaticParams() {
-  return demoCatalogSlugs().products.map((slug) => ({ slug }));
+type ProductDetail = {
+  id: string; slug: string; name: string; description: string | null; shortDescription: string | null; baseUnit: string;
+  brand: { name: string; slug: string } | null;
+  category: { name: string; slug: string } | null;
+  images: Array<{ id: string; storageKey: string; altText: string | null }>;
+  offer: { id: string; unitPrice: string | null; currency: string; minimumQuantity: string; maximumQuantity: string | null; quantityStep: string; availableQuantity: string; store: { id: string; name: string; slug: string } } | null;
+};
+
+async function getProduct(slug: string): Promise<ProductDetail | null> {
+  const res = await fetch(`${API_BASE_URL}/catalog/products/${encodeURIComponent(slug)}`, { cache: "no-store" });
+  if (res.status === 404) return null;
+  if (!res.ok) throw new Error("failed");
+  return (await res.json()) as ProductDetail;
 }
 
 export async function generateMetadata(props: PageProps<"/products/[slug]">): Promise<Metadata> {
   const { slug } = await props.params;
-  const product = findProduct(slug);
-  return { title: product?.title ?? "جزئیات کالا" };
+  const product = await getProduct(slug).catch(() => null);
+  return { title: product?.name ?? "جزئیات محصول" };
 }
 
-type DemoProductDetails = NonNullable<ReturnType<typeof findProduct>> & {
-  rating: number;
-  reviewCount: number;
-  description: string;
-};
-
-function ProductDetailsSkeleton() {
-  return (
-    <div
-      className={styles.page}
-      style={{ maxWidth: "var(--container-max)", marginInline: "auto", paddingInline: "var(--space-4)" }}
-      aria-busy="true"
-      aria-label="در حال بارگذاری صفحه کالا"
-    >
-      <div className={styles.breadcrumbRow}>
-        <div className={styles.skeletonLine} style={{ width: "min(24rem, 100%)" }} />
-      </div>
-      <div className={styles.mainGrid}>
-        <div className={styles.skeletonMedia} />
-        <div className={styles.skeletonPanel}>
-          <div className={styles.skeletonLine} style={{ width: "8rem" }} />
-          <div className={styles.skeletonLine} style={{ width: "min(28rem, 100%)", height: "1.4rem" }} />
-          <div className={styles.skeletonLine} style={{ width: "100%" }} />
-          <div className={styles.skeletonLine} style={{ width: "88%" }} />
-          <div className={styles.skeletonLine} style={{ width: "100%", height: "10rem", marginBlockStart: "var(--space-4)" }} />
-        </div>
-      </div>
-    </div>
-  );
-}
-
-async function ProductDetailsContent({ params }: { params: Promise<{ slug: string }> }) {
-  const { slug } = await params;
-  // This page renders curated mock-catalog entries, whose presentation-only
-  // fields are intentionally not part of the production API Product contract.
-  const product = findProduct(slug) as DemoProductDetails | undefined;
+export default async function ProductDetailsPage(props: PageProps<"/products/[slug]">) {
+  const { slug } = await props.params;
+  const product = await getProduct(slug).catch(() => null);
   if (!product) notFound();
 
-  const related = DEMO_PRODUCTS.filter(
-    (item) => item.categorySlug === product.categorySlug && item.slug !== product.slug,
-  ).slice(0, 4);
-
   return (
-    <div
-      className={styles.page}
-      style={{ maxWidth: "var(--container-max)", marginInline: "auto", paddingInline: "var(--space-4)" }}
-    >
+    <div className={styles.page} style={{ maxWidth: "var(--container-max)", marginInline: "auto", paddingInline: "var(--space-4)" }}>
       <div className={styles.breadcrumbRow}>
-        <Breadcrumbs
-          items={[
-            { label: "خانه", href: "/" },
-            { label: "محصولات", href: "/products" },
-            { label: product.categoryName, href: `/categories/${product.categorySlug}` },
-            { label: product.title },
-          ]}
-        />
-        <DemoNotice />
+        <Breadcrumbs items={[{ label: "خانه", href: "/" }, { label: "محصولات", href: "/products" }, ...(product.category ? [{ label: product.category.name, href: `/categories/${product.category.slug}` }] : []), { label: product.name }]} />
       </div>
 
       <div className={styles.mainGrid}>
-        <ProductGallery product={product} />
+        <div style={{ border: "1px solid var(--border)", borderRadius: "var(--radius-lg)", minHeight: 280, background: "var(--surface-muted)", display: "grid", placeItems: "center", color: "var(--foreground-muted)" }}>
+          {product.images[0] ? <span>تصویر محصول (شناسه: {product.images[0].id.slice(0, 8)})</span> : <span>بدون تصویر</span>}
+        </div>
 
         <div>
-          <div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem", alignItems: "center" }}>
-            <Link href={`/categories/${product.categorySlug}`}>
-              <Badge tone="brand">{product.categoryName}</Badge>
-            </Link>
-            <Badge tone="neutral">برند: {product.brandName}</Badge>
-            <Badge tone="neutral">⭐ {toPersianDigits(product.rating.toFixed(1))} ({toPersianDigits(product.reviewCount)} نظر)</Badge>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem", alignItems: "center", fontSize: "var(--text-sm)", color: "var(--foreground-muted)" }}>
+            {product.category && <Link href={`/categories/${product.category.slug}`}>{product.category.name}</Link>}
+            {product.brand && <span>برند: {product.brand.name}</span>}
           </div>
-          <h1 style={{ marginBlockStart: "var(--space-3)", fontSize: "var(--text-2xl)" }}>{product.title}</h1>
-          <p style={{ marginBlockStart: "var(--space-2)", color: "var(--foreground-muted)" }}>{product.description}</p>
+          <h1 style={{ marginBlockStart: "var(--space-3)", fontSize: "var(--text-2xl)" }}>{product.name}</h1>
+          <p style={{ marginBlockStart: "var(--space-2)", color: "var(--foreground-muted)" }}>{product.shortDescription ?? product.description ?? "توضیحاتی برای این محصول ثبت نشده است."}</p>
+          {product.offer && <p style={{ marginBlockStart: "var(--space-2)", fontSize: "var(--text-sm)" }}>فروشنده: <strong>{product.offer.store.name}</strong> • واحد: {product.baseUnit} • موجودی قابل تخصیص: {toPersianDigits(Number(product.offer.availableQuantity))}</p>}
           <div style={{ marginBlockStart: "var(--space-5)" }}>
-            <ProductPurchasePanel product={product} />
+            <ProductPurchasePanel product={{ name: product.name, baseUnit: product.baseUnit, offer: product.offer }} />
           </div>
         </div>
       </div>
-
-      <ProductDetailTabs product={product} />
-
-      {related.length > 0 && (
-        <section>
-          <SectionHeading
-            eyebrow="کالاهای مرتبط"
-            title="سایر محصولات این دسته"
-            action={<Link href={`/categories/${product.categorySlug}`} style={{ color: "var(--brand)", fontWeight: 700 }}>همه کالاهای دسته ←</Link>}
-          />
-          <div className={styles.relatedGrid}>
-            {related.map((item) => <ProductCard key={item.slug} product={item} />)}
-          </div>
-        </section>
-      )}
     </div>
-  );
-}
-
-export default function ProductDetailsPage(props: PageProps<"/products/[slug]">) {
-  return (
-    <Suspense fallback={<ProductDetailsSkeleton />}>
-      <ProductDetailsContent params={props.params} />
-    </Suspense>
   );
 }

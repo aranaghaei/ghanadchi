@@ -1,39 +1,52 @@
-"use client";
+﻿"use client";
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { buttonClasses } from "@/components/ui/Button";
 import { BrandLogo } from "@/components/brand/BrandLogo";
 import { Drawer } from "@/components/ui/Overlay";
 import { PUBLIC_MAIN_NAV, PUBLIC_SECONDARY_NAV } from "@/lib/nav/routes";
 import { useDemoStore } from "@/lib/state/demo-store";
+import { apiRequest } from "@/lib/api/client";
 import styles from "./layout.module.css";
 
 export function PublicHeader() {
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
-  const { cartCount, compare } = useDemoStore();
+  const { compare } = useDemoStore();
+  const [cartCount, setCartCount] = useState<number>(0);
+
+  useEffect(() => {
+    let mounted = true;
+    const load = async () => {
+      try {
+        const cart = await apiRequest<{ items: Array<{ quantity: string }> }>("/buyer/cart");
+        if (!mounted) return;
+        setCartCount(cart.items.reduce((sum, i) => sum + Number(i.quantity || 0), 0));
+      } catch {
+        if (!mounted) return;
+        setCartCount(0);
+      }
+    };
+    void load();
+    const onChange = () => void load();
+    window.addEventListener("cart:changed", onChange);
+    return () => { mounted = false; window.removeEventListener("cart:changed", onChange); };
+  }, [pathname]);
 
   return (
     <>
-      <div className={styles.topbar}>بازار تأمین حرفه‌ای مواد قنادی و نانوایی — خرید عمده، با تصمیم‌گیری مطمئن</div>
+      <div className={styles.topbar}>بازار تأمین حرفه‌ای مواد قنادی و نانوایی — خرید عمده با تأمین‌کننده معتبر</div>
       <header className={styles.header}>
         <div className={styles.headerInner}>
           <BrandLogo size="header" priority />
 
           <form action="/search" className={styles.headerSearch} role="search">
-            <label htmlFor="header-search" className="sr-only">جست‌وجوی کالا، برند یا تأمین‌کننده</label>
+            <label htmlFor="header-search" className="sr-only">جستجوی کالا، برند یا تأمین‌کننده</label>
             <div className={styles.headerSearchBox}>
-              <input
-                id="header-search"
-                name="q"
-                type="search"
-                placeholder="جست‌وجوی ماده اولیه، برند یا تأمین‌کننده…"
-              />
-              <button type="submit" className={styles.headerSearchButton}>
-                جست‌وجو
-              </button>
+              <input id="header-search" name="q" type="search" placeholder="جستجوی مواد اولیه، برند یا تأمین‌کننده…" />
+              <button type="submit" className={styles.headerSearchButton}>جستجو</button>
             </div>
           </form>
 
@@ -47,45 +60,21 @@ export function PublicHeader() {
               {compare.length > 0 && <span className={styles.countPill}>{compare.length}</span>}
             </Link>
             <div className={styles.headerCta}>
-              <Link href="/login" className={[buttonClasses("ghost", "sm"), styles.headerCtaLogin].join(" ")}>
-                ورود
-              </Link>
-              <Link
-                href="/seller/register"
-                className={[buttonClasses("primary", "sm"), styles.headerCtaSeller].join(" ")}
-              >
-                فروش در قنادچی
-              </Link>
+              <Link href="/login" className={[buttonClasses("ghost", "sm"), styles.headerCtaLogin].join(" ")}>ورود</Link>
+              <Link href="/seller/register" className={[buttonClasses("primary", "sm"), styles.headerCtaSeller].join(" ")}>فروش در قنادچی</Link>
             </div>
-            <button
-              type="button"
-              className={styles.mobileMenuButton}
-              onClick={() => setMenuOpen(true)}
-              aria-label="باز کردن فهرست منو"
-              aria-expanded={menuOpen}
-            >
-              ☰
-            </button>
+            <button type="button" className={styles.mobileMenuButton} onClick={() => setMenuOpen(true)} aria-label="باز کردن فهرست منو" aria-expanded={menuOpen}>☰</button>
           </div>
         </div>
 
         <nav className={styles.navBar} aria-label="منوی اصلی بازار">
           <div className={styles.navInner}>
             {PUBLIC_MAIN_NAV.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={[styles.navLink, pathname === item.href ? styles.navLinkActive : ""]
-                  .filter(Boolean)
-                  .join(" ")}
-                aria-current={pathname === item.href ? "page" : undefined}
-              >
+              <Link key={item.href} href={item.href} className={[styles.navLink, pathname === item.href ? styles.navLinkActive : ""].filter(Boolean).join(" ")} aria-current={pathname === item.href ? "page" : undefined}>
                 {item.label}
               </Link>
             ))}
-            <Link href="/help" className={[styles.navLink, styles.navAccent].join(" ")}>
-              مرکز راهنمایی
-            </Link>
+            <Link href="/help" className={[styles.navLink, styles.navAccent].join(" ")}>مرکز راهنمایی</Link>
           </div>
         </nav>
       </header>
@@ -93,9 +82,7 @@ export function PublicHeader() {
       <Drawer open={menuOpen} title="منوی قنادچی" onClose={() => setMenuOpen(false)}>
         <nav className={styles.mobileNavList} aria-label="منوی موبایل">
           {[...PUBLIC_MAIN_NAV, ...PUBLIC_SECONDARY_NAV].map((item) => (
-            <Link key={item.href} href={item.href} onClick={() => setMenuOpen(false)}>
-              {item.label}
-            </Link>
+            <Link key={item.href} href={item.href} onClick={() => setMenuOpen(false)}>{item.label}</Link>
           ))}
           <Link href="/buyer" onClick={() => setMenuOpen(false)}>پنل خریدار</Link>
           <Link href="/seller" onClick={() => setMenuOpen(false)}>پنل تأمین‌کننده</Link>

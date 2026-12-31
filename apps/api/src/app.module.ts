@@ -14,6 +14,8 @@ import { MfaEnforcementGuard } from './modules/auth/application/mfa-enforcement.
 import { CatalogModule } from './modules/catalog/catalog.module.js';
 import { OrdersModule } from './modules/orders/orders.module.js';
 import { StorageModule } from './infrastructure/storage/storage.module.js';
+import { AddressesModule } from './modules/addresses/addresses.module.js';
+import { CartModule } from './modules/cart/cart.module.js';
 
 @Module({
   imports: [
@@ -28,6 +30,8 @@ import { StorageModule } from './infrastructure/storage/storage.module.js';
     CatalogModule,
     OrdersModule,
     StorageModule,
+    AddressesModule,
+    CartModule,
   ],
   providers: [
     { provide: APP_GUARD, useExisting: CorsOriginGuard },

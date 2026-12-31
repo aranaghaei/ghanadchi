@@ -1,134 +1,88 @@
-"use client";
+﻿"use client";
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { Button, buttonClasses } from "@/components/ui/Button";
 import { Alert } from "@/components/ui/Surface";
 import { PriceDisplay, StatusBadge } from "@/components/ui/Feedback";
-import { WholesaleTierTable } from "@/components/marketplace/ProductParts";
 import { formatToman, toPersianDigits } from "@/lib/format/persian";
-import { useDemoStore } from "@/lib/state/demo-store";
-import type { DemoProduct } from "@/lib/mock/catalog";
-import type { StockState } from "@/lib/api/contracts";
-import styles from "../product-details-page.module.css";
+import { addCartItem } from "@/lib/api/commerce";
+import { ApiError } from "@/lib/api/client";
 
-const STOCK_LABELS: Record<StockState, string> = { in_stock: "موجود در انبار", low_stock: "موجودی محدود", out_of_stock: "موقتاً ناموجود" };
+type ProductOffer = {
+  id: string;
+  unitPrice: string | null;
+  currency: string;
+  minimumQuantity: string;
+  maximumQuantity: string | null;
+  quantityStep: string;
+  availableQuantity: string;
+  store: { name: string; slug: string };
+};
 
-export function ProductPurchasePanel({ product }: { product: DemoProduct }) {
-  const [quantity, setQuantity] = useState(product.minOrderQuantity);
+export function ProductPurchasePanel({ product }: { product: { name: string; baseUnit: string; offer: ProductOffer | null } }) {
+  const offer = product.offer;
+  const min = offer ? Number(offer.minimumQuantity) : 1;
+  const max = offer?.maximumQuantity ? Number(offer.maximumQuantity) : undefined;
+  const step = offer ? Number(offer.quantityStep || "1") : 1;
+  const available = offer ? Number(offer.availableQuantity) : 0;
+  const [quantity, setQuantity] = useState(min);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const [added, setAdded] = useState(false);
-  const { addToCart, favorites, compare, toggleFavorite, toggleCompare } = useDemoStore();
 
-  const activeTier = useMemo(
-    () => [...product.wholesaleTiers].reverse().find((tier) => quantity >= tier.minQuantity) ?? product.wholesaleTiers[0],
-    [product.wholesaleTiers, quantity],
-  );
-  const unitPrice = activeTier?.unitPrice ?? product.basePrice;
-  const canOrder = product.stockState !== "out_of_stock";
-  const invalidQuantity = quantity < product.minOrderQuantity || quantity > product.stockQuantity;
+  const unitPrice = offer?.unitPrice ? Number(BigInt(offer.unitPrice) / 10n) : 0;
+  const invalidQuantity = !offer || quantity < min || (max !== undefined && quantity > max) || quantity > available || quantity <= 0;
+  const canOrder = !!offer && available > 0;
 
-  const handleAdd = () => {
-    if (!canOrder || invalidQuantity) return;
-    addToCart(product.slug, quantity);
-    setAdded(true);
+  const handleAdd = async () => {
+    if (!offer || invalidQuantity) return;
+    setBusy(true); setError(null); setAdded(false);
+    try {
+      await addCartItem({ offerId: offer.id, quantity });
+      setAdded(true);
+      window.dispatchEvent(new Event("cart:changed"));
+    } catch (e) {
+      setError(e instanceof ApiError ? e.message : "افزودن به سبد خرید ناموفق بود.");
+    } finally {
+      setBusy(false);
+    }
   };
 
   return (
-    <div className={styles.purchasePanel}>
+    <div>
       <div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem", alignItems: "center" }}>
-        <StatusBadge status={product.stockState} label={STOCK_LABELS[product.stockState as StockState] ?? "وضعیت نامشخص"} />
-        <span style={{ fontSize: "var(--text-xs)", color: "var(--foreground-muted)" }}>
-          موجودی نمایشی: {toPersianDigits(product.stockQuantity)} {product.unit}
-        </span>
+        <StatusBadge status={canOrder ? "in_stock" : "out_of_stock"} label={canOrder ? "موجود / قابل سفارش" : "ناموجود"} />
+        {offer && <span style={{ fontSize: "var(--text-xs)", color: "var(--foreground-muted)" }}>موجودی قابل تخصیص: {toPersianDigits(available)} {product.baseUnit}</span>}
       </div>
 
-      <div className={styles.priceBox}>
-        <span style={{ fontSize: "var(--text-xs)", color: "var(--foreground-muted)" }}>قیمت واحد برای تعداد انتخابی</span>
+      <div style={{ marginTop: "var(--space-4)" }}>
+        <span style={{ fontSize: "var(--text-xs)", color: "var(--foreground-muted)" }}>قیمت واحد</span>
         <div style={{ marginBlockStart: "var(--space-2)" }}>
-          <PriceDisplay amount={unitPrice} unit={product.unit} size="lg" />
+          {offer?.unitPrice ? <PriceDisplay amount={unitPrice} unit={product.baseUnit} size="lg" /> : <strong>استعلام قیمت</strong>}
         </div>
-        <p style={{ marginBlockStart: "var(--space-2)", fontSize: "var(--text-sm)" }}>
-          جمع کل پیش‌نمایش: <strong>{formatToman(unitPrice * quantity)}</strong>
-        </p>
+        {offer?.unitPrice && <p style={{ marginBlockStart: "var(--space-2)", fontSize: "var(--text-sm)" }}>جمع تقریبی: <strong>{formatToman(unitPrice * quantity)}</strong></p>}
       </div>
 
-      <div>
-        <strong style={{ display: "block", marginBlockEnd: "var(--space-2)" }}>پله‌های قیمت عمده</strong>
-        <WholesaleTierTable tiers={product.wholesaleTiers} activeQuantity={quantity} />
-      </div>
-
-      <div className={styles.quantityRow}>
-        <label htmlFor="order-quantity" style={{ fontWeight: 700 }}>تعداد سفارش ({product.unit})</label>
-        <div className={styles.quantityControl}>
-          <button
-            type="button"
-            aria-label="کاهش تعداد"
-            onClick={() => setQuantity((value) => Math.max(product.minOrderQuantity, value - 1))}
-          >
-            −
-          </button>
-          <input
-            id="order-quantity"
-            type="number"
-            inputMode="numeric"
-            min={product.minOrderQuantity}
-            max={product.stockQuantity}
-            value={quantity}
-            onChange={(event) => setQuantity(Number(event.target.value))}
-          />
-          <button
-            type="button"
-            aria-label="افزایش تعداد"
-            onClick={() => setQuantity((value) => Math.min(Math.max(product.stockQuantity, product.minOrderQuantity), value + 1))}
-          >
-            +
-          </button>
+      <div style={{ marginTop: "var(--space-4)" }}>
+        <label htmlFor="order-quantity" style={{ fontWeight: 700 }}>تعداد سفارش ({product.baseUnit})</label>
+        <div style={{ display: "flex", gap: "0.5rem", alignItems: "center", marginTop: "0.5rem" }}>
+          <button type="button" aria-label="کاهش" onClick={() => setQuantity((v) => Math.max(min, v - step))}>−</button>
+          <input id="order-quantity" type="number" inputMode="numeric" min={min} max={max ?? available} step={step} value={quantity} onChange={(e) => setQuantity(Number(e.target.value))} />
+          <button type="button" aria-label="افزایش" onClick={() => setQuantity((v) => Math.min(max ?? available, v + step))}>+</button>
         </div>
-        <span style={{ fontSize: "var(--text-xs)", color: "var(--foreground-muted)" }}>
-          حداقل سفارش: {toPersianDigits(product.minOrderQuantity)} {product.unit}
-        </span>
+        {offer && <span style={{ fontSize: "var(--text-xs)", color: "var(--foreground-muted)" }}>حداقل {toPersianDigits(min)} • گام {toPersianDigits(step)} {max !== undefined ? `• حداکثر ${toPersianDigits(max)}` : ""}</span>}
       </div>
 
-      {invalidQuantity && (
-        <Alert tone="danger">
-          تعداد واردشده باید بین {toPersianDigits(product.minOrderQuantity)} و {toPersianDigits(product.stockQuantity)} {product.unit} باشد.
-        </Alert>
-      )}
+      {invalidQuantity && offer && <div style={{ marginTop: "var(--space-3)" }}><Alert tone="danger">تعداد انتخابی معتبر نیست یا بیش از موجودی/محدودیت فروش است.</Alert></div>}
+      {error && <div style={{ marginTop: "var(--space-3)" }}><Alert tone="danger">{error}</Alert></div>}
 
-      <div className={styles.actionRow}>
-        <Button variant="primary" size="lg" onClick={handleAdd} disabled={!canOrder || invalidQuantity}>
-          افزودن به سبد محلی پیش‌نمایش
-        </Button>
-        <Button
-          variant="secondary"
-          onClick={() => toggleFavorite(product.slug)}
-          aria-pressed={favorites.includes(product.slug)}
-        >
-          {favorites.includes(product.slug) ? "♥ در علاقه‌مندی" : "♡ علاقه‌مندی"}
-        </Button>
-        <Button
-          variant="secondary"
-          onClick={() => toggleCompare(product.slug)}
-          aria-pressed={compare.includes(product.slug)}
-        >
-          ⇄ مقایسه
-        </Button>
+      <div style={{ marginTop: "var(--space-4)", display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
+        <Button variant="primary" size="lg" onClick={() => void handleAdd()} disabled={!canOrder || invalidQuantity || busy}>{busy ? "در حال افزودن..." : "افزودن به سبد خرید"}</Button>
+        <Link href="/cart" className={buttonClasses("secondary", "lg")}>مشاهده سبد</Link>
       </div>
 
-      {added && (
-        <Alert tone="info" title="به سبد محلی اضافه شد">
-          این سبد فقط در مرورگر شما ذخیره می‌شود و سفارش واقعی ثبت نشده است.{" "}
-          <Link href="/cart" style={{ color: "inherit", fontWeight: 800, textDecoration: "underline" }}>مشاهده سبد</Link>
-        </Alert>
-      )}
-      <div style={{ display: "flex", gap: "var(--space-3)", flexWrap: "wrap", fontSize: "var(--text-xs)" }}>
-        <Link href={`/suppliers/${product.supplierSlug}`} className={buttonClasses("ghost", "sm")}>
-          مشاهده پروفایل تأمین‌کننده ←
-        </Link>
-        <Link href={`/brands/${product.brandSlug}`} className={buttonClasses("ghost", "sm")}>
-          کالاهای برند {product.brandName} ←
-        </Link>
-      </div>
+      {added && <div style={{ marginTop: "var(--space-3)" }}><Alert tone="success" title="به سبد خرید اضافه شد"><Link href="/cart" style={{ color: "inherit", fontWeight: 800, textDecoration: "underline" }}>رفتن به سبد خرید</Link></Alert></div>}
     </div>
   );
 }

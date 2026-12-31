@@ -620,6 +620,8 @@ model ProductMedia {
   productId  String    @db.Uuid
   type       MediaType @default(IMAGE)
   storageKey String    @db.VarChar(1000)
+  thumbnailKey String? @db.VarChar(1000)
+  mediumKey    String? @db.VarChar(1000)
   altText    String?   @db.VarChar(255)
   title      String?   @db.VarChar(255)
   sortOrder  Int       @default(0)

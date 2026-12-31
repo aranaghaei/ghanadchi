@@ -23,6 +23,9 @@ export const metadata: Metadata = {
     "بازار تخصصی عمده‌فروشی مواد اولیه، ابزار و ملزومات قنادی، شیرینی‌پزی و نانوایی در ایران.",
   applicationName: "قنادچی",
   metadataBase: new URL("https://ghanadchi.com"),
+  other: {
+      "msvalidate.01": "90272D6AF53D08780B7663D849029E4C",
+    },
   openGraph: {
     type: "website",
     locale: "fa_IR",

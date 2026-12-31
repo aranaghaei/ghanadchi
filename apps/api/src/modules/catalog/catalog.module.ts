@@ -2,7 +2,7 @@ import { Module } from '@nestjs/common';
 import { AuthModule } from '../auth/auth.module.js';
 import { PlatformPermissionsGuard } from '../admin/security/platform-permissions.guard.js';
 import { MediaModule } from '../../infrastructure/media/media.module.js';
-
+import { SellerProductMediaService } from './application/seller-product-media.service.js';
 import { CategoryService } from './application/category.service.js';
 
 import {
@@ -19,7 +19,11 @@ import { SellerProductController } from './presentation/seller-product.controlle
     AdminCategoryController,
     SellerProductController,
   ],
-  providers: [CategoryService, PlatformPermissionsGuard],
+  providers: [
+    CategoryService,
+    PlatformPermissionsGuard,
+    SellerProductMediaService,
+  ],
   exports: [CategoryService],
 })
 export class CatalogModule {}

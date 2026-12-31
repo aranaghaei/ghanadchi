@@ -39,6 +39,8 @@ export type ProductMediaMinAggregateOutputType = {
   productId: string | null
   type: $Enums.MediaType | null
   storageKey: string | null
+  thumbnailKey: string | null
+  mediumKey: string | null
   altText: string | null
   title: string | null
   sortOrder: number | null
@@ -51,6 +53,8 @@ export type ProductMediaMaxAggregateOutputType = {
   productId: string | null
   type: $Enums.MediaType | null
   storageKey: string | null
+  thumbnailKey: string | null
+  mediumKey: string | null
   altText: string | null
   title: string | null
   sortOrder: number | null
@@ -63,6 +67,8 @@ export type ProductMediaCountAggregateOutputType = {
   productId: number
   type: number
   storageKey: number
+  thumbnailKey: number
+  mediumKey: number
   altText: number
   title: number
   sortOrder: number
@@ -85,6 +91,8 @@ export type ProductMediaMinAggregateInputType = {
   productId?: true
   type?: true
   storageKey?: true
+  thumbnailKey?: true
+  mediumKey?: true
   altText?: true
   title?: true
   sortOrder?: true
@@ -97,6 +105,8 @@ export type ProductMediaMaxAggregateInputType = {
   productId?: true
   type?: true
   storageKey?: true
+  thumbnailKey?: true
+  mediumKey?: true
   altText?: true
   title?: true
   sortOrder?: true
@@ -109,6 +119,8 @@ export type ProductMediaCountAggregateInputType = {
   productId?: true
   type?: true
   storageKey?: true
+  thumbnailKey?: true
+  mediumKey?: true
   altText?: true
   title?: true
   sortOrder?: true
@@ -208,6 +220,8 @@ export type ProductMediaGroupByOutputType = {
   productId: string
   type: $Enums.MediaType
   storageKey: string
+  thumbnailKey: string | null
+  mediumKey: string | null
   altText: string | null
   title: string | null
   sortOrder: number
@@ -243,6 +257,8 @@ export type ProductMediaWhereInput = {
   productId?: Prisma.UuidFilter<"ProductMedia"> | string
   type?: Prisma.EnumMediaTypeFilter<"ProductMedia"> | $Enums.MediaType
   storageKey?: Prisma.StringFilter<"ProductMedia"> | string
+  thumbnailKey?: Prisma.StringNullableFilter<"ProductMedia"> | string | null
+  mediumKey?: Prisma.StringNullableFilter<"ProductMedia"> | string | null
   altText?: Prisma.StringNullableFilter<"ProductMedia"> | string | null
   title?: Prisma.StringNullableFilter<"ProductMedia"> | string | null
   sortOrder?: Prisma.IntFilter<"ProductMedia"> | number
@@ -256,6 +272,8 @@ export type ProductMediaOrderByWithRelationInput = {
   productId?: Prisma.SortOrder
   type?: Prisma.SortOrder
   storageKey?: Prisma.SortOrder
+  thumbnailKey?: Prisma.SortOrderInput | Prisma.SortOrder
+  mediumKey?: Prisma.SortOrderInput | Prisma.SortOrder
   altText?: Prisma.SortOrderInput | Prisma.SortOrder
   title?: Prisma.SortOrderInput | Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
@@ -272,6 +290,8 @@ export type ProductMediaWhereUniqueInput = Prisma.AtLeast<{
   productId?: Prisma.UuidFilter<"ProductMedia"> | string
   type?: Prisma.EnumMediaTypeFilter<"ProductMedia"> | $Enums.MediaType
   storageKey?: Prisma.StringFilter<"ProductMedia"> | string
+  thumbnailKey?: Prisma.StringNullableFilter<"ProductMedia"> | string | null
+  mediumKey?: Prisma.StringNullableFilter<"ProductMedia"> | string | null
   altText?: Prisma.StringNullableFilter<"ProductMedia"> | string | null
   title?: Prisma.StringNullableFilter<"ProductMedia"> | string | null
   sortOrder?: Prisma.IntFilter<"ProductMedia"> | number
@@ -285,6 +305,8 @@ export type ProductMediaOrderByWithAggregationInput = {
   productId?: Prisma.SortOrder
   type?: Prisma.SortOrder
   storageKey?: Prisma.SortOrder
+  thumbnailKey?: Prisma.SortOrderInput | Prisma.SortOrder
+  mediumKey?: Prisma.SortOrderInput | Prisma.SortOrder
   altText?: Prisma.SortOrderInput | Prisma.SortOrder
   title?: Prisma.SortOrderInput | Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
@@ -305,6 +327,8 @@ export type ProductMediaScalarWhereWithAggregatesInput = {
   productId?: Prisma.UuidWithAggregatesFilter<"ProductMedia"> | string
   type?: Prisma.EnumMediaTypeWithAggregatesFilter<"ProductMedia"> | $Enums.MediaType
   storageKey?: Prisma.StringWithAggregatesFilter<"ProductMedia"> | string
+  thumbnailKey?: Prisma.StringNullableWithAggregatesFilter<"ProductMedia"> | string | null
+  mediumKey?: Prisma.StringNullableWithAggregatesFilter<"ProductMedia"> | string | null
   altText?: Prisma.StringNullableWithAggregatesFilter<"ProductMedia"> | string | null
   title?: Prisma.StringNullableWithAggregatesFilter<"ProductMedia"> | string | null
   sortOrder?: Prisma.IntWithAggregatesFilter<"ProductMedia"> | number
@@ -316,6 +340,8 @@ export type ProductMediaCreateInput = {
   id?: string
   type?: $Enums.MediaType
   storageKey: string
+  thumbnailKey?: string | null
+  mediumKey?: string | null
   altText?: string | null
   title?: string | null
   sortOrder?: number
@@ -329,6 +355,8 @@ export type ProductMediaUncheckedCreateInput = {
   productId: string
   type?: $Enums.MediaType
   storageKey: string
+  thumbnailKey?: string | null
+  mediumKey?: string | null
   altText?: string | null
   title?: string | null
   sortOrder?: number
@@ -340,6 +368,8 @@ export type ProductMediaUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumMediaTypeFieldUpdateOperationsInput | $Enums.MediaType
   storageKey?: Prisma.StringFieldUpdateOperationsInput | string
+  thumbnailKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mediumKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   altText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
@@ -353,6 +383,8 @@ export type ProductMediaUncheckedUpdateInput = {
   productId?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumMediaTypeFieldUpdateOperationsInput | $Enums.MediaType
   storageKey?: Prisma.StringFieldUpdateOperationsInput | string
+  thumbnailKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mediumKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   altText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
@@ -365,6 +397,8 @@ export type ProductMediaCreateManyInput = {
   productId: string
   type?: $Enums.MediaType
   storageKey: string
+  thumbnailKey?: string | null
+  mediumKey?: string | null
   altText?: string | null
   title?: string | null
   sortOrder?: number
@@ -376,6 +410,8 @@ export type ProductMediaUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumMediaTypeFieldUpdateOperationsInput | $Enums.MediaType
   storageKey?: Prisma.StringFieldUpdateOperationsInput | string
+  thumbnailKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mediumKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   altText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
@@ -388,6 +424,8 @@ export type ProductMediaUncheckedUpdateManyInput = {
   productId?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumMediaTypeFieldUpdateOperationsInput | $Enums.MediaType
   storageKey?: Prisma.StringFieldUpdateOperationsInput | string
+  thumbnailKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mediumKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   altText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
@@ -410,6 +448,8 @@ export type ProductMediaCountOrderByAggregateInput = {
   productId?: Prisma.SortOrder
   type?: Prisma.SortOrder
   storageKey?: Prisma.SortOrder
+  thumbnailKey?: Prisma.SortOrder
+  mediumKey?: Prisma.SortOrder
   altText?: Prisma.SortOrder
   title?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
@@ -426,6 +466,8 @@ export type ProductMediaMaxOrderByAggregateInput = {
   productId?: Prisma.SortOrder
   type?: Prisma.SortOrder
   storageKey?: Prisma.SortOrder
+  thumbnailKey?: Prisma.SortOrder
+  mediumKey?: Prisma.SortOrder
   altText?: Prisma.SortOrder
   title?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
@@ -438,6 +480,8 @@ export type ProductMediaMinOrderByAggregateInput = {
   productId?: Prisma.SortOrder
   type?: Prisma.SortOrder
   storageKey?: Prisma.SortOrder
+  thumbnailKey?: Prisma.SortOrder
+  mediumKey?: Prisma.SortOrder
   altText?: Prisma.SortOrder
   title?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
@@ -499,6 +543,8 @@ export type ProductMediaCreateWithoutProductInput = {
   id?: string
   type?: $Enums.MediaType
   storageKey: string
+  thumbnailKey?: string | null
+  mediumKey?: string | null
   altText?: string | null
   title?: string | null
   sortOrder?: number
@@ -510,6 +556,8 @@ export type ProductMediaUncheckedCreateWithoutProductInput = {
   id?: string
   type?: $Enums.MediaType
   storageKey: string
+  thumbnailKey?: string | null
+  mediumKey?: string | null
   altText?: string | null
   title?: string | null
   sortOrder?: number
@@ -551,6 +599,8 @@ export type ProductMediaScalarWhereInput = {
   productId?: Prisma.UuidFilter<"ProductMedia"> | string
   type?: Prisma.EnumMediaTypeFilter<"ProductMedia"> | $Enums.MediaType
   storageKey?: Prisma.StringFilter<"ProductMedia"> | string
+  thumbnailKey?: Prisma.StringNullableFilter<"ProductMedia"> | string | null
+  mediumKey?: Prisma.StringNullableFilter<"ProductMedia"> | string | null
   altText?: Prisma.StringNullableFilter<"ProductMedia"> | string | null
   title?: Prisma.StringNullableFilter<"ProductMedia"> | string | null
   sortOrder?: Prisma.IntFilter<"ProductMedia"> | number
@@ -562,6 +612,8 @@ export type ProductMediaCreateManyProductInput = {
   id?: string
   type?: $Enums.MediaType
   storageKey: string
+  thumbnailKey?: string | null
+  mediumKey?: string | null
   altText?: string | null
   title?: string | null
   sortOrder?: number
@@ -573,6 +625,8 @@ export type ProductMediaUpdateWithoutProductInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumMediaTypeFieldUpdateOperationsInput | $Enums.MediaType
   storageKey?: Prisma.StringFieldUpdateOperationsInput | string
+  thumbnailKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mediumKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   altText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
@@ -584,6 +638,8 @@ export type ProductMediaUncheckedUpdateWithoutProductInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumMediaTypeFieldUpdateOperationsInput | $Enums.MediaType
   storageKey?: Prisma.StringFieldUpdateOperationsInput | string
+  thumbnailKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mediumKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   altText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
@@ -595,6 +651,8 @@ export type ProductMediaUncheckedUpdateManyWithoutProductInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumMediaTypeFieldUpdateOperationsInput | $Enums.MediaType
   storageKey?: Prisma.StringFieldUpdateOperationsInput | string
+  thumbnailKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mediumKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   altText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
@@ -609,6 +667,8 @@ export type ProductMediaSelect<ExtArgs extends runtime.Types.Extensions.Internal
   productId?: boolean
   type?: boolean
   storageKey?: boolean
+  thumbnailKey?: boolean
+  mediumKey?: boolean
   altText?: boolean
   title?: boolean
   sortOrder?: boolean
@@ -622,6 +682,8 @@ export type ProductMediaSelectCreateManyAndReturn<ExtArgs extends runtime.Types.
   productId?: boolean
   type?: boolean
   storageKey?: boolean
+  thumbnailKey?: boolean
+  mediumKey?: boolean
   altText?: boolean
   title?: boolean
   sortOrder?: boolean
@@ -635,6 +697,8 @@ export type ProductMediaSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.
   productId?: boolean
   type?: boolean
   storageKey?: boolean
+  thumbnailKey?: boolean
+  mediumKey?: boolean
   altText?: boolean
   title?: boolean
   sortOrder?: boolean
@@ -648,6 +712,8 @@ export type ProductMediaSelectScalar = {
   productId?: boolean
   type?: boolean
   storageKey?: boolean
+  thumbnailKey?: boolean
+  mediumKey?: boolean
   altText?: boolean
   title?: boolean
   sortOrder?: boolean
@@ -655,7 +721,7 @@ export type ProductMediaSelectScalar = {
   createdAt?: boolean
 }
 
-export type ProductMediaOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "productId" | "type" | "storageKey" | "altText" | "title" | "sortOrder" | "isPrimary" | "createdAt", ExtArgs["result"]["productMedia"]>
+export type ProductMediaOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "productId" | "type" | "storageKey" | "thumbnailKey" | "mediumKey" | "altText" | "title" | "sortOrder" | "isPrimary" | "createdAt", ExtArgs["result"]["productMedia"]>
 export type ProductMediaInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   product?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
 }
@@ -676,6 +742,8 @@ export type $ProductMediaPayload<ExtArgs extends runtime.Types.Extensions.Intern
     productId: string
     type: $Enums.MediaType
     storageKey: string
+    thumbnailKey: string | null
+    mediumKey: string | null
     altText: string | null
     title: string | null
     sortOrder: number
@@ -1109,6 +1177,8 @@ export interface ProductMediaFieldRefs {
   readonly productId: Prisma.FieldRef<"ProductMedia", 'String'>
   readonly type: Prisma.FieldRef<"ProductMedia", 'MediaType'>
   readonly storageKey: Prisma.FieldRef<"ProductMedia", 'String'>
+  readonly thumbnailKey: Prisma.FieldRef<"ProductMedia", 'String'>
+  readonly mediumKey: Prisma.FieldRef<"ProductMedia", 'String'>
   readonly altText: Prisma.FieldRef<"ProductMedia", 'String'>
   readonly title: Prisma.FieldRef<"ProductMedia", 'String'>
   readonly sortOrder: Prisma.FieldRef<"ProductMedia", 'Int'>

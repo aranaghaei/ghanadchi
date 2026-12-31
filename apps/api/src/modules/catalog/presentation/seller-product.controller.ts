@@ -1,4 +1,19 @@
-import { BadRequestException, Controller, ForbiddenException, Get, Post, Body, Req, UseGuards } from '@nestjs/common';
+import {
+  BadRequestException,
+  Controller,
+  ForbiddenException,
+  Get,
+  Post,
+  Body,
+  Req,
+  UseGuards,
+  Param,
+  UploadedFile,
+  UseInterceptors,
+  ParseUUIDPipe,
+} from '@nestjs/common';
+import { FileInterceptor } from '@nestjs/platform-express';
+import { SellerProductMediaService } from '../application/seller-product-media.service.js';
 import { randomUUID } from 'node:crypto';
 import { PrismaService } from '../../../infrastructure/database/prisma.service.js';
 import { SessionAuthGuard, type AuthenticatedRequest } from '../../auth/application/session-auth.guard.js';
@@ -9,7 +24,10 @@ const SELLER_ROLES = ['OWNER', 'ADMIN', 'SELLER_MANAGER'] as const;
 @Controller('seller/products')
 @UseGuards(SessionAuthGuard)
 export class SellerProductController {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+  private readonly prisma: PrismaService,
+  private readonly productMediaService: SellerProductMediaService,
+) {}
 
   private async getSellerContext(userId: string) {
     const membership = await this.prisma.organizationMembership.findFirst({
@@ -37,6 +55,39 @@ export class SellerProductController {
     }
     return { organizationId: membership.organizationId, store };
   }
+
+@Post(':productId/images')
+@UseInterceptors(
+  FileInterceptor('file', {
+    limits: {
+      fileSize: 2 * 1024 * 1024,
+      files: 1,
+    },
+  }),
+)
+async uploadProductImage(
+  @Param('productId', new ParseUUIDPipe({ version: '4' }))
+  productId: string,
+  @UploadedFile()
+  file: { buffer: Buffer; size: number } | undefined,
+  @Req() req: AuthenticatedRequest,
+) {
+  if (!file?.buffer || file.size === 0) {
+    throw new BadRequestException(
+      'لطفاً یک تصویر معتبر انتخاب کنید.',
+    );
+  }
+
+  const { store } = await this.getSellerContext(
+    req.auth!.user.id,
+  );
+
+  return this.productMediaService.upload(
+    productId,
+    store.id,
+    file.buffer,
+  );
+}
 
   @Get()
   async list(@Req() req: AuthenticatedRequest) {

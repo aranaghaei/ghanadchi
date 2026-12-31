@@ -4652,6 +4652,8 @@ export const ProductMediaScalarFieldEnum = {
   productId: 'productId',
   type: 'type',
   storageKey: 'storageKey',
+  thumbnailKey: 'thumbnailKey',
+  mediumKey: 'mediumKey',
   altText: 'altText',
   title: 'title',
   sortOrder: 'sortOrder',

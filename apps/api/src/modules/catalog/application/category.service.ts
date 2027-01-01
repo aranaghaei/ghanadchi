@@ -34,7 +34,18 @@ export class CategoryService {
   }
 
   async getBySlug(slug: string) {
-    const category = await this.prisma.category.findUnique({ where: { slug }, select: categorySelect });
+    const category = await this.prisma.category.findUnique({
+      where: { slug },
+      select: {
+        ...categorySelect,
+        parent: { select: { id: true, name: true, slug: true } },
+        children: {
+          where: { isActive: true },
+          orderBy: [{ sortOrder: 'asc' }, { name: 'asc' }],
+          select: { ...categorySelect, _count: { select: { products: true, children: true } } },
+        },
+      },
+    });
     if (!category || !category.isActive) throw new NotFoundException('دسته‌بندی پیدا نشد.');
     return category;
   }

@@ -7,7 +7,7 @@ import { Button, buttonClasses } from "@/components/ui/Button";
 import { EmptyState, Skeleton } from "@/components/ui/Feedback";
 import { Input, Select } from "@/components/ui/Form";
 import { Alert } from "@/components/ui/Surface";
-import { fetchProducts, flattenCategories, type PublicBrand, type PublicCategory, type PublicProduct, type PublicSupplier } from "@/lib/api/catalog";
+import { fetchProducts, flattenCategoriesWithDepth, type PublicBrand, type PublicCategory, type PublicProduct, type PublicSupplier } from "@/lib/api/catalog";
 import { formatToman, toPersianDigits } from "@/lib/format/persian";
 import styles from "../../public-pages.module.css";
 
@@ -30,7 +30,7 @@ export function AdvancedSearchClient({ categories, brands, suppliers }: Props) {
   const [pageSize, setPageSize] = useState(12);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const flatCategories = flattenCategories(categories);
+  const flatCategories = flattenCategoriesWithDepth(categories);
 
   useEffect(() => {
     const timer = setTimeout(async () => {
@@ -82,7 +82,7 @@ export function AdvancedSearchClient({ categories, brands, suppliers }: Props) {
             <label htmlFor="adv-category" style={{ display: "block", marginBlockEnd: "0.4rem", fontSize: "var(--text-sm)", fontWeight: 700 }}>دسته‌بندی</label>
             <Select id="adv-category" value={category} onChange={(event) => change(setCategory)(event.target.value)}>
               <option value="">همه دسته‌ها</option>
-              {flatCategories.map((item) => <option key={item.id} value={item.slug}>{item.name}</option>)}
+              {flatCategories.map((item) => <option key={item.id} value={item.slug}>{item.depth > 0 ? `↳ ${item.name}` : item.name}</option>)}
             </Select>
           </div>
           <div>

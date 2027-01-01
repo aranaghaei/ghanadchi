@@ -1,36 +1,65 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 import { ProductCard } from "@/components/marketplace/ProductCard";
 import { buttonClasses } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Feedback";
 import { Breadcrumbs } from "@/components/ui/Navigation";
 import { StatTile } from "@/components/ui/Surface";
-import { getServerSupplier, NotFoundError, type PublicSupplier, type ProductListResponse } from "@/lib/api/catalog";
+import type { PublicSupplier, ProductListResponse } from "@/lib/api/catalog";
+import { getServerProducts, getServerSuppliers } from "@/lib/api/catalog-server";
 import { toPersianDigits } from "@/lib/format/persian";
 import styles from "../../public-pages.module.css";
-
-type SupplierDetail = { supplier: PublicSupplier; products: ProductListResponse };
 
 export async function generateMetadata(props: PageProps<"/suppliers/[slug]">): Promise<Metadata> {
   const { slug } = await props.params;
   try {
-    return { title: (await getServerSupplier(slug)).supplier.name };
+    const supplier = (await getServerSuppliers()).find((item) => item.slug === slug);
+    return { title: supplier?.name ?? "تأمین‌کننده" };
   } catch {
     return { title: "تأمین‌کننده" };
   }
 }
 
-export default async function SupplierDetailsPage(props: PageProps<"/suppliers/[slug]">) {
-  const { slug } = await props.params;
-  let data: SupplierDetail;
+async function SupplierProducts({ slug }: { slug: string }) {
+  let products: ProductListResponse | null = null;
   try {
-    data = await getServerSupplier(slug, 1, 24);
-  } catch (error) {
-    if (error instanceof NotFoundError) notFound();
-    throw error;
+    products = await getServerProducts({ storeSlug: slug, pageSize: 24 });
+  } catch {
+    return <div className={styles.infoPanel}>دریافت کالاهای این تأمین‌کننده ناموفق بود.</div>;
   }
-  const { supplier, products } = data;
+  if (products.items.length === 0) {
+    return <div className={styles.infoPanel}>در حال حاضر کالای فعالی برای این تأمین‌کننده عرضه نشده است.</div>;
+  }
+  return (
+    <>
+      <Badge tone="brand">{toPersianDigits(products.total)} کالای فعال</Badge>
+      <div className={styles.cardGrid} style={{ marginBlockStart: "var(--space-4)" }}>
+        {products.items.map((product) => <ProductCard key={product.slug} product={product} />)}
+      </div>
+    </>
+  );
+}
+
+export default function SupplierDetailsPage(props: PageProps<"/suppliers/[slug]">) {
+  return (
+    <Suspense fallback={<div className={styles.pageWrap}><div className={styles.infoPanel}>در حال بارگذاری تأمین‌کننده...</div></div>}>
+      <SupplierDetailsContent params={props.params} />
+    </Suspense>
+  );
+}
+
+async function SupplierDetailsContent({ params }: { params: PageProps<"/suppliers/[slug]">["params"] }) {
+  const { slug } = await params;
+  let suppliers: PublicSupplier[];
+  try {
+    suppliers = await getServerSuppliers();
+  } catch {
+    throw new Error("دریافت اطلاعات تأمین‌کننده ناموفق بود.");
+  }
+  const supplier = suppliers.find((item) => item.slug === slug);
+  if (!supplier) notFound();
 
   return (
     <div className={styles.pageWrap}>
@@ -54,7 +83,6 @@ export default async function SupplierDetailsPage(props: PageProps<"/suppliers/[
         )}
         <div className={styles.statRow}>
           <StatTile label="امتیاز فروشگاه" value={`⭐ ${toPersianDigits((supplier.rating ?? 0).toFixed(1))}`} detail={`${toPersianDigits(supplier.ratingCount)} نظر`} />
-          <StatTile label="کالاهای فعال" value={toPersianDigits(products.total)} />
           <StatTile label="شهر فعالیت" value={supplier.city ?? "نامشخص"} />
           <StatTile label="نوع فعالیت" value={supplier.businessType} />
         </div>
@@ -70,13 +98,9 @@ export default async function SupplierDetailsPage(props: PageProps<"/suppliers/[
 
       <section style={{ marginBlockStart: "var(--space-8)" }}>
         <h2 style={{ fontSize: "var(--text-xl)", marginBlockEnd: "var(--space-5)" }}>کالاهای عرضه‌شده</h2>
-        {products.items.length > 0 ? (
-          <div className={styles.cardGrid}>
-            {products.items.map((product) => <ProductCard key={product.slug} product={product} />)}
-          </div>
-        ) : (
-          <div className={styles.infoPanel}>در حال حاضر کالای فعالی برای این تأمین‌کننده عرضه نشده است.</div>
-        )}
+        <Suspense fallback={<div className={styles.infoPanel}>در حال دریافت کالاهای این تأمین‌کننده…</div>}>
+          <SupplierProducts slug={supplier.slug} />
+        </Suspense>
       </section>
     </div>
   );

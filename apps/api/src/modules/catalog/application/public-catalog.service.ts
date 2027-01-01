@@ -115,7 +115,28 @@ export class PublicCatalogService {
     };
   }
 
-  private buildWhere(input: ProductQuery) {
+  private async resolveCategorySlugs(slug: string): Promise<string[]> {
+    const categories = await this.prisma.category.findMany({
+      where: { isActive: true },
+      select: { id: true, slug: true, parentId: true },
+    });
+    const root = categories.find((c) => c.slug === slug);
+    if (!root) return [slug];
+    const ids = new Set<string>([root.id]);
+    let added = true;
+    while (added) {
+      added = false;
+      for (const c of categories) {
+        if (c.parentId && ids.has(c.parentId) && !ids.has(c.id)) {
+          ids.add(c.id);
+          added = true;
+        }
+      }
+    }
+    return categories.filter((c) => ids.has(c.id)).map((c) => c.slug);
+  }
+
+  private buildWhere(input: ProductQuery, categorySlugs?: string[] | null) {
     const activeOffer = this.activeOfferWhere(input.storeSlug);
     const where: Record<string, unknown> = {
       deletedAt: null,
@@ -135,7 +156,8 @@ export class PublicCatalogService {
       ];
     }
     if (input.categorySlug?.trim()) {
-      where['categories'] = { some: { category: { slug: input.categorySlug.trim(), isActive: true } } };
+      const slugs = categorySlugs ?? [input.categorySlug.trim()];
+      where['categories'] = { some: { category: { slug: { in: slugs }, isActive: true } } };
     }
     if (input.brandSlug?.trim()) {
       where['brand'] = { slug: input.brandSlug.trim(), isActive: true };
@@ -165,7 +187,10 @@ export class PublicCatalogService {
   async listProducts(input: ProductQuery) {
     const page = Math.max(1, input.page ?? 1);
     const pageSize = Math.min(50, Math.max(1, input.pageSize ?? 20));
-    const where = this.buildWhere(input);
+    const categorySlugs = input.categorySlug?.trim()
+      ? await this.resolveCategorySlugs(input.categorySlug.trim())
+      : null;
+    const where = this.buildWhere(input, categorySlugs);
     const sort = input.sort ?? 'newest';
 
     // Price sorting depends on the cheapest active offer, so it is resolved
@@ -328,7 +353,7 @@ export class PublicCatalogService {
           this.prisma.category.findMany({
             where: { isActive: true, OR: [{ name: { contains: q, mode: 'insensitive' } }, { description: { contains: q, mode: 'insensitive' } }] },
             take: 6, orderBy: { sortOrder: 'asc' },
-            select: { id: true, name: true, slug: true, description: true, iconKey: true, _count: { select: { products: true } } },
+            select: { id: true, name: true, slug: true, description: true, iconKey: true, parent: { select: { name: true, slug: true } }, _count: { select: { products: true } } },
           }),
           this.prisma.brand.findMany({
             where: { isActive: true, OR: [{ name: { contains: q, mode: 'insensitive' } }, { description: { contains: q, mode: 'insensitive' } }, { originCountry: { contains: q, mode: 'insensitive' } }] },
@@ -345,7 +370,7 @@ export class PublicCatalogService {
     return {
       query: q,
       products,
-      categories: categories.map((c) => ({ id: c.id, name: c.name, slug: c.slug, description: c.description, iconKey: c.iconKey, productCount: c._count.products })),
+      categories: categories.map((c) => ({ id: c.id, name: c.name, slug: c.slug, description: c.description, iconKey: c.iconKey, parent: c.parent ? { name: c.parent.name, slug: c.parent.slug } : null, productCount: c._count.products })),
       brands: brands.map((b) => ({ id: b.id, name: b.name, slug: b.slug, description: b.description, originCountry: b.originCountry, productCount: b._count.products })),
       suppliers: suppliers.map((s) => ({ id: s.id, name: s.name, slug: s.slug, description: s.description, businessType: s.organization.type, city: s.organization.addresses[0]?.city ?? null })),
       totalResults: products.total,

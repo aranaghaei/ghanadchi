@@ -1,4 +1,4 @@
-import { API_BASE_URL, apiRequest } from "./client";
+import { apiRequest } from "./client";
 
 export type PublicProduct = {
   id: string;
@@ -38,7 +38,9 @@ export type PublicCategory = {
   slug: string;
   description: string | null;
   iconKey: string | null;
+  imageKey?: string | null;
   parentId?: string | null;
+  parent?: { id: string; name: string; slug: string } | null;
   children?: PublicCategory[];
   _count?: { products?: number; children?: number };
 };
@@ -77,7 +79,7 @@ export type MarketplaceStats = { productsCount: number; categoriesCount: number;
 export type SearchResponse = {
   query: string;
   products: ProductListResponse;
-  categories: Array<{ id: string; name: string; slug: string; description: string | null; iconKey: string | null; productCount: number }>;
+  categories: Array<{ id: string; name: string; slug: string; description: string | null; iconKey: string | null; parent?: { name: string; slug: string } | null; productCount: number }>;
   brands: Array<{ id: string; name: string; slug: string; description: string | null; originCountry: string | null; productCount: number }>;
   suppliers: Array<{ id: string; name: string; slug: string; description: string | null; businessType: string; city: string | null }>;
   totalResults: number;
@@ -112,32 +114,9 @@ export function toToman(rial: string | null | undefined): number {
   try { return Number(BigInt(rial) / 10n); } catch { return 0; }
 }
 
-/** Server-side fetch for public catalog endpoints. */
-export async function catalogServerFetch<T>(path: string): Promise<T> {
-  const response = await fetch(`${API_BASE_URL}${path}`, { cache: "no-store", headers: { Accept: "application/json" } });
-  if (!response.ok) {
-    if (response.status === 404) throw new NotFoundError();
-    throw new Error("دریافت اطلاعات از سرور ناموفق بود.");
-  }
-  return (await response.json()) as T;
-}
-
 export class NotFoundError extends Error {
   constructor() { super("NOT_FOUND"); this.name = "NotFoundError"; }
 }
-
-// ---- Server helpers ---------------------------------------------------------
-export const getServerProducts = (query: ProductQuery = {}) =>
-  catalogServerFetch<ProductListResponse>(`/catalog/products${buildQuery({ ...query })}`);
-export const getServerCategories = () => catalogServerFetch<PublicCategory[]>("/catalog/categories");
-export const getServerCategory = (slug: string) => catalogServerFetch<PublicCategory>(`/catalog/categories/${encodeURIComponent(slug)}`);
-export const getServerBrands = () => catalogServerFetch<PublicBrand[]>("/catalog/brands");
-export const getServerBrand = (slug: string, page = 1, pageSize = 12) =>
-  catalogServerFetch<{ brand: Omit<PublicBrand, "productCount">; products: ProductListResponse }>(`/catalog/brands/${encodeURIComponent(slug)}${buildQuery({ page, pageSize })}`);
-export const getServerSuppliers = () => catalogServerFetch<PublicSupplier[]>("/catalog/suppliers");
-export const getServerSupplier = (slug: string, page = 1, pageSize = 12) =>
-  catalogServerFetch<{ supplier: PublicSupplier; products: ProductListResponse }>(`/catalog/suppliers/${encodeURIComponent(slug)}${buildQuery({ page, pageSize })}`);
-export const getServerMarketplaceStats = () => catalogServerFetch<MarketplaceStats>("/catalog/marketplace/stats");
 
 // ---- Client helpers ---------------------------------------------------------
 export const fetchProducts = (query: ProductQuery = {}) =>
@@ -155,11 +134,28 @@ export const fetchAllProductSlugs = async (): Promise<PublicProduct[]> => {
 };
 
 /** Flattens the category tree returned by the API into a simple list. */
+export type FlatCategory = PublicCategory & { depth: number };
+
+/** Flattens the category tree and keeps each node's depth for indented selects. */
+export function flattenCategoriesWithDepth(nodes: PublicCategory[], depth = 0): FlatCategory[] {
+  const out: FlatCategory[] = [];
+  for (const node of nodes ?? []) {
+    out.push({ ...node, depth });
+    if (node.children?.length) out.push(...flattenCategoriesWithDepth(node.children, depth + 1));
+  }
+  return out;
+}
+
 export function flattenCategories(nodes: PublicCategory[]): PublicCategory[] {
   const out: PublicCategory[] = [];
   const walk = (list: PublicCategory[]) => list.forEach((node) => { out.push(node); if (node.children?.length) walk(node.children); });
   walk(nodes ?? []);
   return out;
+}
+
+/** Total active products in a category and all of its descendants. */
+export function countCategoryTreeProducts(node: PublicCategory): number {
+  return (node._count?.products ?? 0) + (node.children ?? []).reduce((sum, child) => sum + countCategoryTreeProducts(child), 0);
 }
 
 /** Human labels for base units stored on products. */

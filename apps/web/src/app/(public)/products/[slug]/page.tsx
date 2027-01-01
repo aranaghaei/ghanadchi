@@ -1,6 +1,7 @@
 ﻿import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 import { Breadcrumbs } from "@/components/ui/Navigation";
 import { API_BASE_URL } from "@/lib/api/client";
 import { toPersianDigits } from "@/lib/format/persian";
@@ -29,8 +30,16 @@ export async function generateMetadata(props: PageProps<"/products/[slug]">): Pr
   return { title: product?.name ?? "جزئیات محصول" };
 }
 
-export default async function ProductDetailsPage(props: PageProps<"/products/[slug]">) {
-  const { slug } = await props.params;
+export default function ProductDetailsPage(props: PageProps<"/products/[slug]">) {
+  return (
+    <Suspense fallback={<div style={{ maxWidth: "var(--container-max)", marginInline: "auto", padding: "var(--space-6) var(--space-4)" }}>در حال بارگذاری محصول...</div>}>
+      <ProductDetailsContent params={props.params} />
+    </Suspense>
+  );
+}
+
+async function ProductDetailsContent({ params }: { params: PageProps<"/products/[slug]">["params"] }) {
+  const { slug } = await params;
   const product = await getProduct(slug).catch(() => null);
   if (!product) notFound();
 

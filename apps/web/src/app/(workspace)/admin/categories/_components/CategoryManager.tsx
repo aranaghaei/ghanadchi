@@ -9,6 +9,7 @@ import { Alert } from "@/components/ui/Surface";
 import { useToast } from "@/components/ui/Toast";
 import { apiRequest } from "@/lib/api/client";
 import { toPersianDigits } from "@/lib/format/persian";
+import { revalidateCategoriesCache } from "../actions";
 import styles from "./CategoryManager.module.css";
 
 type Category = {
@@ -170,6 +171,7 @@ export function CategoryManager() {
       }
       setEditing(null);
       setForm(emptyForm);
+      await revalidateCategoriesCache().catch(() => false);
       await refresh();
     } catch (cause) {
       const message = cause instanceof Error ? cause.message : "ذخیره دسته‌بندی ناموفق بود.";
@@ -187,6 +189,7 @@ export function CategoryManager() {
         method: "PATCH",
         body: JSON.stringify(toPayload(toForm({ ...category, isActive: !category.isActive }))),
       });
+      await revalidateCategoriesCache().catch(() => false);
       await refresh();
       const message = `دسته «${category.name}» ${category.isActive ? "غیرفعال" : "فعال"} شد.`;
       setNotice(message);
@@ -202,6 +205,7 @@ export function CategoryManager() {
     setBusy(true); setError(""); setNotice("");
     try {
       await apiRequest(`/admin/categories/${category.id}`, { method: "DELETE" });
+      await revalidateCategoriesCache().catch(() => false);
       await refresh();
       const message = `دسته «${category.name}» حذف شد.`;
       setNotice(message);

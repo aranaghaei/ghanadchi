@@ -16,6 +16,28 @@ if (slugs.size !== taxonomy.length || taxonomy.some((item) => item.parentSlug &&
   throw new Error('Taxonomy contains duplicate slugs or missing parents.');
 }
 
+// Stable slug-to-image mapping for the 18 root categories (existing files under public/images/cataloog).
+const ROOT_CATEGORY_IMAGES = {
+  'flours-grains-starches': '/images/cataloog/flours-grains-starches.webp',
+  'chocolate-cocoa': '/images/cataloog/chocolate-cocoa.webp',
+  'sugars-syrups': '/images/cataloog/sugars-syrups.webp',
+  'dairy-cream': '/images/cataloog/dairy-cream.webp',
+  'oils-fats-margarine': '/images/cataloog/oils-fats-margarine.webp',
+  'yeast-bread-improvers': '/images/cataloog/yeast-bread-improvers.webp',
+  'additives-emulsifiers-stabilizers': '/images/cataloog/additives-emulsifiers-stabilizers.webp',
+  'colors-flavors': '/images/cataloog/sugars-syrups.webp',
+  'nuts-seeds-fruits': '/images/cataloog/nuts-seeds-fruits.webp',
+  'fillings-creams-centers': '/images/cataloog/dairy-cream.webp',
+  'gels-glazes-toppings-decor': '/images/cataloog/sugars-syrups.webp',
+  'mixes-prepared-powders': '/images/cataloog/flours-grains-starches.webp',
+  'eggs-egg-products': '/images/cataloog/dairy-cream.webp',
+  'bakery-pastry-equipment': '/images/cataloog/yeast-bread-improvers.webp',
+  'packaging-containers': '/images/cataloog/oils-fats-margarine.webp',
+  'specialty-industrial-ingredients': '/images/cataloog/oils-fats-margarine.webp',
+  'ingredients-special-products': '/images/cataloog/flours-grains-starches.webp',
+  'workshop-hygiene-supplies': '/images/cataloog/workshop-hygiene-supplies.webp',
+};
+
 const prisma = new PrismaService();
 await prisma.$connect();
 try {
@@ -27,9 +49,11 @@ try {
         where: { slug: item.slug },
         create: { name: item.nameFa, nameEn: item.nameEn, slug: item.slug, description: item.description,
           seoTitle: item.seoTitle, seoDescription: item.seoDescription, iconKey: item.iconKey,
+          imageKey: ROOT_CATEGORY_IMAGES[item.slug] ?? null,
           sortOrder: item.sortOrder, isActive: item.isActive },
         update: { name: item.nameFa, nameEn: item.nameEn, description: item.description,
           seoTitle: item.seoTitle, seoDescription: item.seoDescription, iconKey: item.iconKey,
+          imageKey: ROOT_CATEGORY_IMAGES[item.slug] ?? null,
           sortOrder: item.sortOrder, isActive: item.isActive },
         select: { id: true },
       });

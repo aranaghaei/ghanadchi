@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
 import { buttonClasses } from "@/components/ui/Button";
@@ -5,8 +6,9 @@ import { SupplierCard } from "@/components/marketplace/EntityCards";
 import { ProductCard } from "@/components/marketplace/ProductCard";
 import { Reveal } from "@/components/motion/Reveal";
 import type { PublicBrand, PublicCategory, PublicProduct, PublicSupplier } from "@/lib/api/catalog";
-import { toToman, unitLabel } from "@/lib/api/catalog";
+import { countCategoryTreeProducts, toToman, unitLabel } from "@/lib/api/catalog";
 import { formatToman, toPersianDigits } from "@/lib/format/persian";
+import { getCategoryImageSrc } from "@/lib/catalog-images";
 import styles from "../home-page.module.css";
 
 function SectionIntro({
@@ -119,21 +121,38 @@ export function FeaturedCategories({ categories }: { categories: PublicCategory[
         <div className={styles.infoPanel}>در حال حاضر دسته‌بندی فعالی در بازارگاه ثبت نشده است.</div>
       ) : (
         <div className={styles.categoryGrid}>
-          {categories.slice(0, 8).map((category, index) => (
-            <Reveal key={category.slug} className="motionItem" delay={Math.min(index, 7) * 55}>
-              <Link href={`/categories/${category.slug}`} className={styles.categoryIndexCard}>
-                <div className={styles.categoryIndexTop}>
-                  <span className={styles.categoryIndexNum}>{toPersianDigits(String(index + 1).padStart(2, "0"))}</span>
-                  <span className={styles.categoryIndexIcon} aria-hidden="true">{category.iconKey ?? "◆"}</span>
-                </div>
-                <h3 className={styles.categoryIndexTitle}>{category.name}</h3>
-                <p className={styles.categoryIndexDesc}>{category.description ?? ""}</p>
-                <span className={styles.categoryIndexFoot}>
-                  {toPersianDigits(category._count?.products ?? 0)} کالا <span aria-hidden="true">←</span>
-                </span>
-              </Link>
-            </Reveal>
-          ))}
+          {categories.slice(0, 8).map((category, index) => {
+            const imageSrc = getCategoryImageSrc(category);
+            return (
+              <Reveal key={category.slug} className="motionItem" delay={Math.min(index, 7) * 55}>
+                <Link href={`/categories/${category.slug}`} className={styles.categoryIndexCard}>
+                  {imageSrc ? (
+                    <Image
+                      src={imageSrc}
+                      alt=""
+                      fill
+                      sizes="(min-width: 64rem) 25vw, (min-width: 40rem) 50vw, 100vw"
+                      className={styles.categoryIndexImage}
+                    />
+                  ) : null}
+                  <span className={styles.categoryIndexOverlay} aria-hidden="true" />
+                  <div className={styles.categoryIndexBody}>
+                    <div className={styles.categoryIndexTop}>
+                      <span className={styles.categoryIndexNum}>{toPersianDigits(String(index + 1).padStart(2, "0"))}</span>
+                      <span className={styles.categoryIndexIcon} aria-hidden="true">{category.iconKey ?? "◆"}</span>
+                    </div>
+                    <h3 className={styles.categoryIndexTitle}>{category.name}</h3>
+                    <p className={styles.categoryIndexDesc}>{category.description ?? ""}</p>
+                    <span className={styles.categoryIndexFoot}>
+                      {toPersianDigits(countCategoryTreeProducts(category))} کالا
+                      {(category.children?.length ?? 0) > 0 ? <> · {toPersianDigits(category.children?.length ?? 0)} زیرمجموعه</> : null}{" "}
+                      <span aria-hidden="true">←</span>
+                    </span>
+                  </div>
+                </Link>
+              </Reveal>
+            );
+          })}
         </div>
       )}
     </section>

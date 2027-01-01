@@ -5,9 +5,10 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Drawer } from "@/components/ui/Overlay";
 import { EmptyState, Skeleton } from "@/components/ui/Feedback";
-import { Input } from "@/components/ui/Form";
+import { Input, Select } from "@/components/ui/Form";
 import { Alert } from "@/components/ui/Surface";
 import { apiRequest, ApiError } from "@/lib/api/client";
+import { flattenCategoriesWithDepth, type PublicCategory } from "@/lib/api/catalog";
 import { formatToman, toPersianDigits } from "@/lib/format/persian";
 import styles from "../product-list-page.module.css";
 
@@ -16,10 +17,11 @@ type CatalogResponse = { items: CatalogItem[]; page: number; pageSize: number; t
 
 function rialToToman(v: string | null) { return v ? Number(BigInt(v) / 10n) : null; }
 
-export function ProductCatalogClient() {
+export function ProductCatalogClient({ categories }: { categories: PublicCategory[] }) {
   const searchParams = useSearchParams();
+  const flatCategories = flattenCategoriesWithDepth(categories);
   const [query, setQuery] = useState(searchParams.get("q") ?? "");
-  const [category, setCategory] = useState(searchParams.get("category") ?? "");
+  const [category, setCategory] = useState(searchParams.get("category") ?? searchParams.get("categorySlug") ?? "");
   const [page, setPage] = useState(1);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [data, setData] = useState<CatalogResponse | null>(null);
@@ -52,10 +54,15 @@ export function ProductCatalogClient() {
         <Input id="catalog-query" type="search" placeholder="نام محصول..." value={query} onChange={(e) => { setQuery(e.target.value); setPage(1); }} />
       </div>
       <div className={styles.filterGroup}>
-        <label className={styles.filterTitle} htmlFor="catalog-category">اسلاگ دسته (اختیاری)</label>
-        <Input id="catalog-category" value={category} onChange={(e) => { setCategory(e.target.value); setPage(1); }} placeholder="مثلاً oil" />
+        <label className={styles.filterTitle} htmlFor="catalog-category">دسته‌بندی</label>
+        <Select id="catalog-category" value={category} onChange={(e) => { setCategory(e.target.value); setPage(1); }}>
+          <option value="">همه دسته‌ها</option>
+          {flatCategories.map((item) => (
+            <option key={item.id} value={item.slug}>{item.depth > 0 ? `↳ ${item.name}` : item.name}</option>
+          ))}
+        </Select>
       </div>
-      <p style={{ fontSize: "var(--text-xs)", color: "var(--foreground-muted)" }}>فقط محصولات فعال با oferta فعال نمایش داده می‌شوند.</p>
+      <p style={{ fontSize: "var(--text-xs)", color: "var(--foreground-muted)" }}>فقط محصولات فعال با پیشنهاد فروش فعال نمایش داده می‌شوند.</p>
     </div>
   );
 

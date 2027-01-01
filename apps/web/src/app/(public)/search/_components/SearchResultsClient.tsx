@@ -140,11 +140,13 @@ export function SearchResultsClient() {
                   <article key={category.slug} className={styles.resultItem}>
                     <div className={styles.resultThumb} aria-hidden="true">{category.iconKey ?? "◆"}</div>
                     <div>
-                      <Badge tone="info">دسته</Badge>
+                      <Badge tone="info">{category.parent ? "زیرمجموعه" : "دسته"}</Badge>
                       <h2 style={{ fontSize: "var(--text-base)", marginBlockStart: "var(--space-1)" }}>
                         <Link href={`/categories/${category.slug}`}>{category.name}</Link>
                       </h2>
-                      <p style={{ fontSize: "var(--text-xs)", color: "var(--foreground-muted)", marginBlockStart: "var(--space-1)" }}>{category.description}</p>
+                      <p style={{ fontSize: "var(--text-xs)", color: "var(--foreground-muted)", marginBlockStart: "var(--space-1)" }}>
+                        {category.parent ? `در ${category.parent.name} · ` : ""}{category.description}
+                      </p>
                     </div>
                   </article>
                 ))}

@@ -1,8 +1,19 @@
+import { Suspense } from "react";
 import { WorkspacePage, type WorkspaceBlueprint } from "@/components/workspace/WorkspacePage";
-import { getServerBrands, type PublicBrand } from "@/lib/api/catalog";
+import { LoadingState } from "@/components/ui/Feedback";
+import type { PublicBrand } from "@/lib/api/catalog";
+import { getServerBrands } from "@/lib/api/catalog-server";
 import { toPersianDigits } from "@/lib/format/persian";
 
-export default async function AdminBrandsPage() {
+export default function AdminBrandsPage() {
+  return (
+    <Suspense fallback={<LoadingState label="در حال بارگذاری برندها..." />}>
+      <AdminBrandsPageContent />
+    </Suspense>
+  );
+}
+
+async function AdminBrandsPageContent() {
   let brands: PublicBrand[] = [];
   try { brands = await getServerBrands(); } catch { /* empty state */ }
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/Button";
 import { Badge, EmptyState, LoadingState, type BadgeTone } from "@/components/ui/Feedback";
@@ -38,7 +38,6 @@ export function MoqManager() {
   const [savingId, setSavingId] = useState<string | null>(null);
 
   const load = useCallback(async () => {
-    setError(null);
     try {
       const result = await listSellerProducts();
       const items = result.items ?? [];
@@ -46,11 +45,12 @@ export function MoqManager() {
       const initial: Record<string, string> = {};
       for (const offer of items) initial[offer.id] = offer.minimumQuantity;
       setValues(initial);
+      setError(null);
     } catch (cause) {
       setError(errorText(cause, "دریافت کالاها ناموفق بود."));
     } finally { setLoading(false); }
   }, []);
-  useEffect(() => { void load(); }, [load]);
+  useEffect(() => { const timer = setTimeout(() => { void load(); }, 0); return () => clearTimeout(timer); }, [load]);
 
   const save = async (offer: SellerOffer) => {
     const value = (values[offer.id] ?? "").trim();
@@ -111,13 +111,15 @@ export function PricingManager() {
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
 
+  const selectedIdRef = useRef(selectedId);
+  useEffect(() => { selectedIdRef.current = selectedId; }, [selectedId]);
+
   const load = useCallback(async (keepId?: string) => {
-    setError(null);
     try {
       const result = await listSellerProducts();
       const items = result.items ?? [];
       setOffers(items);
-      const id = keepId ?? selectedId ?? items[0]?.id ?? "";
+      const id = keepId ?? selectedIdRef.current ?? items[0]?.id ?? "";
       setSelectedId(id);
       const offer = items.find((item) => item.id === id);
       setRows((offer?.priceTiers ?? []).map((tier) => ({
@@ -125,12 +127,12 @@ export function PricingManager() {
         maximumQuantity: tier.maximumQuantity ?? "",
         unitPriceToman: String(rialToToman(tier.unitPrice)),
       })));
+      setError(null);
     } catch (cause) {
       setError(errorText(cause, "دریافت کالاها ناموفق بود."));
     } finally { setLoading(false); }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  useEffect(() => { void load(); }, [load]);
+  useEffect(() => { const timer = setTimeout(() => { void load(); }, 0); return () => clearTimeout(timer); }, [load]);
 
   const selectOffer = (id: string) => {
     setSelectedId(id); setError(null); setSuccess(null);
@@ -480,12 +482,14 @@ export function VerificationClient() {
   const [file, setFile] = useState<File | null>(null);
 
   const load = useCallback(async () => {
-    setError(null);
-    try { setProfile(await getSellerVerification()); }
-    catch (cause) { setLoadError(errorText(cause, "دریافت وضعیت احراز هویت ناموفق بود.")); }
+    try {
+      const result = await getSellerVerification();
+      setProfile(result);
+      setError(null);
+    } catch (cause) { setLoadError(errorText(cause, "دریافت وضعیت احراز هویت ناموفق بود.")); }
     finally { setLoading(false); }
   }, []);
-  useEffect(() => { void load(); }, [load]);
+  useEffect(() => { const timer = setTimeout(() => { void load(); }, 0); return () => clearTimeout(timer); }, [load]);
 
   const upload = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault(); setError(null); setSuccess(null);
@@ -668,18 +672,20 @@ export function SalesReportClient() {
   const [to, setTo] = useState("");
 
   const load = useCallback(async (fromValue?: string, toValue?: string) => {
-    setLoading(true); setError(null);
-    try { setReport(await getSellerSalesReport(fromValue || undefined, toValue || undefined)); }
-    catch (cause) { setError(errorText(cause, "دریافت گزارش فروش ناموفق بود.")); }
+    try {
+      const result = await getSellerSalesReport(fromValue || undefined, toValue || undefined);
+      setReport(result);
+      setError(null);
+    } catch (cause) { setError(errorText(cause, "دریافت گزارش فروش ناموفق بود.")); }
     finally { setLoading(false); }
   }, []);
-  useEffect(() => { void load(); }, [load]);
+  useEffect(() => { const timer = setTimeout(() => { void load(); }, 0); return () => clearTimeout(timer); }, [load]);
 
   const maxCategory = Math.max(1, ...(report?.byCategory.map((row) => rialToToman(row.revenueRials)) ?? [0]));
 
   return (
     <div style={{ display: "grid", gap: "var(--space-5)" }}>
-      <form className={ws.panel} onSubmit={(event) => { event.preventDefault(); void load(from, to); }} noValidate>
+      <form className={ws.panel} onSubmit={(event) => { event.preventDefault(); setLoading(true); void load(from, to); }} noValidate>
         <div className={ws.formGrid}>
           <Field label="از تاریخ" htmlFor="sales-from"><Input id="sales-from" type="date" value={from} onChange={(event) => setFrom(event.target.value)} /></Field>
           <Field label="تا تاریخ" htmlFor="sales-to"><Input id="sales-to" type="date" value={to} onChange={(event) => setTo(event.target.value)} /></Field>

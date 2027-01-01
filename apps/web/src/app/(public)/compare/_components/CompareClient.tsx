@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { buttonClasses } from "@/components/ui/Button";
 import { EmptyState, Skeleton } from "@/components/ui/Feedback";
 import { Select } from "@/components/ui/Form";
@@ -13,22 +13,31 @@ import styles from "../../public-pages.module.css";
 
 export function CompareClient() {
   const { compare, toggleCompare, clearCompare, refreshSaved } = useDemoStore();
+  const compareRef = useRef(compare);
+  useEffect(() => { compareRef.current = compare; });
+  const compareKey = compare.join(",");
   const [candidate, setCandidate] = useState("");
   const [items, setItems] = useState<PublicProduct[]>([]);
   const [catalog, setCatalog] = useState<PublicProduct[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
+  const [trackedKey, setTrackedKey] = useState(compareKey);
+  if (trackedKey !== compareKey) {
+    setTrackedKey(compareKey);
+    setLoading(true);
+    setError(null);
+  }
+
   useEffect(() => { void refreshSaved(); }, [refreshSaved]);
 
   useEffect(() => {
     let active = true;
-    setLoading(true);
-    setError(null);
-    const key = compare.join(",");
     const load = async () => {
+      const current = compareRef.current;
+      const key = current.join(",");
       try {
-        const result = key ? await fetchCompare(compare) : { items: [], count: 0 };
+        const result = key ? await fetchCompare(current) : { items: [], count: 0 };
         if (active) setItems(result.items);
       } catch (cause) {
         if (active) setError(cause instanceof Error ? cause.message : "دریافت کالاهای مقایسه ناموفق بود.");
@@ -38,8 +47,7 @@ export function CompareClient() {
     };
     void load();
     return () => { active = false; };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [compare.join(",")]);
+  }, [compareKey]);
 
   useEffect(() => {
     let active = true;

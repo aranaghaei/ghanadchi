@@ -5,7 +5,7 @@ import { buttonClasses } from "@/components/ui/Button";
 import { SupplierCard } from "@/components/marketplace/EntityCards";
 import { ProductCard } from "@/components/marketplace/ProductCard";
 import { Reveal } from "@/components/motion/Reveal";
-import type { PublicBrand, PublicCategory, PublicProduct, PublicSupplier } from "@/lib/api/catalog";
+import type { PublicCategory, PublicProduct, PublicSupplier } from "@/lib/api/catalog";
 import { countCategoryTreeProducts, toToman, unitLabel } from "@/lib/api/catalog";
 import { formatToman, toPersianDigits } from "@/lib/format/persian";
 import { getCategoryImageSrc } from "@/lib/catalog-images";

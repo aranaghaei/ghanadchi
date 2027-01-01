@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ProductCard } from "@/components/marketplace/ProductCard";
 import { buttonClasses } from "@/components/ui/Button";
 import { EmptyState, LoadingState } from "@/components/ui/Feedback";
@@ -13,17 +13,25 @@ import styles from "@/components/workspace/workspace.module.css";
 
 export function FavoritesClient() {
   const { favorites, refreshSaved, savedReady } = useDemoStore();
+  const favoritesRef = useRef(favorites);
+  useEffect(() => { favoritesRef.current = favorites; });
+  const favoritesKey = favorites.join(",");
   const [products, setProducts] = useState<PublicProduct[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+
+  const [trackedKey, setTrackedKey] = useState(favoritesKey + (savedReady ? ":ready" : ""));
+  const currentKey = favoritesKey + (savedReady ? ":ready" : "");
+  if (trackedKey !== currentKey) {
+    setTrackedKey(currentKey);
+    if (savedReady) { setLoading(true); setError(null); }
+  }
 
   useEffect(() => { void refreshSaved(); }, [refreshSaved]);
 
   useEffect(() => {
     if (!savedReady) return;
     let active = true;
-    setLoading(true);
-    setError(null);
     const load = async () => {
       try {
         const result = await apiRequest<{ items: PublicProduct[]; slugs: string[] }>("/buyer/favorites");
@@ -35,7 +43,7 @@ export function FavoritesClient() {
           // Guest: show the locally saved favorites from the public catalog.
           try {
             const catalog = await fetchAllProductSlugs();
-            if (active) setProducts(catalog.filter((item) => favorites.includes(item.slug)));
+            if (active) setProducts(catalog.filter((item) => favoritesRef.current.includes(item.slug)));
           } catch { /* empty */ }
         }
       } finally {
@@ -44,7 +52,7 @@ export function FavoritesClient() {
     };
     void load();
     return () => { active = false; };
-  }, [favorites.join(","), savedReady]);
+  }, [favoritesKey, savedReady]);
 
   const visible = products.filter((item) => favorites.includes(item.slug));
 

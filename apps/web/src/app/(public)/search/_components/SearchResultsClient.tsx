@@ -19,18 +19,18 @@ export function SearchResultsClient() {
   const searchParams = useSearchParams();
   const urlQuery = searchParams.get("q") ?? "";
   const [query, setQuery] = useState(urlQuery);
-  const [submitted, setSubmitted] = useState(urlQuery);
   const [scope, setScope] = useState("all");
   const [page, setPage] = useState(1);
   const [data, setData] = useState<SearchResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
+  const [trackedUrl, setTrackedUrl] = useState(urlQuery);
+  if (trackedUrl !== urlQuery) {
+    setTrackedUrl(urlQuery);
     setQuery(urlQuery);
-    setSubmitted(urlQuery);
     setPage(1);
-  }, [urlQuery]);
+  }
 
   useEffect(() => {
     let active = true;
@@ -38,7 +38,7 @@ export function SearchResultsClient() {
       setLoading(true);
       setError(null);
       try {
-        const result = await fetchSearch({ q: submitted.trim(), page, pageSize: 12 });
+        const result = await fetchSearch({ q: urlQuery.trim(), page, pageSize: 12 });
         if (active) setData(result);
       } catch (cause) {
         if (active) setError(cause instanceof Error ? cause.message : "جست‌وجو ناموفق بود.");
@@ -47,7 +47,7 @@ export function SearchResultsClient() {
       }
     }, 200);
     return () => { active = false; clearTimeout(timer); };
-  }, [submitted, page]);
+  }, [urlQuery, page]);
 
   const products = data?.products.items ?? [];
   const categories = data?.categories ?? [];
@@ -60,7 +60,7 @@ export function SearchResultsClient() {
   const onSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const clean = query.trim();
-    setSubmitted(clean);
+    setQuery(clean);
     setPage(1);
     router.replace(`/search?q=${encodeURIComponent(clean)}`);
   };
@@ -82,7 +82,7 @@ export function SearchResultsClient() {
       <div className={styles.suggestions}>
         <span style={{ fontSize: "var(--text-xs)", color: "var(--foreground-muted)" }}>جست‌وجوهای پرطرفدار:</span>
         {SUGGESTIONS.map((item) => (
-          <button key={item} type="button" className={styles.suggestion} onClick={() => { setQuery(item); setSubmitted(item); setPage(1); router.replace(`/search?q=${encodeURIComponent(item)}`); }}>
+          <button key={item} type="button" className={styles.suggestion} onClick={() => { setQuery(item); setPage(1); router.replace(`/search?q=${encodeURIComponent(item)}`); }}>
             {item}
           </button>
         ))}

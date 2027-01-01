@@ -8,7 +8,7 @@ import { EmptyState, Skeleton } from "@/components/ui/Feedback";
 import { Input, Select } from "@/components/ui/Form";
 import { Alert } from "@/components/ui/Surface";
 import { fetchProducts, flattenCategoriesWithDepth, type PublicBrand, type PublicCategory, type PublicProduct, type PublicSupplier } from "@/lib/api/catalog";
-import { formatToman, toPersianDigits } from "@/lib/format/persian";
+import { toPersianDigits } from "@/lib/format/persian";
 import styles from "../../public-pages.module.css";
 
 type Props = { categories: PublicCategory[]; brands: PublicBrand[]; suppliers: PublicSupplier[] };

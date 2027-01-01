@@ -8,14 +8,12 @@ import { LiveBrandLogo } from "@/components/brand/LiveBrandLogo";
 import { HeaderTicker } from "./HeaderTicker";
 import { Drawer } from "@/components/ui/Overlay";
 import { PUBLIC_MAIN_NAV, PUBLIC_SECONDARY_NAV } from "@/lib/nav/routes";
-import { useDemoStore } from "@/lib/state/demo-store";
 import { apiRequest } from "@/lib/api/client";
 import styles from "./layout.module.css";
 
 export function PublicHeader() {
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
-  const { compare } = useDemoStore();
   const [cartCount, setCartCount] = useState<number>(0);
   const [scrolled, setScrolled] = useState(false);
 

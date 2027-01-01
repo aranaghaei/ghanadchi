@@ -1066,6 +1066,7 @@ model Order {
   createdByUser     User                 @relation("OrderCreator", fields: [createdByUserId], references: [id], onDelete: Restrict)
   sellerOrders      SellerOrder[]
   settlements       SellerSettlement[]
+  payoutRequests    SellerPayoutRequest[]
   statusHistory     OrderStatusHistory[]
   paymentIntent     PaymentIntent?
 
@@ -1102,6 +1103,7 @@ model SellerOrder {
   items         OrderItem[]
   statusHistory SellerOrderStatusHistory[]
   settlement    SellerSettlement?
+  shipments     Shipment[]
 
   @@unique([orderId, storeId])
   @@index([storeId, status, createdAt])
@@ -1448,3 +1450,76 @@ model SellerSettlement {
   @@index([orderId])
   @@map("seller_settlements")
 }
+
+
+enum ShipmentStatus {
+  PREPARING
+  READY_TO_SHIP
+  SHIPPED
+  IN_TRANSIT
+  DELIVERED
+  RETURNED
+  FAILED
+}
+
+model Shipment {
+  id                String         @id @default(uuid()) @db.Uuid
+  sellerOrderId     String         @db.Uuid
+  status            ShipmentStatus @default(PREPARING)
+  carrierName       String?        @db.VarChar(120)
+  carrierService    String?        @db.VarChar(120)
+  trackingCode      String?        @db.VarChar(120)
+  packageCount      Int            @default(1)
+  totalWeightGrams  Int?
+  notes             String?        @db.Text
+  shippedAt         DateTime?      @db.Timestamptz(3)
+  deliveredAt       DateTime?      @db.Timestamptz(3)
+  returnedAt        DateTime?      @db.Timestamptz(3)
+  createdByUserId   String?        @db.Uuid
+  createdAt         DateTime       @default(now()) @db.Timestamptz(3)
+  updatedAt         DateTime       @updatedAt @db.Timestamptz(3)
+
+  sellerOrder SellerOrder             @relation(fields: [sellerOrderId], references: [id], onDelete: Restrict)
+  events      ShipmentTrackingEvent[]
+
+  @@index([sellerOrderId, createdAt])
+  @@index([status, createdAt])
+  @@index([trackingCode])
+  @@map("shipments")
+}
+
+model ShipmentTrackingEvent {
+  id          String          @id @default(uuid()) @db.Uuid
+  shipmentId  String          @db.Uuid
+  status      ShipmentStatus
+  location    String?         @db.VarChar(200)
+  note        String?         @db.VarChar(1000)
+  occurredAt  DateTime        @default(now()) @db.Timestamptz(3)
+  createdById String?         @db.Uuid
+  createdAt   DateTime        @default(now()) @db.Timestamptz(3)
+
+  shipment Shipment @relation(fields: [shipmentId], references: [id], onDelete: Cascade)
+
+  @@index([shipmentId, occurredAt])
+  @@map("shipment_tracking_events")
+}
+
+model SellerPayoutRequest {
+  id              String   @id @default(uuid()) @db.Uuid
+  storeId         String   @db.Uuid
+  requestedById   String   @db.Uuid
+  amountRials     BigInt
+  currency        String   @default("IRR") @db.VarChar(3)
+  status          String   @default("PENDING") @db.VarChar(20)
+  note            String?  @db.VarChar(1000)
+  adminNote       String?  @db.VarChar(1000)
+  payoutReference String?  @db.VarChar(160)
+  createdAt       DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt       DateTime @updatedAt @db.Timestamptz(3)
+
+  store SellerStore @relation(fields: [storeId], references: [id], onDelete: Restrict)
+
+  @@index([storeId, status, createdAt])
+  @@map("seller_payout_requests")
+}
+

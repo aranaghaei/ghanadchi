@@ -276,3 +276,13 @@ export type PaymentRefundReconciliationDisposition = Prisma.PaymentRefundReconci
  * Financial snapshot and payout tracking per seller order. Amounts are stored in IRR rial.
  */
 export type SellerSettlement = Prisma.SellerSettlementModel
+/**
+ * Model Shipment
+ * 
+ */
+export type Shipment = Prisma.ShipmentModel
+/**
+ * Model ShipmentTrackingEvent
+ * 
+ */
+export type ShipmentTrackingEvent = Prisma.ShipmentTrackingEventModel

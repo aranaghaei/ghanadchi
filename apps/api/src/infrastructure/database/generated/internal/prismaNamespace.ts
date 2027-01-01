@@ -447,7 +447,9 @@ export const ModelName = {
   PaymentRefundReconciliationEvidence: 'PaymentRefundReconciliationEvidence',
   PaymentRefundReconciliationReview: 'PaymentRefundReconciliationReview',
   PaymentRefundReconciliationDisposition: 'PaymentRefundReconciliationDisposition',
-  SellerSettlement: 'SellerSettlement'
+  SellerSettlement: 'SellerSettlement',
+  Shipment: 'Shipment',
+  ShipmentTrackingEvent: 'ShipmentTrackingEvent'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -463,7 +465,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "authIdentity" | "userSession" | "authPhoneOtpChallenge" | "userTotpCredential" | "mfaRecoveryCode" | "passwordResetToken" | "securityAuditEvent" | "organization" | "organizationMembership" | "organizationInvitation" | "organizationAddress" | "sellerStore" | "verificationCase" | "verificationDocument" | "category" | "brand" | "product" | "productCategory" | "productVariant" | "productMedia" | "productAttribute" | "sellerOffer" | "offerPriceTier" | "warehouse" | "inventoryLevel" | "inventoryLot" | "stockMovement" | "stockReservation" | "paymentRefundReconciliationMatch" | "cart" | "cartItem" | "order" | "sellerOrder" | "sellerOrderStatusHistory" | "orderItem" | "orderStatusHistory" | "stockReservationAllocation" | "authLoginAttempt" | "paymentIntent" | "paymentAttempt" | "paymentSession" | "paymentWebhookInbox" | "paymentReconciliationJob" | "paymentAuditEvent" | "paymentRefundRequest" | "paymentRefundExecutionJob" | "paymentRefundReconciliationEvidence" | "paymentRefundReconciliationReview" | "paymentRefundReconciliationDisposition" | "sellerSettlement"
+    modelProps: "user" | "authIdentity" | "userSession" | "authPhoneOtpChallenge" | "userTotpCredential" | "mfaRecoveryCode" | "passwordResetToken" | "securityAuditEvent" | "organization" | "organizationMembership" | "organizationInvitation" | "organizationAddress" | "sellerStore" | "verificationCase" | "verificationDocument" | "category" | "brand" | "product" | "productCategory" | "productVariant" | "productMedia" | "productAttribute" | "sellerOffer" | "offerPriceTier" | "warehouse" | "inventoryLevel" | "inventoryLot" | "stockMovement" | "stockReservation" | "paymentRefundReconciliationMatch" | "cart" | "cartItem" | "order" | "sellerOrder" | "sellerOrderStatusHistory" | "orderItem" | "orderStatusHistory" | "stockReservationAllocation" | "authLoginAttempt" | "paymentIntent" | "paymentAttempt" | "paymentSession" | "paymentWebhookInbox" | "paymentReconciliationJob" | "paymentAuditEvent" | "paymentRefundRequest" | "paymentRefundExecutionJob" | "paymentRefundReconciliationEvidence" | "paymentRefundReconciliationReview" | "paymentRefundReconciliationDisposition" | "sellerSettlement" | "shipment" | "shipmentTrackingEvent"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -4241,6 +4243,154 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    Shipment: {
+      payload: Prisma.$ShipmentPayload<ExtArgs>
+      fields: Prisma.ShipmentFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ShipmentFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ShipmentPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ShipmentFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ShipmentPayload>
+        }
+        findFirst: {
+          args: Prisma.ShipmentFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ShipmentPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ShipmentFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ShipmentPayload>
+        }
+        findMany: {
+          args: Prisma.ShipmentFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ShipmentPayload>[]
+        }
+        create: {
+          args: Prisma.ShipmentCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ShipmentPayload>
+        }
+        createMany: {
+          args: Prisma.ShipmentCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ShipmentCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ShipmentPayload>[]
+        }
+        delete: {
+          args: Prisma.ShipmentDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ShipmentPayload>
+        }
+        update: {
+          args: Prisma.ShipmentUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ShipmentPayload>
+        }
+        deleteMany: {
+          args: Prisma.ShipmentDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ShipmentUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ShipmentUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ShipmentPayload>[]
+        }
+        upsert: {
+          args: Prisma.ShipmentUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ShipmentPayload>
+        }
+        aggregate: {
+          args: Prisma.ShipmentAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateShipment>
+        }
+        groupBy: {
+          args: Prisma.ShipmentGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ShipmentGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ShipmentCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ShipmentCountAggregateOutputType> | number
+        }
+      }
+    }
+    ShipmentTrackingEvent: {
+      payload: Prisma.$ShipmentTrackingEventPayload<ExtArgs>
+      fields: Prisma.ShipmentTrackingEventFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ShipmentTrackingEventFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ShipmentTrackingEventPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ShipmentTrackingEventFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ShipmentTrackingEventPayload>
+        }
+        findFirst: {
+          args: Prisma.ShipmentTrackingEventFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ShipmentTrackingEventPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ShipmentTrackingEventFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ShipmentTrackingEventPayload>
+        }
+        findMany: {
+          args: Prisma.ShipmentTrackingEventFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ShipmentTrackingEventPayload>[]
+        }
+        create: {
+          args: Prisma.ShipmentTrackingEventCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ShipmentTrackingEventPayload>
+        }
+        createMany: {
+          args: Prisma.ShipmentTrackingEventCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ShipmentTrackingEventCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ShipmentTrackingEventPayload>[]
+        }
+        delete: {
+          args: Prisma.ShipmentTrackingEventDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ShipmentTrackingEventPayload>
+        }
+        update: {
+          args: Prisma.ShipmentTrackingEventUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ShipmentTrackingEventPayload>
+        }
+        deleteMany: {
+          args: Prisma.ShipmentTrackingEventDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ShipmentTrackingEventUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ShipmentTrackingEventUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ShipmentTrackingEventPayload>[]
+        }
+        upsert: {
+          args: Prisma.ShipmentTrackingEventUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ShipmentTrackingEventPayload>
+        }
+        aggregate: {
+          args: Prisma.ShipmentTrackingEventAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateShipmentTrackingEvent>
+        }
+        groupBy: {
+          args: Prisma.ShipmentTrackingEventGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ShipmentTrackingEventGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ShipmentTrackingEventCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ShipmentTrackingEventCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -5180,6 +5330,41 @@ export const SellerSettlementScalarFieldEnum = {
 export type SellerSettlementScalarFieldEnum = (typeof SellerSettlementScalarFieldEnum)[keyof typeof SellerSettlementScalarFieldEnum]
 
 
+export const ShipmentScalarFieldEnum = {
+  id: 'id',
+  sellerOrderId: 'sellerOrderId',
+  status: 'status',
+  carrierName: 'carrierName',
+  carrierService: 'carrierService',
+  trackingCode: 'trackingCode',
+  packageCount: 'packageCount',
+  totalWeightGrams: 'totalWeightGrams',
+  notes: 'notes',
+  shippedAt: 'shippedAt',
+  deliveredAt: 'deliveredAt',
+  returnedAt: 'returnedAt',
+  createdByUserId: 'createdByUserId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ShipmentScalarFieldEnum = (typeof ShipmentScalarFieldEnum)[keyof typeof ShipmentScalarFieldEnum]
+
+
+export const ShipmentTrackingEventScalarFieldEnum = {
+  id: 'id',
+  shipmentId: 'shipmentId',
+  status: 'status',
+  location: 'location',
+  note: 'note',
+  occurredAt: 'occurredAt',
+  createdById: 'createdById',
+  createdAt: 'createdAt'
+} as const
+
+export type ShipmentTrackingEventScalarFieldEnum = (typeof ShipmentTrackingEventScalarFieldEnum)[keyof typeof ShipmentTrackingEventScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -5802,6 +5987,20 @@ export type ListEnumRefundReconciliationDispositionDecisionFieldRefInput<$Prisma
 
 
 /**
+ * Reference to a field of type 'ShipmentStatus'
+ */
+export type EnumShipmentStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ShipmentStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'ShipmentStatus[]'
+ */
+export type ListEnumShipmentStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ShipmentStatus[]'>
+    
+
+
+/**
  * Reference to a field of type 'Float'
  */
 export type FloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Float'>
@@ -6016,6 +6215,8 @@ export type GlobalOmitConfig = {
   paymentRefundReconciliationReview?: Prisma.PaymentRefundReconciliationReviewOmit
   paymentRefundReconciliationDisposition?: Prisma.PaymentRefundReconciliationDispositionOmit
   sellerSettlement?: Prisma.SellerSettlementOmit
+  shipment?: Prisma.ShipmentOmit
+  shipmentTrackingEvent?: Prisma.ShipmentTrackingEventOmit
 }
 
 /* Types for Logging */

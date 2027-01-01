@@ -399,3 +399,16 @@ export const SellerOrderStatus = {
 } as const
 
 export type SellerOrderStatus = (typeof SellerOrderStatus)[keyof typeof SellerOrderStatus]
+
+
+export const ShipmentStatus = {
+  PREPARING: 'PREPARING',
+  READY_TO_SHIP: 'READY_TO_SHIP',
+  SHIPPED: 'SHIPPED',
+  IN_TRANSIT: 'IN_TRANSIT',
+  DELIVERED: 'DELIVERED',
+  RETURNED: 'RETURNED',
+  FAILED: 'FAILED'
+} as const
+
+export type ShipmentStatus = (typeof ShipmentStatus)[keyof typeof ShipmentStatus]

@@ -101,7 +101,9 @@ export const ModelName = {
   PaymentRefundReconciliationEvidence: 'PaymentRefundReconciliationEvidence',
   PaymentRefundReconciliationReview: 'PaymentRefundReconciliationReview',
   PaymentRefundReconciliationDisposition: 'PaymentRefundReconciliationDisposition',
-  SellerSettlement: 'SellerSettlement'
+  SellerSettlement: 'SellerSettlement',
+  Shipment: 'Shipment',
+  ShipmentTrackingEvent: 'ShipmentTrackingEvent'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -1018,6 +1020,41 @@ export const SellerSettlementScalarFieldEnum = {
 } as const
 
 export type SellerSettlementScalarFieldEnum = (typeof SellerSettlementScalarFieldEnum)[keyof typeof SellerSettlementScalarFieldEnum]
+
+
+export const ShipmentScalarFieldEnum = {
+  id: 'id',
+  sellerOrderId: 'sellerOrderId',
+  status: 'status',
+  carrierName: 'carrierName',
+  carrierService: 'carrierService',
+  trackingCode: 'trackingCode',
+  packageCount: 'packageCount',
+  totalWeightGrams: 'totalWeightGrams',
+  notes: 'notes',
+  shippedAt: 'shippedAt',
+  deliveredAt: 'deliveredAt',
+  returnedAt: 'returnedAt',
+  createdByUserId: 'createdByUserId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ShipmentScalarFieldEnum = (typeof ShipmentScalarFieldEnum)[keyof typeof ShipmentScalarFieldEnum]
+
+
+export const ShipmentTrackingEventScalarFieldEnum = {
+  id: 'id',
+  shipmentId: 'shipmentId',
+  status: 'status',
+  location: 'location',
+  note: 'note',
+  occurredAt: 'occurredAt',
+  createdById: 'createdById',
+  createdAt: 'createdAt'
+} as const
+
+export type ShipmentTrackingEventScalarFieldEnum = (typeof ShipmentTrackingEventScalarFieldEnum)[keyof typeof ShipmentTrackingEventScalarFieldEnum]
 
 
 export const SortOrder = {

@@ -1,7 +1,7 @@
 ﻿"use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { Button, buttonClasses } from "@/components/ui/Button";
 import { Alert } from "@/components/ui/Surface";
 import { PriceDisplay, StatusBadge } from "@/components/ui/Feedback";

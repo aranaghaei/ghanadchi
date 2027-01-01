@@ -7,7 +7,8 @@ import { buttonClasses } from "@/components/ui/Button";
 import { StatusBadge, Skeleton } from "@/components/ui/Feedback";
 import { Breadcrumbs } from "@/components/ui/Navigation";
 import { Alert } from "@/components/ui/Surface";
-import { apiRequest, ApiError } from "@/lib/api/client";
+import { ApiError } from "@/lib/api/client";
+import { getBuyerOrder, type BuyerOrder } from "@/lib/api/commerce";
 import { formatJalaliDateTime, formatToman, toPersianDigits } from "@/lib/format/persian";
 import styles from "../../commerce.module.css";
 
@@ -18,17 +19,24 @@ export function OrderConfirmationClient() {
   const params = useSearchParams();
   const orderId = params.get("orderId");
   const payment = params.get("payment"); // success | failed | pending
-  const [order, setOrder] = useState<any>(null);
+  const [order, setOrder] = useState<BuyerOrder | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(Boolean(orderId));
 
   useEffect(() => {
     if (!orderId) return;
-    setLoading(true);
-    apiRequest<any>(`/buyer/orders/${orderId}`)
-      .then(setOrder)
-      .catch((e) => setError(e instanceof ApiError ? e.message : "امکان دریافت جزئیات سفارش وجود ندارد."))
-      .finally(() => setLoading(false));
+    let active = true;
+    const timer = window.setTimeout(() => {
+      setLoading(true);
+      getBuyerOrder(orderId)
+        .then((data) => { if (active) setOrder(data); })
+        .catch((e) => { if (active) setError(e instanceof ApiError ? e.message : "امکان دریافت جزئیات سفارش وجود ندارد."); })
+        .finally(() => { if (active) setLoading(false); });
+    }, 0);
+    return () => {
+      active = false;
+      window.clearTimeout(timer);
+    };
   }, [orderId]);
 
   return (
@@ -62,13 +70,13 @@ export function OrderConfirmationClient() {
             <div className={styles.receiptRow}><span>مبلغ کل</span><strong>{formatToman(rialToToman(order.totalAmount))}</strong></div>
             <div className={styles.receiptRow}><span>وضعیت پرداخت</span><strong>{order.paymentIntent?.status === "SUCCEEDED" ? "پرداخت شده" : order.paymentIntent?.status ? `وضعیت: ${order.paymentIntent.status}` : "در انتظار پرداخت/ثبت"}</strong></div>
 
-            {(order.sellerOrders ?? []).map((so: any) => (
+            {(order.sellerOrders ?? []).map((so) => (
               <div key={so.sellerOrderNumber} style={{ marginBlockStart: "var(--space-4)", padding: "var(--space-3)", border: "1px solid var(--border)", borderRadius: "var(--radius-md)" }}>
                 <div style={{ display: "flex", justifyContent: "space-between", gap: "0.5rem", flexWrap: "wrap" }}>
                   <strong>{so.store?.name ?? "فروشنده"}</strong>
                   <span style={{ fontSize: "var(--text-xs)", color: "var(--foreground-muted)" }}>{so.sellerOrderNumber} • {STATUS_LABELS[so.status] ?? so.status}</span>
                 </div>
-                {(so.items ?? []).map((item: any, idx: number) => (
+                {(so.items ?? []).map((item, idx) => (
                   <div key={idx} className={styles.receiptRow}>
                     <span>{item.productTitle} × {toPersianDigits(Number(item.quantity))} {item.productUnit}</span>
                     <strong>{formatToman(rialToToman(item.lineTotalAmount))}</strong>

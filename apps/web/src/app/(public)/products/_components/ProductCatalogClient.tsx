@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Drawer } from "@/components/ui/Overlay";
 import { EmptyState, Skeleton } from "@/components/ui/Feedback";
-import { Input, Select } from "@/components/ui/Form";
+import { Input } from "@/components/ui/Form";
 import { Alert } from "@/components/ui/Surface";
 import { apiRequest, ApiError } from "@/lib/api/client";
 import { formatToman, toPersianDigits } from "@/lib/format/persian";

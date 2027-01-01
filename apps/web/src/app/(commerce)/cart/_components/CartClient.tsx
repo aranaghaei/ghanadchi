@@ -18,13 +18,27 @@ export function CartClient() {
   const [error, setError] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
 
-  const load = async () => {
-    setLoading(true); setError(null);
-    try { setCart(await apiRequest<ApiCart>("/buyer/cart")); }
-    catch (e) { setError(e instanceof ApiError ? e.message : "خطا در دریافت سبد خرید."); }
-    finally { setLoading(false); }
-  };
-  useEffect(() => { void load(); }, []);
+  useEffect(() => {
+    let active = true;
+    const timer = window.setTimeout(() => {
+      void (async () => {
+        if (!active) return;
+        setLoading(true); setError(null);
+        try {
+          const data = await apiRequest<ApiCart>("/buyer/cart");
+          if (active) setCart(data);
+        } catch (e) {
+          if (active) setError(e instanceof ApiError ? e.message : "خطا در دریافت سبد خرید.");
+        } finally {
+          if (active) setLoading(false);
+        }
+      })();
+    }, 0);
+    return () => {
+      active = false;
+      window.clearTimeout(timer);
+    };
+  }, []);
 
   const updateQty = async (id: string, quantity: number) => {
     setBusyId(id); setError(null);

@@ -1,8 +1,7 @@
 ﻿"use client";
 
 import Link from "next/link";
-import { useEffect, useState, type FormEvent } from "react";
-import { useRouter } from "next/navigation";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { buttonClasses } from "@/components/ui/Button";
 import { EmptyState, Skeleton } from "@/components/ui/Feedback";
 import { Field, Input, Select, Textarea } from "@/components/ui/Form";
@@ -11,15 +10,14 @@ import { PERSIAN_PROVINCES } from "@/lib/mock/workspace";
 import { formatToman, toPersianDigits } from "@/lib/format/persian";
 import { isValidIranianMobile, isValidPostalCode } from "@/lib/validation/iranian";
 import { ApiError } from "@/lib/api/client";
-import { checkoutPreview, createAddress, createCheckout, listAddresses, startPayment, type ApiAddress } from "@/lib/api/commerce";
+import { checkoutPreview, createAddress, createCheckout, listAddresses, startPayment, type ApiAddress, type CheckoutPreview } from "@/lib/api/commerce";
 import styles from "../../commerce.module.css";
 
 function rialToToman(v: string | undefined) { if (!v) return 0; return Number(BigInt(v) / 10n); }
 function makeIdempotencyKey(prefix: string) { return `${prefix}:${crypto.randomUUID()}`; }
 
 export function CheckoutClient() {
-  const router = useRouter();
-  const [preview, setPreview] = useState<{ cartId: string; items: any[]; subtotal: string; total: string; currency: string } | null>(null);
+  const [preview, setPreview] = useState<CheckoutPreview | null>(null);
   const [addresses, setAddresses] = useState<ApiAddress[]>([]);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
@@ -35,24 +33,33 @@ export function CheckoutClient() {
   const [newLine, setNewLine] = useState("");
   const [newPostal, setNewPostal] = useState("");
   const [error, setError] = useState<string | null>(null);
-  const [checkoutKey, setCheckoutKey] = useState("");
-  const [paymentKey, setPaymentKey] = useState("");
+  const checkoutKeyRef = useRef<string | null>(null);
+  const paymentKeyRef = useRef<string | null>(null);
 
   useEffect(() => {
-    setCheckoutKey(makeIdempotencyKey("checkout"));
-    setPaymentKey(makeIdempotencyKey("payment"));
-    (async () => {
-      setLoading(true); setError(null);
-      try {
-        const [p, a] = await Promise.all([checkoutPreview(), listAddresses()]);
-        setPreview(p);
-        setAddresses(a);
-        const def = a.find((x) => x.isDefault) ?? a[0];
-        if (def) setAddressId(def.id);
-      } catch (e) {
-        setError(e instanceof ApiError ? e.message : "امکان بارگذاری اطلاعات تسویه‌حساب وجود ندارد.");
-      } finally { setLoading(false); }
-    })();
+    let active = true;
+    const timer = window.setTimeout(() => {
+      void (async () => {
+        if (!active) return;
+        setLoading(true); setError(null);
+        try {
+          const [p, a] = await Promise.all([checkoutPreview(), listAddresses()]);
+          if (!active) return;
+          setPreview(p);
+          setAddresses(a);
+          const def = a.find((x) => x.isDefault) ?? a[0];
+          if (def) setAddressId(def.id);
+        } catch (e) {
+          if (active) setError(e instanceof ApiError ? e.message : "امکان بارگذاری اطلاعات تسویه‌حساب وجود ندارد.");
+        } finally {
+          if (active) setLoading(false);
+        }
+      })();
+    }, 0);
+    return () => {
+      active = false;
+      window.clearTimeout(timer);
+    };
   }, []);
 
   const lines = preview?.items ?? [];
@@ -78,8 +85,10 @@ export function CheckoutClient() {
       if (!selectedAddressId) throw new Error("یک نشانی تحویل انتخاب کنید.");
 
       // Backend currently creates order as IRR rial total; shipping/payment method selection is recorded as note for now.
-      const order = await createCheckout({ shippingAddressId: selectedAddressId, notes: [note.trim(), `shipping=${shipping}`].filter(Boolean).join(" | "), idempotencyKey: checkoutKey || makeIdempotencyKey('checkout') });
-      const payment = await startPayment(order.id, paymentKey || makeIdempotencyKey('payment'));
+      const checkoutKey = checkoutKeyRef.current ?? (checkoutKeyRef.current = makeIdempotencyKey("checkout"));
+      const paymentKey = paymentKeyRef.current ?? (paymentKeyRef.current = makeIdempotencyKey("payment"));
+      const order = await createCheckout({ shippingAddressId: selectedAddressId, notes: [note.trim(), `shipping=${shipping}`].filter(Boolean).join(" | "), idempotencyKey: checkoutKey });
+      const payment = await startPayment(order.id, paymentKey);
       window.location.href = payment.redirectUrl;
     } catch (e) {
       setError(e instanceof ApiError ? e.message : e instanceof Error ? e.message : "ثبت سفارش ناموفق بود.");
@@ -179,7 +188,7 @@ export function CheckoutClient() {
         <aside className={styles.summary}>
           <h2 style={{ fontSize: "var(--text-lg)" }}>خلاصه سفارش</h2>
           <div className={styles.summaryRow}><span>تعداد اقلام</span><strong>{toPersianDigits(lines.length)}</strong></div>
-          {lines.map((line: any) => (
+          {lines.map((line) => (
             <div key={line.id} className={styles.summaryRow} style={{ fontSize: "var(--text-xs)" }}>
               <span>{line.productName} × {toPersianDigits(Number(line.quantity))}</span>
               <strong>{formatToman(rialToToman(line.lineTotal))}</strong>

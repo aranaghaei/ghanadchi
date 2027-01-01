@@ -4,7 +4,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, type CSSProperties } from "react";
 import { buttonClasses } from "@/components/ui/Button";
-import { BrandLogo } from "@/components/brand/BrandLogo";
+import { LiveBrandLogo } from "@/components/brand/LiveBrandLogo";
+import { HeaderTicker } from "./HeaderTicker";
 import { Drawer } from "@/components/ui/Overlay";
 import { PUBLIC_MAIN_NAV, PUBLIC_SECONDARY_NAV } from "@/lib/nav/routes";
 import { useDemoStore } from "@/lib/state/demo-store";
@@ -44,11 +45,11 @@ export function PublicHeader() {
 
   return (
     <>
-      <div className={styles.topbar}>بازار تأمین حرفه‌ای مواد قنادی و نانوایی — خرید عمده با تأمین‌کننده معتبر</div>
+      <HeaderTicker />
       <header className={[styles.header, scrolled ? styles.headerScrolled : ""].filter(Boolean).join(" ")} data-scrolled={scrolled ? "true" : undefined}>
         <div className={styles.headerInner}>
           <div className={styles.headerBrandEntrance}>
-            <BrandLogo size="header" priority />
+            <LiveBrandLogo />
           </div>
 
           <form action="/search" className={[styles.headerSearch, styles.headerSearchEntrance].join(" ")} role="search">

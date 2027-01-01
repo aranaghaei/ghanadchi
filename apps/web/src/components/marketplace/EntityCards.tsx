@@ -1,37 +1,66 @@
 import Link from "next/link";
-import type { DemoBrand, DemoCategory, DemoSupplier } from "@/lib/mock/catalog";
-import { formatIranianPhone, toPersianDigits } from "@/lib/format/persian";
+import { toPersianDigits } from "@/lib/format/persian";
 import { Badge } from "@/components/ui/Feedback";
 import styles from "./marketplace.module.css";
 
-export function CategoryCard({ category }: { category: DemoCategory }) {
+export type CategoryCardData = {
+  slug: string;
+  name: string;
+  description?: string | null;
+  iconKey?: string | null;
+  productCount?: number;
+};
+
+export type BrandCardData = {
+  slug: string;
+  name: string;
+  description?: string | null;
+  originCountry?: string | null;
+  productCount?: number;
+};
+
+export type SupplierCardData = {
+  slug: string;
+  name: string;
+  city?: string | null;
+  businessType: string;
+  productCount?: number;
+  rating?: number;
+  verified?: boolean;
+  description?: string | null;
+  supportPhone?: string | null;
+};
+
+export function CategoryCard({ category }: { category: CategoryCardData }) {
   return (
     <Link href={`/categories/${category.slug}`} className={styles.entityCard}>
-      <span className={styles.entityIcon} aria-hidden="true">{category.icon}</span>
-      <h3 style={{ fontSize: "var(--text-sm)" }}>{category.title}</h3>
+      <span className={styles.entityIcon} aria-hidden="true">{category.iconKey ?? "◆"}</span>
+      <h3 style={{ fontSize: "var(--text-sm)" }}>{category.name}</h3>
       <p style={{ fontSize: "var(--text-xs)", color: "var(--foreground-muted)" }}>{category.description}</p>
       <span style={{ marginBlockStart: "auto", fontSize: "var(--text-xs)", color: "var(--copper-dark)", fontWeight: 700 }}>
-        {toPersianDigits(category.productCount)} کالا ←
+        {toPersianDigits(category.productCount ?? 0)} کالا ←
       </span>
     </Link>
   );
 }
 
-export function BrandCard({ brand }: { brand: DemoBrand }) {
+export function BrandCard({ brand }: { brand: BrandCardData }) {
   return (
     <Link href={`/brands/${brand.slug}`} className={styles.entityCard}>
       <span className={styles.entityIcon} aria-hidden="true">◆</span>
-      <h3 style={{ fontSize: "var(--text-sm)" }}>{brand.title}</h3>
-      <span style={{ fontSize: "var(--text-xs)", color: "var(--foreground-muted)" }}>منشأ: {brand.origin}</span>
+      <h3 style={{ fontSize: "var(--text-sm)" }}>{brand.name}</h3>
+      {brand.originCountry && (
+        <span style={{ fontSize: "var(--text-xs)", color: "var(--foreground-muted)" }}>منشأ: {brand.originCountry}</span>
+      )}
       <p style={{ fontSize: "var(--text-xs)", color: "var(--foreground-muted)" }}>{brand.description}</p>
       <span style={{ marginBlockStart: "auto", fontSize: "var(--text-xs)", color: "var(--copper-dark)", fontWeight: 700 }}>
-        {toPersianDigits(brand.productCount)} کالا ←
+        {toPersianDigits(brand.productCount ?? 0)} کالا ←
       </span>
     </Link>
   );
 }
 
-export function SupplierCard({ supplier, showPhone = false }: { supplier: DemoSupplier; showPhone?: boolean }) {
+export function SupplierCard({ supplier, showPhone = false }: { supplier: SupplierCardData; showPhone?: boolean }) {
   return (
     <Link href={`/suppliers/${supplier.slug}`} className={styles.entityCard}>
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "0.5rem" }}>
@@ -40,16 +69,16 @@ export function SupplierCard({ supplier, showPhone = false }: { supplier: DemoSu
       </div>
       <h3 style={{ fontSize: "var(--text-sm)" }}>{supplier.name}</h3>
       <span style={{ fontSize: "var(--text-xs)", color: "var(--foreground-muted)" }}>
-        {supplier.city} · {supplier.businessType}
+        {supplier.city ? `${supplier.city} · ` : ""}{supplier.businessType}
       </span>
       <p style={{ fontSize: "var(--text-xs)", color: "var(--foreground-muted)" }}>{supplier.description}</p>
-      {showPhone && (
+      {showPhone && supplier.supportPhone && (
         <span style={{ fontSize: "var(--text-xs)", color: "var(--foreground-muted)" }}>
-          تماس: {formatIranianPhone("09123456789")}
+          پشتیبانی: {toPersianDigits(supplier.supportPhone)}
         </span>
       )}
       <span style={{ marginBlockStart: "auto", fontSize: "var(--text-xs)", color: "var(--copper-dark)", fontWeight: 700 }}>
-        ⭐ {toPersianDigits(supplier.rating.toFixed(1))} · {toPersianDigits(supplier.productCount)} کالا ←
+        ⭐ {toPersianDigits((supplier.rating ?? 0).toFixed(1))} · {toPersianDigits(supplier.productCount ?? 0)} کالا ←
       </span>
     </Link>
   );

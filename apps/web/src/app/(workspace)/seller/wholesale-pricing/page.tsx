@@ -1,33 +1,21 @@
 import { WorkspacePage, type WorkspaceBlueprint } from "@/components/workspace/WorkspacePage";
-import { WholesaleTierCalculator } from "../_components/SellerTools";
-import { DEMO_PRODUCTS } from "@/lib/mock/catalog";
-import { formatToman, toPersianDigits } from "@/lib/format/persian";
+import { PricingManager } from "../_components/SellerOperations";
 
 const blueprint: WorkspaceBlueprint = {
   eyebrow: "فضای تأمین‌کننده · پله‌های عمده",
   title: "قیمت پله‌ای عمده",
-  description: "تعریف و پیش‌نمایش پله‌های قیمتی بر اساس حجم سفارش، همراه با محاسبه‌گر محلی تخفیف.",
+  description: "پله‌های قیمت را بر اساس تعداد سفارش برای هر کالا تعریف و ذخیره کنید.",
+  demoNotice: false,
   action: { label: "قیمت‌گذاری پایه", href: "/seller/pricing" },
-  panels: [
-    {
-      kind: "table",
-      title: "پله‌های نمونه کاتالوگ",
-      columns: ["کالا", "واحد", "پله ۱", "پله ۲", "پله ۳"],
-      rows: DEMO_PRODUCTS.map((product) => [
-        product.title,
-        product.unit,
-        ...product.wholesaleTiers.slice(0, 3).map((tier) => `از ${toPersianDigits(tier.minQuantity)}: ${formatToman(tier.unitPrice)}`),
-      ]),
-    },
-  ],
+  panels: [],
   sidebar: [
     {
       kind: "guide",
       title: "راهنمای پله‌بندی",
       items: [
-        "پله‌ها باید بر اساس تعداد صعودی و بدون تکرار در حداقل تعداد تنظیم شوند.",
-        "محاسبه‌گر بالا فقط برای بررسی ساختار است و قیمتی را در کاتالوگ تغییر نمی‌دهد.",
-        "قیمت نهایی سفارش پس از اتصال سرویس، بر اساس پله منطبق با مقدار سفارش محاسبه می‌شود.",
+        "حداقل تعداد پله‌ها باید صعودی و بدون هم‌پوشانی باشد؛ فقط آخرین پله می‌تواند بدون حداکثر تعداد باشد.",
+        "پله‌ها روی سرور اعتبارسنجی می‌شوند و قیمت سبد خرید و سفارش فقط با همین پله‌ها محاسبه می‌شود.",
+        "قیمت ارسالی از مرورگر در محاسبه سفارش استفاده نمی‌شود.",
       ],
       links: [
         { label: "حداقل سفارش", href: "/seller/moq" },
@@ -38,5 +26,5 @@ const blueprint: WorkspaceBlueprint = {
 };
 
 export default function SellerWholesalePricingPage() {
-  return <WorkspacePage blueprint={blueprint}><WholesaleTierCalculator /></WorkspacePage>;
+  return <WorkspacePage blueprint={blueprint}><PricingManager /></WorkspacePage>;
 }

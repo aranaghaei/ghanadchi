@@ -12,7 +12,12 @@ import {
 } from './presentation/category.controller.js';
 
 import { SellerProductController } from './presentation/seller-product.controller.js';
-import { PublicCatalogController } from './presentation/public-catalog.controller.js';
+import {
+  PublicBrandController,
+  PublicCatalogController,
+  PublicMarketplaceController,
+  PublicSupplierController,
+} from './presentation/public-catalog.controller.js';
 
 @Module({
   imports: [AuthModule, MediaModule],
@@ -21,6 +26,9 @@ import { PublicCatalogController } from './presentation/public-catalog.controlle
     AdminCategoryController,
     SellerProductController,
     PublicCatalogController,
+    PublicBrandController,
+    PublicSupplierController,
+    PublicMarketplaceController,
   ],
   providers: [
     CategoryService,
@@ -28,6 +36,6 @@ import { PublicCatalogController } from './presentation/public-catalog.controlle
     SellerProductMediaService,
     PublicCatalogService,
   ],
-  exports: [CategoryService],
+  exports: [CategoryService, PublicCatalogService],
 })
 export class CatalogModule {}

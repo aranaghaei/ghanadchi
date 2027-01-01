@@ -1,28 +1,30 @@
 import { WorkspacePage, type WorkspaceBlueprint } from "@/components/workspace/WorkspacePage";
-import { StoreSettingsForm } from "../../_components/SellerTools";
+import { SellerProfileForm } from "../../_components/SellerOperations";
 
 const blueprint: WorkspaceBlueprint = {
   eyebrow: "فضای تأمین‌کننده · تنظیمات",
   title: "تنظیمات فروشگاه",
-  description: "بررسی نام، شماره تماس، شهر و توضیح فعالیت فروشگاه پیش از اتصال سرویس تنظیمات.",
+  description: "نام، شماره پشتیبانی، مدت آماده‌سازی و توضیح فعالیت فروشگاه را ویرایش کنید.",
+  demoNotice: false,
   action: { label: "پروفایل فروشگاه", href: "/seller/profile" },
   panels: [],
   sidebar: [
     {
       kind: "guide",
-      title: "تنظیمات نمایشی",
+      title: "راهنمای تنظیمات",
       items: [
-        "تغییرات این فرم به‌صورت محلی اعتبارسنجی می‌شود و ذخیره نمی‌گردد.",
-        "تنظیمات مربوط به احراز هویت و دسترسی حساب در بخشی جداگانه قرار دارد.",
+        "تغییرات این فرم در پایگاه داده ذخیره می‌شود و پس از ورود مجدد باقی می‌ماند.",
+        "مدت آماده‌سازی پیش‌فرض کالاهای جدید است و در صفحه محصول نمایش داده می‌شود.",
+        "اطلاعات احراز هویت و شرکت در بخش‌های جداگانه مدیریت می‌شود.",
       ],
       links: [
-        { label: "تنظیمات حساب", href: "/seller/settings/account" },
-        { label: "پیشرفت پذیرش", href: "/seller/verification" },
+        { label: "احراز هویت", href: "/seller/verification" },
+        { label: "اطلاعات شرکت", href: "/seller/company" },
       ],
     },
   ],
 };
 
 export default function SellerStoreSettingsPage() {
-  return <WorkspacePage blueprint={blueprint}><StoreSettingsForm /></WorkspacePage>;
+  return <WorkspacePage blueprint={blueprint}><SellerProfileForm mode="store" /></WorkspacePage>;
 }

@@ -23,6 +23,7 @@ export interface SellerOffer {
     media: SellerMedia[];
     attributes: SellerAttribute[];
   };
+  priceTiers: Array<{ id: string; minimumQuantity: string; maximumQuantity: string | null; unitPrice: string }>;
   inventoryLevels: SellerInventoryLevel[];
 }
 
@@ -217,4 +218,111 @@ export function createSellerPayoutRequest(input: { amountRials: string; note?: s
   return apiRequest<{ message: string }>("/seller/payments/payout-requests", {
     method: "POST", body: JSON.stringify(input),
   });
+}
+
+// ---- Wholesale price tiers -------------------------------------------------
+export interface PriceTierInput { minimumQuantity: string; maximumQuantity?: string | null; unitPriceToman: string }
+export function replaceSellerPriceTiers(offerId: string, tiers: PriceTierInput[]) {
+  return apiRequest<{ message: string; tiers: SellerOffer["priceTiers"] }>(`/seller/products/${encodeURIComponent(offerId)}/price-tiers`, {
+    method: "PUT", body: JSON.stringify({ tiers }),
+  });
+}
+
+// ---- Bulk import -----------------------------------------------------------
+export interface BulkProductRow {
+  name: string; categorySlug: string; unit: string; priceToman: string;
+  minimumQuantity?: string | undefined; stockQuantity?: string | undefined; brandSlug?: string | undefined; sku?: string | undefined;
+  shortDescription?: string | undefined; description?: string | undefined;
+}
+export function bulkCreateSellerProducts(rows: BulkProductRow[]) {
+  return apiRequest<{ message: string; createdCount: number; items: Array<{ offerId: string; productId: string; name: string; rowNo: number }> }>("/seller/products/bulk", {
+    method: "POST", body: JSON.stringify({ rows }),
+  });
+}
+
+// ---- Customers -------------------------------------------------------------
+export interface SellerCustomer {
+  organizationId: string; name: string; type: string; ordersCount: number;
+  totalSpentRials: string; lastOrderAt: string; city: string | null; status: string;
+}
+export interface SellerCustomersResponse {
+  summary: { totalCustomers: number; repeatCustomers: number; newCustomers: number; inactiveCustomers: number };
+  items: SellerCustomer[];
+}
+export function getSellerCustomers() { return apiRequest<SellerCustomersResponse>("/seller/customers"); }
+
+// ---- Reports ---------------------------------------------------------------
+export interface SellerSalesReport {
+  range: { from: string; to: string };
+  summary: { ordersCount: number; totalQuantity: number; revenueRials: string; averageOrderRials: string };
+  byCategory: Array<{ categoryId: string; name: string; slug: string; quantity: number; revenueRials: string; sharePercent: number }>;
+  trend: Array<{ date: string; revenueRials: string; ordersCount: number }>;
+}
+export function getSellerSalesReport(from?: string, to?: string) {
+  const qs = new URLSearchParams();
+  if (from) qs.set("from", from);
+  if (to) qs.set("to", to);
+  const query = qs.toString();
+  return apiRequest<SellerSalesReport>(`/seller/reports/sales${query ? `?${query}` : ""}`);
+}
+export interface SellerRevenueReport {
+  summary: {
+    ordersCount: number; grossSalesRials: string; monthRevenueRials: string; settledNetRials: string;
+    commissionRials: string; paidOutRials: string; readyForPayoutRials: string; needsReviewRials: string; settlementsCount: number;
+  };
+  byCategory: Array<{ categoryId: string; name: string; slug: string; quantity: number; revenueRials: string; sharePercent: number }>;
+  settlements: Array<{ status: string; grossAmountRials: string; commissionRials: string; netAmountRials: string; paidAt: string | null; createdAt: string }>;
+}
+export function getSellerRevenueReport() { return apiRequest<SellerRevenueReport>("/seller/reports/revenue"); }
+
+// ---- Profile / company / verification / store settings ---------------------
+export interface SellerProfileResponse {
+  role: string;
+  organization: {
+    id: string; name: string; legalName: string | null; slug: string; type: string; status: string;
+    nationalId: string | null; registrationNo: string | null; economicCode: string | null;
+    description: string | null; website: string | null; email: string | null; phone: string | null; updatedAt: string;
+    addresses: Array<{ id: string; title: string; province: string; city: string; addressLine: string; postalCode: string | null; phone: string | null; isDefault: boolean }>;
+    store: {
+      id: string; name: string; slug: string; description: string | null; status: string; supportPhone: string | null;
+      supportEmail: string | null; preparationDays: number; minimumOrderNote: string | null;
+      ratingAverage: string | number; ratingCount: number; publishedAt: string | null; createdAt: string; updatedAt: string;
+    };
+  };
+  verification: VerificationCaseView | null;
+  message?: string;
+}
+export interface VerificationDocumentView {
+  id: string; documentType: string; originalName: string; mimeType: string; fileSize: string;
+  isApproved: boolean; reviewNote: string | null; createdAt: string;
+}
+export interface VerificationCaseView {
+  id: string; type: string; status: string; referenceCode: string | null; submittedAt: string | null;
+  reviewedAt: string | null; rejectionReason: string | null; createdAt: string; documents: VerificationDocumentView[];
+}
+export interface SellerProfileUpdateInput {
+  legalName?: string; nationalId?: string; registrationNo?: string; economicCode?: string;
+  description?: string; website?: string; email?: string; phone?: string;
+  name?: string; storeDescription?: string; supportPhone?: string; supportEmail?: string;
+  preparationDays?: number; minimumOrderNote?: string;
+}
+export function getSellerProfile() { return apiRequest<SellerProfileResponse>("/seller/profile"); }
+export function getSellerCompany() { return apiRequest<SellerProfileResponse>("/seller/company"); }
+export function getSellerVerification() { return apiRequest<SellerProfileResponse>("/seller/verification"); }
+export function updateSellerProfile(input: SellerProfileUpdateInput) {
+  return apiRequest<SellerProfileResponse>("/seller/profile", { method: "PATCH", body: JSON.stringify(input) });
+}
+export function updateSellerCompany(input: SellerProfileUpdateInput) {
+  return apiRequest<SellerProfileResponse>("/seller/company", { method: "PATCH", body: JSON.stringify(input) });
+}
+export function updateSellerStore(input: SellerProfileUpdateInput) {
+  return apiRequest<SellerProfileResponse>("/seller/store", { method: "PATCH", body: JSON.stringify(input) });
+}
+export function uploadSellerVerificationDocument(input: { documentType: string; fileName: string; mimeType: string; contentBase64: string }) {
+  return apiRequest<{ message: string; document: VerificationDocumentView; caseStatus: string }>("/seller/verification/documents", {
+    method: "POST", body: JSON.stringify(input),
+  });
+}
+export function submitSellerVerification() {
+  return apiRequest<SellerProfileResponse>("/seller/verification/submit", { method: "POST" });
 }

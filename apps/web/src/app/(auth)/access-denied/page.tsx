@@ -13,7 +13,7 @@ export default function AccessDeniedPage() {
       eyebrow="دسترسی"
       title={<>این بخش برای نقش<br />حساب شما فعال نیست.</>}
       description="ممکن است با حساب دیگری وارد شده باشید یا این بخش به مجوز متفاوتی نیاز داشته باشد."
-      imageSrc="/images/brand/ghanadchi-ath.png"
+      imageSrc="/images/brand/ghanadchi-ath.webp"
       highlights={["تفکیک دسترسی بر اساس نقش و مجوز", "حفاظت از بخش‌های مدیریتی و مالی", "راهنمای مسیر درست ورود"]}
       compact
     >

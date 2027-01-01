@@ -454,7 +454,11 @@ export const ModelName = {
   Notification: 'Notification',
   SupportTicket: 'SupportTicket',
   SupportTicketMessage: 'SupportTicketMessage',
-  SupportTicketAttachment: 'SupportTicketAttachment'
+  SupportTicketAttachment: 'SupportTicketAttachment',
+  Favorite: 'Favorite',
+  CompareItem: 'CompareItem',
+  UserPreference: 'UserPreference',
+  OrganizationPreference: 'OrganizationPreference'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -470,7 +474,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "authIdentity" | "userSession" | "authPhoneOtpChallenge" | "userTotpCredential" | "mfaRecoveryCode" | "passwordResetToken" | "securityAuditEvent" | "organization" | "organizationMembership" | "organizationInvitation" | "organizationAddress" | "sellerStore" | "verificationCase" | "verificationDocument" | "category" | "brand" | "product" | "productCategory" | "productVariant" | "productMedia" | "productAttribute" | "sellerOffer" | "offerPriceTier" | "warehouse" | "inventoryLevel" | "inventoryLot" | "stockMovement" | "stockReservation" | "paymentRefundReconciliationMatch" | "cart" | "cartItem" | "order" | "sellerOrder" | "sellerOrderStatusHistory" | "orderItem" | "orderStatusHistory" | "stockReservationAllocation" | "authLoginAttempt" | "paymentIntent" | "paymentAttempt" | "paymentSession" | "paymentWebhookInbox" | "paymentReconciliationJob" | "paymentAuditEvent" | "paymentRefundRequest" | "paymentRefundExecutionJob" | "paymentRefundReconciliationEvidence" | "paymentRefundReconciliationReview" | "paymentRefundReconciliationDisposition" | "sellerSettlement" | "shipment" | "shipmentTrackingEvent" | "sellerPayoutRequest" | "notification" | "supportTicket" | "supportTicketMessage" | "supportTicketAttachment"
+    modelProps: "user" | "authIdentity" | "userSession" | "authPhoneOtpChallenge" | "userTotpCredential" | "mfaRecoveryCode" | "passwordResetToken" | "securityAuditEvent" | "organization" | "organizationMembership" | "organizationInvitation" | "organizationAddress" | "sellerStore" | "verificationCase" | "verificationDocument" | "category" | "brand" | "product" | "productCategory" | "productVariant" | "productMedia" | "productAttribute" | "sellerOffer" | "offerPriceTier" | "warehouse" | "inventoryLevel" | "inventoryLot" | "stockMovement" | "stockReservation" | "paymentRefundReconciliationMatch" | "cart" | "cartItem" | "order" | "sellerOrder" | "sellerOrderStatusHistory" | "orderItem" | "orderStatusHistory" | "stockReservationAllocation" | "authLoginAttempt" | "paymentIntent" | "paymentAttempt" | "paymentSession" | "paymentWebhookInbox" | "paymentReconciliationJob" | "paymentAuditEvent" | "paymentRefundRequest" | "paymentRefundExecutionJob" | "paymentRefundReconciliationEvidence" | "paymentRefundReconciliationReview" | "paymentRefundReconciliationDisposition" | "sellerSettlement" | "shipment" | "shipmentTrackingEvent" | "sellerPayoutRequest" | "notification" | "supportTicket" | "supportTicketMessage" | "supportTicketAttachment" | "favorite" | "compareItem" | "userPreference" | "organizationPreference"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -4766,6 +4770,302 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    Favorite: {
+      payload: Prisma.$FavoritePayload<ExtArgs>
+      fields: Prisma.FavoriteFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.FavoriteFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FavoritePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.FavoriteFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FavoritePayload>
+        }
+        findFirst: {
+          args: Prisma.FavoriteFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FavoritePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.FavoriteFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FavoritePayload>
+        }
+        findMany: {
+          args: Prisma.FavoriteFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FavoritePayload>[]
+        }
+        create: {
+          args: Prisma.FavoriteCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FavoritePayload>
+        }
+        createMany: {
+          args: Prisma.FavoriteCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.FavoriteCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FavoritePayload>[]
+        }
+        delete: {
+          args: Prisma.FavoriteDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FavoritePayload>
+        }
+        update: {
+          args: Prisma.FavoriteUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FavoritePayload>
+        }
+        deleteMany: {
+          args: Prisma.FavoriteDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.FavoriteUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.FavoriteUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FavoritePayload>[]
+        }
+        upsert: {
+          args: Prisma.FavoriteUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FavoritePayload>
+        }
+        aggregate: {
+          args: Prisma.FavoriteAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateFavorite>
+        }
+        groupBy: {
+          args: Prisma.FavoriteGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.FavoriteGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.FavoriteCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.FavoriteCountAggregateOutputType> | number
+        }
+      }
+    }
+    CompareItem: {
+      payload: Prisma.$CompareItemPayload<ExtArgs>
+      fields: Prisma.CompareItemFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.CompareItemFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CompareItemPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.CompareItemFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CompareItemPayload>
+        }
+        findFirst: {
+          args: Prisma.CompareItemFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CompareItemPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.CompareItemFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CompareItemPayload>
+        }
+        findMany: {
+          args: Prisma.CompareItemFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CompareItemPayload>[]
+        }
+        create: {
+          args: Prisma.CompareItemCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CompareItemPayload>
+        }
+        createMany: {
+          args: Prisma.CompareItemCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.CompareItemCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CompareItemPayload>[]
+        }
+        delete: {
+          args: Prisma.CompareItemDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CompareItemPayload>
+        }
+        update: {
+          args: Prisma.CompareItemUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CompareItemPayload>
+        }
+        deleteMany: {
+          args: Prisma.CompareItemDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.CompareItemUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.CompareItemUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CompareItemPayload>[]
+        }
+        upsert: {
+          args: Prisma.CompareItemUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CompareItemPayload>
+        }
+        aggregate: {
+          args: Prisma.CompareItemAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateCompareItem>
+        }
+        groupBy: {
+          args: Prisma.CompareItemGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.CompareItemGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.CompareItemCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.CompareItemCountAggregateOutputType> | number
+        }
+      }
+    }
+    UserPreference: {
+      payload: Prisma.$UserPreferencePayload<ExtArgs>
+      fields: Prisma.UserPreferenceFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.UserPreferenceFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserPreferencePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.UserPreferenceFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserPreferencePayload>
+        }
+        findFirst: {
+          args: Prisma.UserPreferenceFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserPreferencePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.UserPreferenceFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserPreferencePayload>
+        }
+        findMany: {
+          args: Prisma.UserPreferenceFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserPreferencePayload>[]
+        }
+        create: {
+          args: Prisma.UserPreferenceCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserPreferencePayload>
+        }
+        createMany: {
+          args: Prisma.UserPreferenceCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.UserPreferenceCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserPreferencePayload>[]
+        }
+        delete: {
+          args: Prisma.UserPreferenceDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserPreferencePayload>
+        }
+        update: {
+          args: Prisma.UserPreferenceUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserPreferencePayload>
+        }
+        deleteMany: {
+          args: Prisma.UserPreferenceDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.UserPreferenceUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.UserPreferenceUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserPreferencePayload>[]
+        }
+        upsert: {
+          args: Prisma.UserPreferenceUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserPreferencePayload>
+        }
+        aggregate: {
+          args: Prisma.UserPreferenceAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateUserPreference>
+        }
+        groupBy: {
+          args: Prisma.UserPreferenceGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.UserPreferenceGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.UserPreferenceCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.UserPreferenceCountAggregateOutputType> | number
+        }
+      }
+    }
+    OrganizationPreference: {
+      payload: Prisma.$OrganizationPreferencePayload<ExtArgs>
+      fields: Prisma.OrganizationPreferenceFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.OrganizationPreferenceFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OrganizationPreferencePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.OrganizationPreferenceFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OrganizationPreferencePayload>
+        }
+        findFirst: {
+          args: Prisma.OrganizationPreferenceFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OrganizationPreferencePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.OrganizationPreferenceFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OrganizationPreferencePayload>
+        }
+        findMany: {
+          args: Prisma.OrganizationPreferenceFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OrganizationPreferencePayload>[]
+        }
+        create: {
+          args: Prisma.OrganizationPreferenceCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OrganizationPreferencePayload>
+        }
+        createMany: {
+          args: Prisma.OrganizationPreferenceCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.OrganizationPreferenceCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OrganizationPreferencePayload>[]
+        }
+        delete: {
+          args: Prisma.OrganizationPreferenceDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OrganizationPreferencePayload>
+        }
+        update: {
+          args: Prisma.OrganizationPreferenceUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OrganizationPreferencePayload>
+        }
+        deleteMany: {
+          args: Prisma.OrganizationPreferenceDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.OrganizationPreferenceUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.OrganizationPreferenceUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OrganizationPreferencePayload>[]
+        }
+        upsert: {
+          args: Prisma.OrganizationPreferenceUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OrganizationPreferencePayload>
+        }
+        aggregate: {
+          args: Prisma.OrganizationPreferenceAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateOrganizationPreference>
+        }
+        groupBy: {
+          args: Prisma.OrganizationPreferenceGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.OrganizationPreferenceGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.OrganizationPreferenceCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.OrganizationPreferenceCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -5823,6 +6123,52 @@ export const SupportTicketAttachmentScalarFieldEnum = {
 export type SupportTicketAttachmentScalarFieldEnum = (typeof SupportTicketAttachmentScalarFieldEnum)[keyof typeof SupportTicketAttachmentScalarFieldEnum]
 
 
+export const FavoriteScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  productId: 'productId',
+  createdAt: 'createdAt'
+} as const
+
+export type FavoriteScalarFieldEnum = (typeof FavoriteScalarFieldEnum)[keyof typeof FavoriteScalarFieldEnum]
+
+
+export const CompareItemScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  productId: 'productId',
+  createdAt: 'createdAt'
+} as const
+
+export type CompareItemScalarFieldEnum = (typeof CompareItemScalarFieldEnum)[keyof typeof CompareItemScalarFieldEnum]
+
+
+export const UserPreferenceScalarFieldEnum = {
+  userId: 'userId',
+  language: 'language',
+  calendar: 'calendar',
+  notifyOrderStatus: 'notifyOrderStatus',
+  notifyPromotions: 'notifyPromotions',
+  notifySms: 'notifySms',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type UserPreferenceScalarFieldEnum = (typeof UserPreferenceScalarFieldEnum)[keyof typeof UserPreferenceScalarFieldEnum]
+
+
+export const OrganizationPreferenceScalarFieldEnum = {
+  organizationId: 'organizationId',
+  notifyOrderEvents: 'notifyOrderEvents',
+  notifySettlementEvents: 'notifySettlementEvents',
+  requireOrderApproval: 'requireOrderApproval',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type OrganizationPreferenceScalarFieldEnum = (typeof OrganizationPreferenceScalarFieldEnum)[keyof typeof OrganizationPreferenceScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -6680,6 +7026,10 @@ export type GlobalOmitConfig = {
   supportTicket?: Prisma.SupportTicketOmit
   supportTicketMessage?: Prisma.SupportTicketMessageOmit
   supportTicketAttachment?: Prisma.SupportTicketAttachmentOmit
+  favorite?: Prisma.FavoriteOmit
+  compareItem?: Prisma.CompareItemOmit
+  userPreference?: Prisma.UserPreferenceOmit
+  organizationPreference?: Prisma.OrganizationPreferenceOmit
 }
 
 /* Types for Logging */

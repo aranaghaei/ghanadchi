@@ -21,7 +21,7 @@ export function BrandLogo({
   return (
     <Link href={href} className={[styles.logoLink, styles[size], className ?? ""].filter(Boolean).join(" ")} aria-label="قنادچی - صفحه اصلی">
       <Image
-        src="/images/brand/ghanadchi-logo.png"
+        src="/images/brand/ghanadchi-logo.webp"
         alt="لوگوی قنادچی"
         width={1454}
         height={817}

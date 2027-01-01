@@ -13,7 +13,7 @@ export default function RegisterPage() {
       eyebrow="ایجاد حساب"
       title={<>شروع خرید و همکاری<br />در قنادچی.</>}
       description="حساب خود را بسازید تا به قیمت‌گذاری شفاف، سفارش عمده و شبکه تأمین‌کنندگان حرفه‌ای دسترسی داشته باشید."
-      imageSrc="/images/brand/ghanadchi-ath.png"
+      imageSrc="/images/brand/ghanadchi-ath.webp"
       highlights={[
         "ثبت‌نام سریع با شماره همراه ایرانی",
         "مناسب برای خریدار شخصی و حساب‌های سازمانی",

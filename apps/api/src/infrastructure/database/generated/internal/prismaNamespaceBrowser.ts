@@ -108,7 +108,11 @@ export const ModelName = {
   Notification: 'Notification',
   SupportTicket: 'SupportTicket',
   SupportTicketMessage: 'SupportTicketMessage',
-  SupportTicketAttachment: 'SupportTicketAttachment'
+  SupportTicketAttachment: 'SupportTicketAttachment',
+  Favorite: 'Favorite',
+  CompareItem: 'CompareItem',
+  UserPreference: 'UserPreference',
+  OrganizationPreference: 'OrganizationPreference'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -1143,6 +1147,52 @@ export const SupportTicketAttachmentScalarFieldEnum = {
 } as const
 
 export type SupportTicketAttachmentScalarFieldEnum = (typeof SupportTicketAttachmentScalarFieldEnum)[keyof typeof SupportTicketAttachmentScalarFieldEnum]
+
+
+export const FavoriteScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  productId: 'productId',
+  createdAt: 'createdAt'
+} as const
+
+export type FavoriteScalarFieldEnum = (typeof FavoriteScalarFieldEnum)[keyof typeof FavoriteScalarFieldEnum]
+
+
+export const CompareItemScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  productId: 'productId',
+  createdAt: 'createdAt'
+} as const
+
+export type CompareItemScalarFieldEnum = (typeof CompareItemScalarFieldEnum)[keyof typeof CompareItemScalarFieldEnum]
+
+
+export const UserPreferenceScalarFieldEnum = {
+  userId: 'userId',
+  language: 'language',
+  calendar: 'calendar',
+  notifyOrderStatus: 'notifyOrderStatus',
+  notifyPromotions: 'notifyPromotions',
+  notifySms: 'notifySms',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type UserPreferenceScalarFieldEnum = (typeof UserPreferenceScalarFieldEnum)[keyof typeof UserPreferenceScalarFieldEnum]
+
+
+export const OrganizationPreferenceScalarFieldEnum = {
+  organizationId: 'organizationId',
+  notifyOrderEvents: 'notifyOrderEvents',
+  notifySettlementEvents: 'notifySettlementEvents',
+  requireOrderApproval: 'requireOrderApproval',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type OrganizationPreferenceScalarFieldEnum = (typeof OrganizationPreferenceScalarFieldEnum)[keyof typeof OrganizationPreferenceScalarFieldEnum]
 
 
 export const SortOrder = {

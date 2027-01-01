@@ -4,8 +4,9 @@ import { WorkspacePage, type WorkspaceBlueprint } from "@/components/workspace/W
 const blueprint: WorkspaceBlueprint = {
   eyebrow: "فضای خریدار · تصمیم‌گیری",
   title: "مقایسه کالاها",
-  description: "تا ۴ کالا را از کاتالوگ نمونه کنار هم قرار دهید و پله‌های قیمتی، حداقل سفارش و مشخصات را بسنجید.",
+  description: "تا ۴ کالا را از کاتالوگ واقعی کنار هم قرار دهید و پله‌های قیمتی، حداقل سفارش و مشخصات را بسنجید.",
   action: { label: "جست‌وجوی پیشرفته", href: "/advanced-search" },
+  demoNotice: false,
   panels: [],
   sidebar: [
     {
@@ -13,8 +14,8 @@ const blueprint: WorkspaceBlueprint = {
       title: "راهنمای مقایسه",
       items: [
         "کالاها را می‌توانید هم از کاتالوگ و هم از صفحه جزئیات به مقایسه اضافه کنید.",
-        "مقایسه شامل قیمت پایه، پله عمده، حداقل سفارش، موجودی و مشخصات کلیدی است.",
-        "فهرست مقایسه در مرورگر شما باقی می‌ماند ولی به‌عنوان استعلام رسمی معتبر نیست.",
+        "مقایسه شامل قیمت پایه، پله‌های عمده، حداقل سفارش، موجودی و ویژگی‌های محصول است.",
+        "برای کاربران واردشده، فهرست مقایسه در حساب شما ذخیره می‌شود و پس از ورود مجدد باقی می‌ماند.",
       ],
       links: [
         { label: "علاقه‌مندی‌ها", href: "/buyer/favorites" },
@@ -22,7 +23,6 @@ const blueprint: WorkspaceBlueprint = {
       ],
     },
   ],
-  demoText: "مقایسه فقط بر اساس داده‌های نمایشی کاتالوگ فعلی انجام می‌شود.",
 };
 
 export default function BuyerComparePage() {

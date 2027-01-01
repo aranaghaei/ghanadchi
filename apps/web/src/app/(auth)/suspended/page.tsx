@@ -13,7 +13,7 @@ export default function SuspendedPage() {
       eyebrow="وضعیت حساب"
       title={<>دسترسی این حساب<br />موقتاً متوقف شده است.</>}
       description="در صورت نیاز، تیم پشتیبانی قنادچی برای بررسی وضعیت حساب همراه شماست."
-      imageSrc="/images/brand/ghanadchi-ath.png"
+      imageSrc="/images/brand/ghanadchi-ath.webp"
       highlights={["بررسی وضعیت توسط تیم پلتفرم", "حفظ امنیت کاربران و تراکنش‌ها", "مسیر روشن برای پیگیری"]}
       compact
     >

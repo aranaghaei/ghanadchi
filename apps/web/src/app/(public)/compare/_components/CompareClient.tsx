@@ -1,46 +1,77 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { buttonClasses } from "@/components/ui/Button";
-import { Badge, EmptyState } from "@/components/ui/Feedback";
+import { EmptyState, Skeleton } from "@/components/ui/Feedback";
 import { Select } from "@/components/ui/Form";
-import { DEMO_PRODUCTS, findProduct } from "@/lib/mock/catalog";
+import { Alert } from "@/components/ui/Surface";
+import { fetchAllProductSlugs, fetchCompare, toToman, unitLabel, type PublicProduct } from "@/lib/api/catalog";
 import { formatToman, toPersianDigits } from "@/lib/format/persian";
 import { useDemoStore } from "@/lib/state/demo-store";
 import styles from "../../public-pages.module.css";
 
 export function CompareClient() {
-  const { compare, toggleCompare, clearCompare } = useDemoStore();
+  const { compare, toggleCompare, clearCompare, refreshSaved } = useDemoStore();
   const [candidate, setCandidate] = useState("");
+  const [items, setItems] = useState<PublicProduct[]>([]);
+  const [catalog, setCatalog] = useState<PublicProduct[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
-  const selected = useMemo(
-    () =>
-      compare
-        .map((slug) => findProduct(slug))
-        .filter((item): item is NonNullable<typeof item> => item !== undefined),
-    [compare],
-  );
-  const available = DEMO_PRODUCTS.filter((item) => !compare.includes(item.slug));
+  useEffect(() => { void refreshSaved(); }, [refreshSaved]);
 
-  const rows: Array<{ label: string; render: (product: (typeof selected)[number]) => ReactNode }> = [
-    { label: "دسته‌بندی", render: (p) => p.categoryName },
-    { label: "برند", render: (p) => p.brandName },
-    { label: "تأمین‌کننده", render: (p) => p.supplierName },
-    { label: "قیمت پایه", render: (p) => formatToman(p.basePrice) },
-    { label: "قیمت پله‌ای (از ۲۵ واحد)", render: (p) => formatToman(p.wholesaleTiers[p.wholesaleTiers.length - 1]?.unitPrice ?? p.basePrice) },
-    { label: "حداقل سفارش", render: (p) => `${toPersianDigits(p.minOrderQuantity)} ${p.unit}` },
-    { label: "موجودی نمایشی", render: (p) => `${toPersianDigits(p.stockQuantity)} ${p.unit}` },
-    { label: "امتیاز نمایشی", render: (p) => `⭐ ${toPersianDigits(p.rating.toFixed(1))} (${toPersianDigits(p.reviewCount)} نظر)` },
+  useEffect(() => {
+    let active = true;
+    setLoading(true);
+    setError(null);
+    const key = compare.join(",");
+    const load = async () => {
+      try {
+        const result = key ? await fetchCompare(compare) : { items: [], count: 0 };
+        if (active) setItems(result.items);
+      } catch (cause) {
+        if (active) setError(cause instanceof Error ? cause.message : "دریافت کالاهای مقایسه ناموفق بود.");
+      } finally {
+        if (active) setLoading(false);
+      }
+    };
+    void load();
+    return () => { active = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [compare.join(",")]);
+
+  useEffect(() => {
+    let active = true;
+    fetchAllProductSlugs().then((products) => { if (active) setCatalog(products); }).catch(() => undefined);
+    return () => { active = false; };
+  }, []);
+
+  const selected = useMemo(() => items.filter((item) => compare.includes(item.slug)), [items, compare]);
+  const available = catalog.filter((item) => !compare.includes(item.slug));
+
+  const rows: Array<{ label: string; render: (product: PublicProduct) => ReactNode }> = [
+    { label: "دسته‌بندی", render: (p) => p.category?.name ?? "بدون دسته" },
+    { label: "برند", render: (p) => p.brand?.name ?? "بدون برند" },
+    { label: "تأمین‌کننده", render: (p) => p.offer.store.name },
+    { label: "قیمت پایه هر واحد", render: (p) => p.offer.unitPrice ? formatToman(toToman(p.offer.unitPrice)) : "استعلام قیمت" },
+    { label: "قیمت پله‌ای", render: (p) => p.offer.priceTiers.length > 0 ? (
+      <ul style={{ paddingInlineStart: "1rem" }}>
+        {p.offer.priceTiers.map((tier, index) => (
+          <li key={index}>از {toPersianDigits(Number(tier.minimumQuantity))}: {formatToman(toToman(tier.unitPrice))}</li>
+        ))}
+      </ul>
+    ) : "ندارد" },
+    { label: "حداقل سفارش", render: (p) => `${toPersianDigits(Number(p.offer.minimumQuantity))} ${unitLabel(p.baseUnit)}` },
+    { label: "موجودی قابل تخصیص", render: (p) => `${toPersianDigits(Number(p.offer.availableQuantity))} ${unitLabel(p.baseUnit)}` },
+    { label: "زمان آماده‌سازی", render: (p) => `${toPersianDigits(p.offer.preparationDays)} روز` },
     {
-      label: "مشخصات کلیدی",
-      render: (p) => (
+      label: "ویژگی‌ها",
+      render: (p) => p.attributes.length > 0 ? (
         <ul style={{ paddingInlineStart: "1rem" }}>
-          {p.specifications.slice(0, 3).map((spec) => (
-            <li key={spec.label}>{spec.label}: {spec.value}</li>
-          ))}
+          {p.attributes.slice(0, 5).map((attr, index) => <li key={index}>{attr.name}: {attr.value}{attr.unit ? ` ${attr.unit}` : ""}</li>)}
         </ul>
-      ),
+      ) : "ویژگی ثبت نشده",
     },
   ];
 
@@ -48,9 +79,7 @@ export function CompareClient() {
     <div>
       <div className={styles.toolbar}>
         <div className={styles.toolbarFields}>
-          <label htmlFor="compare-add" style={{ fontSize: "var(--text-sm)", fontWeight: 700 }}>
-            افزودن کالا به مقایسه:
-          </label>
+          <label htmlFor="compare-add" style={{ fontSize: "var(--text-sm)", fontWeight: 700 }}>افزودن کالا به مقایسه:</label>
           <Select
             id="compare-add"
             value={candidate}
@@ -61,29 +90,27 @@ export function CompareClient() {
             disabled={compare.length >= 4 || available.length === 0}
             style={{ minWidth: "min(18rem, 100%)" }}
           >
-            <option value="">
-              {compare.length >= 4 ? "حداکثر ۴ کالا قابل مقایسه است" : "کالایی را انتخاب کنید..."}
-            </option>
-            {available.map((item) => (
-              <option key={item.slug} value={item.slug}>{item.title}</option>
-            ))}
+            <option value="">{compare.length >= 4 ? "حداکثر ۴ کالا قابل مقایسه است" : "کالایی را انتخاب کنید..."}</option>
+            {available.map((item) => <option key={item.slug} value={item.slug}>{item.name} — {item.offer.store.name}</option>)}
           </Select>
         </div>
-        {selected.length > 0 && (
-          <button type="button" onClick={clearCompare} style={{ color: "var(--danger)", fontWeight: 700, fontSize: "var(--text-xs)" }}>
-            پاک‌سازی مقایسه
-          </button>
+        {compare.length > 0 && (
+          <button type="button" onClick={clearCompare} style={{ color: "var(--danger)", fontWeight: 700, fontSize: "var(--text-xs)" }}>پاک‌سازی مقایسه</button>
         )}
       </div>
 
-      {selected.length === 0 ? (
+      {error && <Alert tone="danger">{error}</Alert>}
+      {loading && selected.length === 0 && compare.length > 0 && <Skeleton lines={5} />}
+      {!loading && compare.length === 0 ? (
         <EmptyState
           icon="⇄"
           title="هنوز کالایی برای مقایسه انتخاب نشده است"
           description="از فهرست کالاها یا صفحه جزئیات هر محصول، تا ۴ کالا را به مقایسه اضافه کنید."
           action={<Link href="/products" className={buttonClasses("primary", "sm")}>مشاهده کاتالوگ کالاها</Link>}
         />
-      ) : (
+      ) : null}
+
+      {selected.length > 0 && (
         <div style={{ overflowX: "auto", background: "var(--surface)", border: "1px solid var(--border)", borderRadius: "var(--radius-lg)" }}>
           <table className={styles.compareTable}>
             <caption className="sr-only">جدول مقایسه کالاهای عمده</caption>
@@ -92,17 +119,9 @@ export function CompareClient() {
                 <th scope="col" className={styles.compareRowLabel}>ویژگی</th>
                 {selected.map((product) => (
                   <th key={product.slug} scope="col" style={{ minWidth: "13rem" }}>
-                    <Link href={`/products/${product.slug}`} style={{ fontWeight: 800, color: "var(--brand)" }}>
-                      {product.title}
-                    </Link>
+                    <Link href={`/products/${product.slug}`} style={{ fontWeight: 800, color: "var(--brand)" }}>{product.name}</Link>
                     <div style={{ marginBlockStart: "0.5rem" }}>
-                      <button
-                        type="button"
-                        onClick={() => toggleCompare(product.slug)}
-                        style={{ fontSize: "var(--text-xs)", color: "var(--danger)" }}
-                      >
-                        حذف ×
-                      </button>
+                      <button type="button" onClick={() => toggleCompare(product.slug)} style={{ fontSize: "var(--text-xs)", color: "var(--danger)" }}>حذف ×</button>
                     </div>
                   </th>
                 ))}
@@ -112,16 +131,11 @@ export function CompareClient() {
               {rows.map((row) => (
                 <tr key={row.label}>
                   <th scope="row" className={styles.compareRowLabel}>{row.label}</th>
-                  {selected.map((product) => (
-                    <td key={product.slug}>{row.render(product)}</td>
-                  ))}
+                  {selected.map((product) => <td key={product.slug}>{row.render(product)}</td>)}
                 </tr>
               ))}
             </tbody>
           </table>
-          <div style={{ padding: "var(--space-4)" }}>
-            <Badge tone="warning">مقایسه بر اساس داده‌های نمایشی کاتالوگ است و جایگزین استعلام رسمی از تأمین‌کننده نیست.</Badge>
-          </div>
         </div>
       )}
     </div>

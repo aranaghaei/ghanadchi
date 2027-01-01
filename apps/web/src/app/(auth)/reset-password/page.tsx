@@ -13,7 +13,7 @@ export default function ResetPasswordPage() {
       eyebrow="گذرواژه جدید"
       title={<>یک گذرواژه تازه<br />یک شروع مطمئن</>}
       description="گذرواژه جدید خود را با دقت انتخاب کنید تا امنیت حساب و دسترسی شما حفظ شود."
-      imageSrc="/images/brand/ghanadchi-ath.png"
+      imageSrc="/images/brand/ghanadchi-ath.webp"
       highlights={[
         "حداقل ۱۲ نویسه با ترکیب امن",
         "پایان همه نشست‌های فعال پس از تغییر",

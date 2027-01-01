@@ -15,7 +15,7 @@ export default function MfaChallengePage() {
       eyebrow="امنیت حساب"
       title={<>تأیید دومرحله‌ای<br />برای ورود امن.</>}
       description="برای تکمیل ورود، کد فعال اپلیکیشن احراز هویت خود را وارد کنید."
-      imageSrc="/images/brand/ghanadchi-ath.png"
+      imageSrc="/images/brand/ghanadchi-ath.webp"
       highlights={["محافظت اضافه از حساب مدیریتی و حرفه‌ای", "سازگار با اپلیکیشن‌های احراز هویت", "گذر امن به فضای کاری"]}
       compact
     >

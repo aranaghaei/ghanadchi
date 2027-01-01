@@ -1,47 +1,29 @@
 import { WorkspacePage, type WorkspaceBlueprint } from "@/components/workspace/WorkspacePage";
-import { DEMO_PRODUCTS } from "@/lib/mock/catalog";
-import { toPersianDigits } from "@/lib/format/persian";
+import { MoqManager } from "../_components/SellerOperations";
 
 const blueprint: WorkspaceBlueprint = {
   eyebrow: "فضای تأمین‌کننده · شرایط سفارش",
   title: "حداقل سفارش",
-  description: "حداقل مقدار قابل سفارش هر کالا و نسبت آن به موجودی نمونه انبار.",
+  description: "حداقل تعداد قابل سفارش هر کالا را ویرایش کنید؛ این محدودیت در سبد خرید و ثبت سفارش اعمال می‌شود.",
+  demoNotice: false,
   action: { label: "موجودی انبار", href: "/seller/inventory" },
-  metrics: [
-    { label: "کالاهای نمونه", value: toPersianDigits(DEMO_PRODUCTS.length), detail: "با حداقل سفارش" },
-    { label: "کمترین حداقل سفارش", value: `${toPersianDigits(Math.min(...DEMO_PRODUCTS.map((p) => p.minOrderQuantity)))} واحد`, detail: "در پیش‌نمایش" },
-    { label: "بیشترین حداقل سفارش", value: `${toPersianDigits(Math.max(...DEMO_PRODUCTS.map((p) => p.minOrderQuantity)))} واحد`, detail: "در پیش‌نمایش" },
-    { label: "تغییر حداقل سفارش", value: "غیرفعال", detail: "سرویس کاتالوگ متصل نیست" },
-  ],
   panels: [
     {
-      kind: "table",
-      title: "حداقل سفارش و موجودی نمونه",
-      columns: ["کالا", "واحد", "حداقل سفارش", "موجودی", "پوشش موجودی"],
-      rows: DEMO_PRODUCTS.map((product) => [
-        product.title,
-        product.unit,
-        toPersianDigits(product.minOrderQuantity),
-        toPersianDigits(product.stockQuantity),
-        `${toPersianDigits(Math.floor(product.stockQuantity / product.minOrderQuantity))} برابر حداقل`,
-      ]),
-    },
-    {
       kind: "guide",
-      title: "تعیین حداقل سفارش مناسب",
+      title: "نکات تعیین حداقل سفارش",
       items: [
         "حداقل سفارش نباید از حداقل بسته‌بندی تأمین‌کننده کمتر باشد.",
-        "برای کالاهای حساس به دما، امکان عرضه نشدن باقی‌مانده بسته را در نظر بگیرید.",
-        "سبد خرید پیش‌نمایش، رعایت حداقل سفارش را به‌صورت محلی بررسی می‌کند.",
+        "سبد خرید و ثبت سفارش، حداقل سفارش را روی سرور بررسی می‌کنند و مقدار کمتر از آن پذیرفته نمی‌شود.",
+        "برای تعیین قیمت‌های پله‌ای بر اساس تعداد، از صفحه قیمت پله‌ای عمده استفاده کنید.",
       ],
       links: [
-        { label: "سبد خرید", href: "/cart" },
         { label: "قیمت پله‌ای عمده", href: "/seller/wholesale-pricing" },
+        { label: "مدیریت محصولات", href: "/seller/products" },
       ],
     },
   ],
 };
 
 export default function SellerMoqPage() {
-  return <WorkspacePage blueprint={blueprint} />;
+  return <WorkspacePage blueprint={blueprint}><MoqManager /></WorkspacePage>;
 }

@@ -1,6 +1,7 @@
 ﻿import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { Prisma } from '../../../infrastructure/database/generated/client.js';
 import { PrismaService } from '../../../infrastructure/database/prisma.service.js';
+import { lineTotalFor, resolveTierPrice } from '../../catalog/application/tier-pricing.js';
 
 function toQtyString(v: string | number): string {
   const n = typeof v === 'number' ? v : Number(String(v).trim());
@@ -134,6 +135,7 @@ export class CartService {
                 id: true, sellerSku: true, unitPrice: true, currency: true, minimumQuantity: true, maximumQuantity: true, quantityStep: true, status: true, deletedAt: true,
                 store: { select: { id: true, name: true, slug: true } },
                 product: { select: { id: true, name: true, slug: true, baseUnit: true, media: { orderBy: [{ isPrimary: 'desc' }, { sortOrder: 'asc' }], take: 1, select: { storageKey: true, thumbnailKey: true, mediumKey: true, altText: true } } } },
+                priceTiers: { orderBy: { minimumQuantity: 'asc' }, select: { minimumQuantity: true, maximumQuantity: true, unitPrice: true } },
               },
             },
           },
@@ -154,9 +156,11 @@ export class CartService {
       availableByOffer.set(level.offerId, current + Number(level.onHandQuantity) - Number(level.reservedQuantity));
     }
     const items = cart.items.map((item) => {
-      const unitPrice = item.offer.unitPrice ?? item.priceSnapshot ?? 0n;
-      const qty = Number(item.quantity.toString());
-      const lineTotal = (unitPrice * BigInt(Math.round(qty * 1000))) / 1000n;
+      const qtyString = item.quantity.toString();
+      const basePrice = item.offer.unitPrice ?? item.priceSnapshot ?? 0n;
+      // Tier price is always resolved on the server from persisted tiers.
+      const unitPrice = resolveTierPrice(basePrice, item.offer.priceTiers ?? [], qtyString) ?? basePrice;
+      const lineTotal = lineTotalFor(unitPrice, qtyString);
       const available = item.offer.status === 'ACTIVE' && !item.offer.deletedAt;
       return {
         id: item.id,

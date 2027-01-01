@@ -15,7 +15,7 @@ export default function AdminMfaPage() {
       eyebrow="امنیت مدیریتی"
       title={<>تأیید دومرحله‌ای<br />دسترسی مدیران.</>}
       description="برای ورود به پنل مدیریت، کد امنیتی خود را وارد کنید."
-      imageSrc="/images/brand/ghanadchi-ath.png"
+      imageSrc="/images/brand/ghanadchi-ath.webp"
       highlights={["محافظت از دسترسی‌های حساس مدیریتی", "تأیید با اپلیکیشن احراز هویت یا کد بازیابی", "گام نهایی ورود امن"]}
       compact
     >

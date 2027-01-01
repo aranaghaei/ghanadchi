@@ -12,7 +12,8 @@ type ProductDetail = {
   brand: { name: string; slug: string } | null;
   category: { name: string; slug: string } | null;
   images: Array<{ id: string; storageKey: string; altText: string | null }>;
-  offer: { id: string; unitPrice: string | null; currency: string; minimumQuantity: string; maximumQuantity: string | null; quantityStep: string; availableQuantity: string; store: { id: string; name: string; slug: string } } | null;
+  attributes?: Array<{ name: string; value: string; unit: string | null }>;
+  offer: { id: string; unitPrice: string | null; currency: string; minimumQuantity: string; maximumQuantity: string | null; quantityStep: string; availableQuantity: string; store: { id: string; name: string; slug: string }; priceTiers?: Array<{ minimumQuantity: string; maximumQuantity: string | null; unitPrice: string }> } | null;
 };
 
 async function getProduct(slug: string): Promise<ProductDetail | null> {
@@ -55,6 +56,19 @@ export default async function ProductDetailsPage(props: PageProps<"/products/[sl
           <div style={{ marginBlockStart: "var(--space-5)" }}>
             <ProductPurchasePanel product={{ name: product.name, baseUnit: product.baseUnit, offer: product.offer }} />
           </div>
+          {product.attributes && product.attributes.length > 0 && (
+            <div style={{ marginBlockStart: "var(--space-5)" }}>
+              <h2 style={{ fontSize: "var(--text-lg)", marginBlockEnd: "var(--space-2)" }}>مشخصات فنی</h2>
+              <dl style={{ display: "grid", gap: "0.4rem" }}>
+                {product.attributes.map((attr, index) => (
+                  <div key={index} style={{ display: "flex", justifyContent: "space-between", gap: "1rem", borderBottom: "1px solid var(--border)", paddingBlock: "0.35rem" }}>
+                    <dt>{attr.name}</dt>
+                    <dd style={{ fontWeight: 700 }}>{attr.value}{attr.unit ? ` ${attr.unit}` : ""}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+          )}
         </div>
       </div>
     </div>

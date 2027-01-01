@@ -1,79 +1,84 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { ProductCard } from "@/components/marketplace/ProductCard";
-import { EmptyState } from "@/components/ui/Feedback";
-import { Input } from "@/components/ui/Form";
-import type { DemoCategory } from "@/lib/mock/catalog";
-import { DEMO_PRODUCTS } from "@/lib/mock/catalog";
+import { Button } from "@/components/ui/Button";
+import { EmptyState, Skeleton } from "@/components/ui/Feedback";
+import { Input, Select } from "@/components/ui/Form";
+import { Alert } from "@/components/ui/Surface";
+import { fetchProducts, type PublicProduct } from "@/lib/api/catalog";
 import { toPersianDigits } from "@/lib/format/persian";
 import styles from "../../../public-pages.module.css";
 
-export function CategoryProducts({ category }: { category: DemoCategory }) {
-  const [subcategory, setSubcategory] = useState("all");
+export function CategoryProducts({ categorySlug, categoryName }: { categorySlug: string; categoryName: string }) {
   const [query, setQuery] = useState("");
-  const productsInCategory = DEMO_PRODUCTS.filter((item) => item.categorySlug === category.slug);
+  const [sort, setSort] = useState("newest");
+  const [page, setPage] = useState(1);
+  const [items, setItems] = useState<PublicProduct[]>([]);
+  const [total, setTotal] = useState(0);
+  const [pageSize, setPageSize] = useState(12);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
-  const visible = useMemo(() => {
-    const normalized = query.trim().toLowerCase();
-    const subKeyword = subcategory === "all" ? "" : subcategory.split(" ")[0];
-    return productsInCategory.filter((item) => {
-      const haystack = `${item.title} ${item.brandName} ${item.supplierName} ${item.tags.join(" ")}`.toLowerCase();
-      if (subKeyword && !haystack.includes(subKeyword)) return false;
-      if (!normalized) return true;
-      return haystack.includes(normalized);
-    });
-  }, [subcategory, query, productsInCategory]);
+  useEffect(() => {
+    const timer = setTimeout(async () => {
+      setLoading(true);
+      setError(null);
+      try {
+        const data = await fetchProducts({ categorySlug, q: query.trim() || undefined, sort, page, pageSize: 12 });
+        setItems(data.items);
+        setTotal(data.total);
+        setPageSize(data.pageSize);
+      } catch (cause) {
+        setError(cause instanceof Error ? cause.message : "دریافت کالاهای دسته ناموفق بود.");
+      } finally {
+        setLoading(false);
+      }
+    }, 250);
+    return () => clearTimeout(timer);
+  }, [categorySlug, query, sort, page]);
+
+  const totalPages = Math.max(1, Math.ceil(total / pageSize));
 
   return (
     <div>
       <div className={styles.toolbar}>
         <div className={styles.toolbarFields}>
-          <label htmlFor="category-search" style={{ fontSize: "var(--text-xs)", fontWeight: 700 }}>
-            جست‌وجو در این دسته:
-          </label>
+          <label htmlFor="category-search" style={{ fontSize: "var(--text-xs)", fontWeight: 700 }}>جست‌وجو در {categoryName}:</label>
           <Input
             id="category-search"
             type="search"
-            placeholder="نام کالا یا برند..."
+            placeholder="نام کالا، برند یا تأمین‌کننده..."
             value={query}
-            onChange={(event) => setQuery(event.target.value)}
+            onChange={(event) => { setQuery(event.target.value); setPage(1); }}
             style={{ minWidth: "min(14rem, 100%)" }}
           />
+          <Select aria-label="مرتب‌سازی" value={sort} onChange={(event) => { setSort(event.target.value); setPage(1); }}>
+            <option value="newest">جدیدترین</option>
+            <option value="price_asc">قیمت کم به زیاد</option>
+            <option value="price_desc">قیمت زیاد به کم</option>
+            <option value="name_asc">نام (الفبا)</option>
+          </Select>
         </div>
         <span style={{ fontSize: "var(--text-xs)", color: "var(--foreground-muted)" }}>
-          {toPersianDigits(visible.length)} کالای نمایشی
+          {toPersianDigits(total)} کالای فعال
         </span>
       </div>
 
-      <div className={styles.chips} aria-label="زیرگروه‌های پیشنهادی">
-        <button
-          type="button"
-          className={[styles.chip, subcategory === "all" ? styles.chipActive : ""].join(" ")}
-          onClick={() => setSubcategory("all")}
-        >
-          همه زیرگروه‌ها
-        </button>
-        {category.subcategories.map((item) => (
-          <button
-            key={item}
-            type="button"
-            className={[styles.chip, subcategory === item ? styles.chipActive : ""].join(" ")}
-            onClick={() => setSubcategory(item)}
-          >
-            {item}
-          </button>
-        ))}
-      </div>
-
-      {visible.length === 0 ? (
-        <EmptyState
-          title="کالایی برای این زیرگروه ثبت نشده است"
-          description="داده‌های نمایشی این دسته محدود است؛ فیلتر را تغییر دهید یا به کاتالوگ کلی مراجعه کنید."
-        />
+      {error && <Alert tone="danger">{error}</Alert>}
+      {loading && items.length === 0 ? <Skeleton lines={6} /> : null}
+      {!loading && !error && items.length === 0 ? (
+        <EmptyState title="کالای فعالی در این دسته یافت نشد" description="عبارت جست‌وجو را تغییر دهید یا مرتب‌سازی دیگری انتخاب کنید." />
       ) : (
         <div className={styles.cardGrid}>
-          {visible.map((product) => <ProductCard key={product.slug} product={product} />)}
+          {items.map((product) => <ProductCard key={product.slug} product={product} />)}
+        </div>
+      )}
+      {totalPages > 1 && (
+        <div style={{ display: "flex", gap: "0.5rem", alignItems: "center", justifyContent: "center", marginBlockStart: "var(--space-5)" }}>
+          <Button size="sm" variant="secondary" disabled={page <= 1} onClick={() => setPage((p) => Math.max(1, p - 1))}>قبل</Button>
+          <span style={{ fontSize: "var(--text-sm)" }}>صفحه {toPersianDigits(page)} از {toPersianDigits(totalPages)}</span>
+          <Button size="sm" variant="secondary" disabled={page >= totalPages} onClick={() => setPage((p) => Math.min(totalPages, p + 1))}>بعد</Button>
         </div>
       )}
     </div>

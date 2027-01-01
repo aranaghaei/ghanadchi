@@ -1,12 +1,13 @@
-import type { DemoProduct } from "@/lib/mock/catalog";
 import { formatToman, toPersianDigits } from "@/lib/format/persian";
 import styles from "./marketplace.module.css";
+
+export type TierView = { minQuantity: number; maxQuantity?: number | null; unitPrice: number };
 
 export function WholesaleTierTable({
   tiers,
   activeQuantity,
 }: {
-  tiers: DemoProduct["wholesaleTiers"];
+  tiers: TierView[];
   activeQuantity: number;
 }) {
   const activeTier = [...tiers].reverse().find((tier) => activeQuantity >= tier.minQuantity) ?? tiers[0];
@@ -35,17 +36,17 @@ export function WholesaleTierTable({
   );
 }
 
-export function SpecificationList({ attributes }: { attributes: DemoProduct["specifications"] }) {
+export type AttributeView = { name: string; value: string; unit?: string | null };
+
+export function SpecificationList({ attributes }: { attributes: AttributeView[] }) {
   return (
     <dl className={styles.specList}>
-      {attributes.map((item) => (
-        <div key={item.label} className={styles.specRow}>
-          <dt>{item.label}</dt>
-          <dd style={{ fontWeight: 700 }}>{item.value}</dd>
+      {attributes.map((item, index) => (
+        <div key={`${item.name}-${index}`} className={styles.specRow}>
+          <dt>{item.name}</dt>
+          <dd style={{ fontWeight: 700 }}>{item.value}{item.unit ? ` ${item.unit}` : ""}</dd>
         </div>
       ))}
     </dl>
   );
 }
-
-

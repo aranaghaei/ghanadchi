@@ -4,27 +4,30 @@ import { useMemo, useState } from "react";
 import { SupplierCard } from "@/components/marketplace/EntityCards";
 import { EmptyState } from "@/components/ui/Feedback";
 import { Input, Select } from "@/components/ui/Form";
-import { DEMO_SUPPLIERS } from "@/lib/mock/catalog";
+import type { PublicSupplier } from "@/lib/api/catalog";
 import { toPersianDigits } from "@/lib/format/persian";
 import styles from "../../public-pages.module.css";
 
-export function SupplierDirectory() {
+export function SupplierDirectory({ suppliers }: { suppliers: PublicSupplier[] }) {
   const [query, setQuery] = useState("");
   const [city, setCity] = useState("all");
-  const [onlyVerified, setOnlyVerified] = useState(false);
-  const cities = Array.from(new Set(DEMO_SUPPLIERS.map((supplier) => supplier.city)));
+  const [onlyWithProducts, setOnlyWithProducts] = useState(false);
+  const cities = useMemo(
+    () => Array.from(new Set(suppliers.map((supplier) => supplier.city).filter((c): c is string => Boolean(c)))),
+    [suppliers],
+  );
 
   const visible = useMemo(() => {
     const normalized = query.trim().toLowerCase();
-    return DEMO_SUPPLIERS.filter((supplier) => {
+    return suppliers.filter((supplier) => {
       if (city !== "all" && supplier.city !== city) return false;
-      if (onlyVerified && !supplier.verified) return false;
+      if (onlyWithProducts && supplier.productCount <= 0) return false;
       if (!normalized) return true;
-      return `${supplier.name} ${supplier.city} ${supplier.businessType} ${supplier.specialties.join(" ")}`
+      return `${supplier.name} ${supplier.organizationName ?? ""} ${supplier.city ?? ""} ${supplier.businessType} ${supplier.description ?? ""}`
         .toLowerCase()
         .includes(normalized);
     });
-  }, [query, city, onlyVerified]);
+  }, [suppliers, query, city, onlyWithProducts]);
 
   return (
     <div>
@@ -47,11 +50,11 @@ export function SupplierDirectory() {
           <label style={{ display: "inline-flex", alignItems: "center", gap: "0.4rem", fontSize: "var(--text-sm)" }}>
             <input
               type="checkbox"
-              checked={onlyVerified}
-              onChange={(event) => setOnlyVerified(event.target.checked)}
+              checked={onlyWithProducts}
+              onChange={(event) => setOnlyWithProducts(event.target.checked)}
               style={{ accentColor: "var(--brand)" }}
             />
-            فقط تأییدشده‌ها
+            دارای کالای فعال
           </label>
         </div>
         <span style={{ fontSize: "var(--text-xs)", color: "var(--foreground-muted)" }}>

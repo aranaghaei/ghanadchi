@@ -14,7 +14,7 @@ export default function AdminLoginPage() {
       eyebrow="دسترسی مدیریتی"
       title={<>ورود امن به<br />مدیریت قنادچی</>}
       description="این بخش مخصوص کارکنان و مدیران پلتفرم است و با احراز هویت دومرحله‌ای محافظت می‌شود."
-      imageSrc="/images/brand/ghanadchi-ath.png"
+      imageSrc="/images/brand/ghanadchi-ath.webp"
       highlights={[
         "دسترسی محدود به نقش‌های مدیریتی",
         "ورود با گذرواژه و تأیید دومرحله‌ای",

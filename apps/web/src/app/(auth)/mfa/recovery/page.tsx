@@ -15,7 +15,7 @@ export default function MfaRecoveryPage() {
       eyebrow="بازیابی امن"
       title={<>دسترسی دوباره<br />با کد بازیابی.</>}
       description="اگر به اپلیکیشن احراز هویت دسترسی ندارید، با یکی از کدهای بازیابی وارد حساب شوید."
-      imageSrc="/images/brand/ghanadchi-ath.png"
+      imageSrc="/images/brand/ghanadchi-ath.webp"
       highlights={["استفاده از کدهای یک‌بارمصرف بازیابی", "حفظ امنیت در شرایط اضطراری", "امکان ادامه دسترسی بدون وقفه"]}
       compact
     >

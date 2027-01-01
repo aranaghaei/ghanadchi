@@ -1,56 +1,73 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { ProductCard } from "@/components/marketplace/ProductCard";
 import { Button, buttonClasses } from "@/components/ui/Button";
-import { EmptyState } from "@/components/ui/Feedback";
+import { EmptyState, Skeleton } from "@/components/ui/Feedback";
 import { Input, Select } from "@/components/ui/Form";
-import { DEMO_BRANDS, DEMO_CATEGORIES, DEMO_PRODUCTS, DEMO_SUPPLIERS } from "@/lib/mock/catalog";
+import { Alert } from "@/components/ui/Surface";
+import { fetchProducts, flattenCategories, type PublicBrand, type PublicCategory, type PublicProduct, type PublicSupplier } from "@/lib/api/catalog";
 import { formatToman, toPersianDigits } from "@/lib/format/persian";
 import styles from "../../public-pages.module.css";
 
-export function AdvancedSearchClient() {
-  const [term, setTerm] = useState("");
-  const [category, setCategory] = useState("");
-  const [brand, setBrand] = useState("");
-  const [supplier, setSupplier] = useState("");
-  const [maxPrice, setMaxPrice] = useState("");
-  const [minOrder, setMinOrder] = useState("");
-  const [stock, setStock] = useState("all");
-  const [minRating, setMinRating] = useState("0");
-  const [sort, setSort] = useState("relevance");
+type Props = { categories: PublicCategory[]; brands: PublicBrand[]; suppliers: PublicSupplier[] };
 
-  const results = useMemo(() => {
-    const normalized = term.trim().toLowerCase();
-    const filtered = DEMO_PRODUCTS.filter((item) => {
-      if (category && item.categorySlug !== category) return false;
-      if (brand && item.brandSlug !== brand) return false;
-      if (supplier && item.supplierSlug !== supplier) return false;
-      if (maxPrice && item.basePrice > Number(maxPrice)) return false;
-      if (minOrder && item.minOrderQuantity < Number(minOrder)) return false;
-      if (stock !== "all" && item.stockState !== stock) return false;
-      if (Number(minRating) > 0 && item.rating < Number(minRating)) return false;
-      if (!normalized) return true;
-      return `${item.title} ${item.description} ${item.tags.join(" ")} ${item.brandName}`.toLowerCase().includes(normalized);
-    });
-    if (sort === "price_asc") filtered.sort((a, b) => a.basePrice - b.basePrice);
-    if (sort === "price_desc") filtered.sort((a, b) => b.basePrice - a.basePrice);
-    if (sort === "moq_asc") filtered.sort((a, b) => a.minOrderQuantity - b.minOrderQuantity);
-    if (sort === "rating") filtered.sort((a, b) => b.rating - a.rating);
-    return filtered;
-  }, [term, category, brand, supplier, maxPrice, minOrder, stock, minRating, sort]);
+export function AdvancedSearchClient({ categories, brands, suppliers }: Props) {
+  const searchParams = useSearchParams();
+  const [term, setTerm] = useState("");
+  const [category, setCategory] = useState(searchParams.get("categorySlug") ?? "");
+  const [brand, setBrand] = useState("");
+  const [supplier, setSupplier] = useState(searchParams.get("storeSlug") ?? "");
+  const [minPrice, setMinPrice] = useState("");
+  const [maxPrice, setMaxPrice] = useState("");
+  const [attributeName, setAttributeName] = useState("");
+  const [attributeValue, setAttributeValue] = useState("");
+  const [sort, setSort] = useState("newest");
+  const [page, setPage] = useState(1);
+  const [items, setItems] = useState<PublicProduct[]>([]);
+  const [total, setTotal] = useState(0);
+  const [pageSize, setPageSize] = useState(12);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const flatCategories = flattenCategories(categories);
+
+  useEffect(() => {
+    const timer = setTimeout(async () => {
+      setLoading(true);
+      setError(null);
+      try {
+        const data = await fetchProducts({
+          q: term.trim() || undefined,
+          categorySlug: category || undefined,
+          brandSlug: brand || undefined,
+          storeSlug: supplier || undefined,
+          minPrice: /^\d+$/.test(minPrice.trim()) ? minPrice.trim() : undefined,
+          maxPrice: /^\d+$/.test(maxPrice.trim()) ? maxPrice.trim() : undefined,
+          attributeName: attributeName.trim() || undefined,
+          attributeValue: attributeValue.trim() || undefined,
+          sort,
+          page,
+          pageSize: 12,
+        });
+        setItems(data.items);
+        setTotal(data.total);
+        setPageSize(data.pageSize);
+      } catch (cause) {
+        setError(cause instanceof Error ? cause.message : "جست‌وجو ناموفق بود.");
+      } finally {
+        setLoading(false);
+      }
+    }, 250);
+    return () => clearTimeout(timer);
+  }, [term, category, brand, supplier, minPrice, maxPrice, attributeName, attributeValue, sort, page]);
 
   const reset = () => {
-    setTerm("");
-    setCategory("");
-    setBrand("");
-    setSupplier("");
-    setMaxPrice("");
-    setMinOrder("");
-    setStock("all");
-    setMinRating("0");
-    setSort("relevance");
+    setTerm(""); setCategory(""); setBrand(""); setSupplier(""); setMinPrice(""); setMaxPrice("");
+    setAttributeName(""); setAttributeValue(""); setSort("newest"); setPage(1);
   };
+  const change = (setter: (value: string) => void) => (value: string) => { setter(value); setPage(1); };
+  const totalPages = Math.max(1, Math.ceil(total / pageSize));
 
   return (
     <div>
@@ -58,76 +75,51 @@ export function AdvancedSearchClient() {
         <h2 style={{ marginBlockStart: 0 }}>معیارهای جست‌وجو</h2>
         <div className={styles.formGrid}>
           <div>
-            <label htmlFor="adv-term" style={{ display: "block", marginBlockEnd: "0.4rem", fontSize: "var(--text-sm)", fontWeight: 700 }}>
-              عبارت کلیدی
-            </label>
-            <Input id="adv-term" type="search" placeholder="نام کالا، توضیحات یا برچسب..." value={term} onChange={(event) => setTerm(event.target.value)} />
+            <label htmlFor="adv-term" style={{ display: "block", marginBlockEnd: "0.4rem", fontSize: "var(--text-sm)", fontWeight: 700 }}>عبارت کلیدی</label>
+            <Input id="adv-term" type="search" placeholder="نام کالا، توضیحات، برند..." value={term} onChange={(event) => { setTerm(event.target.value); setPage(1); }} />
           </div>
           <div>
-            <label htmlFor="adv-category" style={{ display: "block", marginBlockEnd: "0.4rem", fontSize: "var(--text-sm)", fontWeight: 700 }}>
-              دسته‌بندی
-            </label>
-            <Select id="adv-category" value={category} onChange={(event) => setCategory(event.target.value)}>
+            <label htmlFor="adv-category" style={{ display: "block", marginBlockEnd: "0.4rem", fontSize: "var(--text-sm)", fontWeight: 700 }}>دسته‌بندی</label>
+            <Select id="adv-category" value={category} onChange={(event) => change(setCategory)(event.target.value)}>
               <option value="">همه دسته‌ها</option>
-              {DEMO_CATEGORIES.map((item) => <option key={item.slug} value={item.slug}>{item.title}</option>)}
+              {flatCategories.map((item) => <option key={item.id} value={item.slug}>{item.name}</option>)}
             </Select>
           </div>
           <div>
-            <label htmlFor="adv-brand" style={{ display: "block", marginBlockEnd: "0.4rem", fontSize: "var(--text-sm)", fontWeight: 700 }}>
-              برند
-            </label>
-            <Select id="adv-brand" value={brand} onChange={(event) => setBrand(event.target.value)}>
+            <label htmlFor="adv-brand" style={{ display: "block", marginBlockEnd: "0.4rem", fontSize: "var(--text-sm)", fontWeight: 700 }}>برند</label>
+            <Select id="adv-brand" value={brand} onChange={(event) => change(setBrand)(event.target.value)}>
               <option value="">همه برندها</option>
-              {DEMO_BRANDS.map((item) => <option key={item.slug} value={item.slug}>{item.title}</option>)}
+              {brands.map((item) => <option key={item.slug} value={item.slug}>{item.name}</option>)}
             </Select>
           </div>
           <div>
-            <label htmlFor="adv-supplier" style={{ display: "block", marginBlockEnd: "0.4rem", fontSize: "var(--text-sm)", fontWeight: 700 }}>
-              تأمین‌کننده
-            </label>
-            <Select id="adv-supplier" value={supplier} onChange={(event) => setSupplier(event.target.value)}>
+            <label htmlFor="adv-supplier" style={{ display: "block", marginBlockEnd: "0.4rem", fontSize: "var(--text-sm)", fontWeight: 700 }}>تأمین‌کننده</label>
+            <Select id="adv-supplier" value={supplier} onChange={(event) => change(setSupplier)(event.target.value)}>
               <option value="">همه تأمین‌کنندگان</option>
-              {DEMO_SUPPLIERS.map((item) => <option key={item.slug} value={item.slug}>{item.name}</option>)}
+              {suppliers.map((item) => <option key={item.slug} value={item.slug}>{item.name}</option>)}
             </Select>
           </div>
           <div>
-            <label htmlFor="adv-price" style={{ display: "block", marginBlockEnd: "0.4rem", fontSize: "var(--text-sm)", fontWeight: 700 }}>
-              حداکثر قیمت پایه (تومان)
-            </label>
-            <Input id="adv-price" type="number" min={0} placeholder="مثلاً ۵۰۰۰۰۰" value={maxPrice} onChange={(event) => setMaxPrice(event.target.value)} />
+            <label htmlFor="adv-min-price" style={{ display: "block", marginBlockEnd: "0.4rem", fontSize: "var(--text-sm)", fontWeight: 700 }}>حداقل قیمت پایه (تومان)</label>
+            <Input id="adv-min-price" type="number" min={0} step={1} placeholder="مثلاً ۱۰۰۰۰۰" value={minPrice} onChange={(event) => { setMinPrice(event.target.value); setPage(1); }} />
           </div>
           <div>
-            <label htmlFor="adv-moq" style={{ display: "block", marginBlockEnd: "0.4rem", fontSize: "var(--text-sm)", fontWeight: 700 }}>
-              حداکثر حداقل سفارش
-            </label>
-            <Input id="adv-moq" type="number" min={0} placeholder="مثلاً ۵" value={minOrder} onChange={(event) => setMinOrder(event.target.value)} />
+            <label htmlFor="adv-price" style={{ display: "block", marginBlockEnd: "0.4rem", fontSize: "var(--text-sm)", fontWeight: 700 }}>حداکثر قیمت پایه (تومان)</label>
+            <Input id="adv-price" type="number" min={0} step={1} placeholder="مثلاً ۵۰۰۰۰۰" value={maxPrice} onChange={(event) => { setMaxPrice(event.target.value); setPage(1); }} />
           </div>
           <div>
-            <label htmlFor="adv-stock" style={{ display: "block", marginBlockEnd: "0.4rem", fontSize: "var(--text-sm)", fontWeight: 700 }}>
-              وضعیت موجودی
-            </label>
-            <Select id="adv-stock" value={stock} onChange={(event) => setStock(event.target.value)}>
-              <option value="all">همه وضعیت‌ها</option>
-              <option value="in_stock">موجود</option>
-              <option value="low_stock">موجودی کم</option>
-              <option value="out_of_stock">ناموجود</option>
-            </Select>
+            <label htmlFor="adv-attr-name" style={{ display: "block", marginBlockEnd: "0.4rem", fontSize: "var(--text-sm)", fontWeight: 700 }}>نام ویژگی</label>
+            <Input id="adv-attr-name" placeholder="مثلاً درصد کاکائو" value={attributeName} onChange={(event) => { setAttributeName(event.target.value); setPage(1); }} />
           </div>
           <div>
-            <label htmlFor="adv-rating" style={{ display: "block", marginBlockEnd: "0.4rem", fontSize: "var(--text-sm)", fontWeight: 700 }}>
-              حداقل امتیاز
-            </label>
-            <Select id="adv-rating" value={minRating} onChange={(event) => setMinRating(event.target.value)}>
-              <option value="0">بدون محدودیت</option>
-              <option value="4.5">۴٫۵ و بالاتر</option>
-              <option value="4.8">۴٫۸ و بالاتر</option>
-            </Select>
+            <label htmlFor="adv-attr-value" style={{ display: "block", marginBlockEnd: "0.4rem", fontSize: "var(--text-sm)", fontWeight: 700 }}>مقدار ویژگی</label>
+            <Input id="adv-attr-value" placeholder="مثلاً ۷۰" value={attributeValue} onChange={(event) => { setAttributeValue(event.target.value); setPage(1); }} />
           </div>
         </div>
         <div style={{ display: "flex", flexWrap: "wrap", gap: "var(--space-3)", marginBlockStart: "var(--space-5)" }}>
           <Button onClick={reset} variant="secondary">پاک‌سازی معیارها</Button>
           <span style={{ alignSelf: "center", fontSize: "var(--text-sm)", color: "var(--foreground-muted)" }}>
-            {toPersianDigits(results.length)} نتیجه · بازه قیمتی نمایشی تا {formatToman(1380000)}
+            {toPersianDigits(total)} کالای فعال
           </span>
         </div>
       </div>
@@ -136,24 +128,32 @@ export function AdvancedSearchClient() {
         <strong>نتایج جست‌وجو</strong>
         <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
           <label htmlFor="adv-sort" style={{ fontSize: "var(--text-xs)", color: "var(--foreground-muted)" }}>مرتب‌سازی:</label>
-          <Select id="adv-sort" value={sort} onChange={(event) => setSort(event.target.value)} style={{ minWidth: "min(11rem, 100%)" }}>
-            <option value="relevance">مرتبط‌ترین</option>
+          <Select id="adv-sort" value={sort} onChange={(event) => { setSort(event.target.value); setPage(1); }} style={{ minWidth: "min(11rem, 100%)" }}>
+            <option value="newest">جدیدترین</option>
             <option value="price_asc">قیمت کم به زیاد</option>
             <option value="price_desc">قیمت زیاد به کم</option>
-            <option value="moq_asc">حداقل سفارش کمتر</option>
-            <option value="rating">امتیاز بالاتر</option>
+            <option value="name_asc">نام (الفبا)</option>
           </Select>
         </div>
       </div>
 
-      {results.length === 0 ? (
+      {error && <Alert tone="danger">{error}</Alert>}
+      {loading && items.length === 0 ? <Skeleton lines={6} /> : null}
+      {!loading && items.length === 0 && !error ? (
         <EmptyState
           title="هیچ کالایی با این معیارها مطابقت ندارد"
           action={<button type="button" onClick={reset} className={buttonClasses("secondary", "sm")}>بازنشانی جست‌وجو</button>}
         />
       ) : (
         <div className={styles.cardGrid}>
-          {results.map((product) => <ProductCard key={product.slug} product={product} />)}
+          {items.map((product) => <ProductCard key={product.slug} product={product} />)}
+        </div>
+      )}
+      {totalPages > 1 && (
+        <div style={{ display: "flex", gap: "0.5rem", alignItems: "center", justifyContent: "center", marginBlockStart: "var(--space-5)" }}>
+          <Button size="sm" variant="secondary" disabled={page <= 1 || loading} onClick={() => setPage((p) => Math.max(1, p - 1))}>قبل</Button>
+          <span style={{ fontSize: "var(--text-sm)" }}>صفحه {toPersianDigits(page)} از {toPersianDigits(totalPages)}</span>
+          <Button size="sm" variant="secondary" disabled={page >= totalPages || loading} onClick={() => setPage((p) => Math.min(totalPages, p + 1))}>بعد</Button>
         </div>
       )}
     </div>

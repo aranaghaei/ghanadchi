@@ -23,7 +23,7 @@ export default function SellerRegisterPage() {
 
       <section className={styles.sellerHero} aria-label="ثبت‌نام تأمین‌کننده در قنادچی">
         <div className={styles.sellerHeroMedia} aria-hidden="true">
-          <Image src="/images/brand/ghanadchi-ath.png" alt="" fill priority sizes="100vw" className={styles.sellerHeroImage} />
+          <Image src="/images/brand/ghanadchi-ath.webp" alt="" fill priority sizes="100vw" className={styles.sellerHeroImage} />
           <div className={styles.sellerHeroOverlay} />
         </div>
         <div className={styles.sellerHeroInner}>

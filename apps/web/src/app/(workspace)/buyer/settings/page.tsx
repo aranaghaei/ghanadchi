@@ -4,20 +4,10 @@ import { SettingsForm } from "../_components/ProfileForms";
 const blueprint: WorkspaceBlueprint = {
   eyebrow: "فضای خریدار · ترجیح‌ها",
   title: "تنظیمات",
-  description: "تنظیم ترجیح اعلان‌ها و بررسی وضعیت اتصال سرویس‌های فضای خریدار.",
+  description: "تنظیمات شخصی حساب و تنظیمات سازمانی را مدیریت کنید؛ تغییرات در پایگاه داده ذخیره می‌شوند.",
   action: { label: "اعلان‌ها", href: "/buyer/notifications" },
-  panels: [
-    {
-      kind: "detail",
-      title: "وضعیت ماژول‌ها",
-      rows: [
-        { label: "احراز هویت و نشست", value: "متصل نیست" },
-        { label: "سفارش، پرداخت و فاکتور", value: "متصل نیست" },
-        { label: "سبد، علاقه‌مندی و مقایسه", value: "محلی در مرورگر" },
-        { label: "زبان و تقویم", value: "فارسی · جلالی · تومان" },
-      ],
-    },
-  ],
+  demoNotice: false,
+  panels: [],
 };
 
 export default function BuyerSettingsPage() {

@@ -15,7 +15,7 @@ export default function MfaEnrollPage() {
       eyebrow="امنیت بیشتر"
       title={<>فعال‌سازی احراز<br />هویت دومرحله‌ای.</>}
       description="با اتصال اپلیکیشن احراز هویت، لایه‌ای مطمئن‌تر برای ورود و مدیریت حساب خود ایجاد کنید."
-      imageSrc="/images/brand/ghanadchi-ath.png"
+      imageSrc="/images/brand/ghanadchi-ath.webp"
       highlights={["راه‌اندازی سریع با کد QR یا کلید دستی", "کدهای بازیابی برای شرایط اضطراری", "امنیت بالاتر برای حساب‌های کاری"]}
       compact
     >

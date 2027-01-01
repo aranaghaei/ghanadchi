@@ -22,6 +22,7 @@ import { randomUUID } from 'node:crypto';
 import { PrismaService } from '../../../infrastructure/database/prisma.service.js';
 import { SessionAuthGuard, type AuthenticatedRequest } from '../../auth/application/session-auth.guard.js';
 import { CreateSellerProductDto, SELLER_PRODUCT_UNITS } from './seller-product.dto.js';
+import { validateTierLadder } from '../application/tier-pricing.js';
 
 const SELLER_ROLES = ['OWNER', 'ADMIN', 'SELLER_MANAGER'] as const;
 const PRODUCT_UNITS = new Set<string>(SELLER_PRODUCT_UNITS);
@@ -194,6 +195,7 @@ export class SellerProductController {
           },
         },
         inventoryLevels: { include: { warehouse: { select: { id: true, name: true } } } },
+        priceTiers: { orderBy: { minimumQuantity: 'asc' } },
       },
     });
     return {
@@ -203,6 +205,12 @@ export class SellerProductController {
         minimumQuantity: item.minimumQuantity.toString(),
         maximumQuantity: item.maximumQuantity?.toString() ?? null,
         quantityStep: item.quantityStep.toString(),
+        priceTiers: item.priceTiers.map((tier) => ({
+          id: tier.id,
+          minimumQuantity: tier.minimumQuantity.toString(),
+          maximumQuantity: tier.maximumQuantity?.toString() ?? null,
+          unitPrice: tier.unitPrice.toString(),
+        })),
         inventoryLevels: item.inventoryLevels.map((level) => ({
           ...level,
           onHandQuantity: level.onHandQuantity.toString(),
@@ -377,6 +385,50 @@ export class SellerProductController {
       }
       throw error;
     }
+  }
+
+  /** Replaces the complete wholesale price ladder for a seller offer. */
+  @Put(':offerId/price-tiers')
+  async replacePriceTiers(
+    @Param('offerId', new ParseUUIDPipe({ version: '4' })) offerId: string,
+    @Body() body: { tiers?: unknown },
+    @Req() req: AuthenticatedRequest,
+  ) {
+    const { store } = await this.getSellerContext(req.auth!.user.id);
+    const offer = await this.ownedOffer(offerId, store.id);
+    if (offer.status === 'ARCHIVED' || offer.product.status === 'ARCHIVED') {
+      throw new ConflictException('امکان تغییر پله‌های قیمت کالای غیرفعال وجود ندارد.');
+    }
+    if (!Array.isArray(body?.tiers)) throw new BadRequestException('فهرست پله‌های قیمت الزامی است.');
+    let rows: Array<{ minimumQuantity: string; maximumQuantity: string | null; unitPrice: bigint }>;
+    try {
+      rows = validateTierLadder(body.tiers as never);
+    } catch (error) {
+      throw new BadRequestException(error instanceof Error ? error.message : 'پله‌های قیمت معتبر نیستند.');
+    }
+    const saved = await this.prisma.$transaction(async (tx) => {
+      await tx.offerPriceTier.deleteMany({ where: { offerId: offer.id } });
+      if (rows.length > 0) {
+        await tx.offerPriceTier.createMany({
+          data: rows.map((row) => ({
+            offerId: offer.id,
+            minimumQuantity: row.minimumQuantity,
+            maximumQuantity: row.maximumQuantity,
+            unitPrice: row.unitPrice,
+          })),
+        });
+      }
+      return tx.offerPriceTier.findMany({ where: { offerId: offer.id }, orderBy: { minimumQuantity: 'asc' } });
+    });
+    return {
+      message: rows.length > 0 ? 'پله‌های قیمت عمده ذخیره شد.' : 'پله‌های قیمت عمده حذف شد؛ قیمت پایه اعمال می‌شود.',
+      tiers: saved.map((tier) => ({
+        id: tier.id,
+        minimumQuantity: tier.minimumQuantity.toString(),
+        maximumQuantity: tier.maximumQuantity?.toString() ?? null,
+        unitPrice: tier.unitPrice.toString(),
+      })),
+    };
   }
 
   /** Submits a draft product for admin review. */

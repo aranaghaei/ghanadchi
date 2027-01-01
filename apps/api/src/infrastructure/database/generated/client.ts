@@ -335,3 +335,23 @@ export type SupportTicketMessage = Prisma.SupportTicketMessageModel
  * 
  */
 export type SupportTicketAttachment = Prisma.SupportTicketAttachmentModel
+/**
+ * Model Favorite
+ * 
+ */
+export type Favorite = Prisma.FavoriteModel
+/**
+ * Model CompareItem
+ * 
+ */
+export type CompareItem = Prisma.CompareItemModel
+/**
+ * Model UserPreference
+ * 
+ */
+export type UserPreference = Prisma.UserPreferenceModel
+/**
+ * Model OrganizationPreference
+ * 
+ */
+export type OrganizationPreference = Prisma.OrganizationPreferenceModel

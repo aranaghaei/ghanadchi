@@ -30,8 +30,8 @@ export default async function CategoriesPage() {
       </div>
       {categories.length ? <div className={styles.cardGrid} style={{ marginBlockStart: "var(--space-6)" }}>
         {categories.map((category) => <CategoryCard key={category.id} category={{
-          slug: category.slug, title: category.name, description: category.description ?? "",
-          icon: category.iconKey ?? "◆", productCount: category._count?.products ?? 0, subcategories: [],
+          slug: category.slug, name: category.name, description: category.description ?? "",
+          iconKey: category.iconKey, productCount: category._count?.products ?? 0,
         }} />)}
       </div> : <p role="status" style={{ marginBlockStart: "var(--space-6)" }}>در حال حاضر دسته‌بندی فعالی برای نمایش وجود ندارد.</p>}
     </div>

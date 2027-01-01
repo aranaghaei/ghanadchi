@@ -1,12 +1,21 @@
 import type { Metadata } from "next";
 import { Breadcrumbs } from "@/components/ui/Navigation";
 import { PageTitle, StatTile } from "@/components/ui/Surface";
+import { getServerMarketplaceStats } from "@/lib/api/catalog";
+import { toPersianDigits } from "@/lib/format/persian";
 import { MarketplaceFlow } from "./_components/MarketplaceFlow";
 import styles from "./marketplace-page.module.css";
 
 export const metadata: Metadata = { title: "معرفی بازار عمده" };
 
-export default function MarketplacePage() {
+export default async function MarketplacePage() {
+  let stats = { productsCount: 0, categoriesCount: 0, brandsCount: 0, suppliersCount: 0 };
+  try {
+    stats = await getServerMarketplaceStats();
+  } catch {
+    // Render zeroes when the API is unreachable; no fabricated numbers.
+  }
+
   return (
     <div style={{ maxWidth: "var(--container-max)", marginInline: "auto", padding: "var(--space-6) var(--space-4)" }}>
       <Breadcrumbs items={[{ label: "خانه", href: "/" }, { label: "معرفی بازار" }]} />
@@ -18,10 +27,10 @@ export default function MarketplacePage() {
           طراحی شده است تا معاملات عمده با اطلاعات شفاف‌تر و ارتباط مستقیم‌تر انجام شود.
         </p>
         <div className={styles.metricRow}>
-          <StatTile label="دسته کالایی" value="۸ دسته" detail="مواد اولیه تا بسته‌بندی" />
-          <StatTile label="نمونه کالا" value="۱۲ کالا" detail="داده نمایشی کاتالوگ" />
-          <StatTile label="تأمین‌کننده نمونه" value="۵ تأمین‌کننده" detail="در شهرهای مختلف ایران" />
-          <StatTile label="نوع فضای کاری" value="۳ نقش" detail="خریدار، تأمین‌کننده، مدیر" />
+          <StatTile label="کالاهای فعال" value={toPersianDigits(stats.productsCount)} detail="با پیشنهاد فروش فعال" />
+          <StatTile label="دسته کالایی" value={toPersianDigits(stats.categoriesCount)} detail="فعال در کاتالوگ" />
+          <StatTile label="برندها" value={toPersianDigits(stats.brandsCount)} detail="ثبت‌شده در پایگاه داده" />
+          <StatTile label="تأمین‌کننده" value={toPersianDigits(stats.suppliersCount)} detail="فروشگاه فعال" />
         </div>
       </div>
 

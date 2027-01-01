@@ -13,7 +13,7 @@ export default function LoginPage() {
       eyebrow="ورود به حساب"
       title={<>به فضای کاری<br />قنادچی خوش آمدید</>}
       description="برای ادامه خرید عمده، مدیریت سفارش‌ها یا پیگیری همکاری، وارد حساب خود شوید."
-      imageSrc="/images/brand/ghanadchi-ath.png"
+      imageSrc="/images/brand/ghanadchi-ath.webp"
       highlights={[
         "ورود با شماره همراه، ایمیل یا رمز یک‌بارمصرف",
         "دسترسی متناسب با نقش خریدار، تأمین‌کننده یا مدیر",

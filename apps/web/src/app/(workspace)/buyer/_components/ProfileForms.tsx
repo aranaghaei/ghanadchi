@@ -269,38 +269,126 @@ export function AddressForm() {
   );
 }
 
+type BuyerSettingsResponse = {
+  personal: { language: string; calendar: string; notifyOrderStatus: boolean; notifyPromotions: boolean; notifySms: boolean };
+  organization: { notifyOrderEvents: boolean; notifySettlementEvents: boolean; requireOrderApproval: boolean };
+  organizationInfo: { id: string; name: string; role: string; canManageOrganization: boolean };
+  message?: string;
+};
+
 export function SettingsForm() {
-  const [notifications, setNotifications] = useState({ orders: true, offers: false, system: true });
-  const [checked, setChecked] = useState(false);
+  const [data, setData] = useState<BuyerSettingsResponse | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [success, setSuccess] = useState<string | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    apiRequest<BuyerSettingsResponse>("/buyer/settings")
+      .then((result) => { if (active) setData(result); })
+      .catch((cause: unknown) => {
+        if (!active) return;
+        setLoadError(cause instanceof Error ? cause.message : "دریافت تنظیمات ناموفق بود.");
+      })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, []);
+
+  const submit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!data) return;
+    setError(null);
+    setSuccess(null);
+    setSaving(true);
+    try {
+      const payload = data.organizationInfo.canManageOrganization
+        ? { personal: data.personal, organization: data.organization }
+        : { personal: data.personal };
+      const result = await apiRequest<BuyerSettingsResponse>("/buyer/settings", { method: "PATCH", body: JSON.stringify(payload) });
+      setData(result);
+      setSuccess(result.message ?? "تنظیمات در سرور ذخیره شد.");
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "ذخیره تنظیمات ناموفق بود.");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  if (loading) {
+    return <section className={styles.panel}><LoadingState label="در حال دریافت تنظیمات از سرور..." /></section>;
+  }
+  if (loadError || !data) {
+    return <section className={styles.panel}><Alert tone="danger">{loadError ?? "تنظیمات دریافت نشد."}</Alert></section>;
+  }
+
+  const setPersonal = (patch: Partial<BuyerSettingsResponse["personal"]>) =>
+    setData((current) => current ? { ...current, personal: { ...current.personal, ...patch } } : current);
+  const setOrg = (patch: Partial<BuyerSettingsResponse["organization"]>) =>
+    setData((current) => current ? { ...current, organization: { ...current.organization, ...patch } } : current);
+  const orgEditable = data.organizationInfo.canManageOrganization;
 
   return (
-    <form
-      className={styles.panel}
-      onSubmit={(event) => {
-        event.preventDefault();
-        setChecked(true);
-      }}
-    >
-      <div className={styles.panelHeader}><h2 className={styles.panelTitle}>تنظیمات اعلان‌های حساب</h2></div>
-      {checked && <Alert tone="warning" title="تنظیمات ذخیره نشد">{LOCAL_ONLY}</Alert>}
-      <div style={{ display: "grid", gap: "var(--space-3)" }}>
+    <form className={styles.panel} onSubmit={submit} noValidate>
+      <div className={styles.panelHeader}>
+        <div>
+          <h2 className={styles.panelTitle}>تنظیمات شخصی و سازمانی</h2>
+          <p className={styles.panelSubtitle}>تنظیمات شخصی برای حساب شما و تنظیمات سازمانی برای کسب‌وکار «{data.organizationInfo.name}» ذخیره می‌شود.</p>
+        </div>
+        <Badge tone="info">نقش سازمانی: {data.organizationInfo.role}</Badge>
+      </div>
+      {error && <Alert tone="danger">{error}</Alert>}
+      {success && <Alert tone="success">{success}</Alert>}
+
+      <h3 style={{ fontSize: "var(--text-base)", marginBlock: "var(--space-4) var(--space-2)" }}>تنظیمات شخصی</h3>
+      <div className={styles.formGrid}>
+        <Field label="زبان" htmlFor="set-language">
+          <Select id="set-language" value={data.personal.language} onChange={(event) => setPersonal({ language: event.target.value })}>
+            <option value="fa">فارسی</option>
+            <option value="en">English</option>
+          </Select>
+        </Field>
+        <Field label="تقویم" htmlFor="set-calendar">
+          <Select id="set-calendar" value={data.personal.calendar} onChange={(event) => setPersonal({ calendar: event.target.value })}>
+            <option value="jalali">شمسی (جلالی)</option>
+            <option value="gregorian">میلادی</option>
+          </Select>
+        </Field>
+      </div>
+      <div style={{ display: "grid", gap: "var(--space-3)", marginBlockStart: "var(--space-3)" }}>
         {([
-          { key: "orders", label: "اعلان وضعیت سفارش‌ها و ارسال" },
-          { key: "offers", label: "پیشنهادهای کالا و پله‌های قیمتی" },
-          { key: "system", label: "اطلاعیه‌های سیستم و تسویه" },
+          { key: "notifyOrderStatus", label: "اعلان وضعیت سفارش‌ها و ارسال" },
+          { key: "notifyPromotions", label: "اعلان پیشنهادهای کالا و پله‌های قیمتی" },
+          { key: "notifySms", label: "ارسال پیامک برای رویدادهای مهم" },
         ] as const).map((option) => (
           <label key={option.key} style={{ display: "flex", alignItems: "center", gap: "0.6rem", fontSize: "var(--text-sm)" }}>
-            <input
-              type="checkbox"
-              checked={notifications[option.key]}
-              onChange={(event) => setNotifications((current) => ({ ...current, [option.key]: event.target.checked }))}
-              style={{ accentColor: "var(--workspace-accent, var(--brand))" }}
-            />
+            <input type="checkbox" checked={data.personal[option.key]} onChange={(event) => setPersonal({ [option.key]: event.target.checked })} style={{ accentColor: "var(--workspace-accent, var(--brand))" }} />
             {option.label}
           </label>
         ))}
       </div>
-      <div className={styles.actionRow}><Button type="submit">بررسی تنظیمات</Button></div>
+
+      <h3 style={{ fontSize: "var(--text-base)", marginBlock: "var(--space-6) var(--space-2)" }}>تنظیمات سازمانی</h3>
+      {!orgEditable && (
+        <Alert tone="info">فقط مالک یا مدیر سازمان می‌تواند تنظیمات سازمانی را تغییر دهد؛ این مقادیر برای شما قابل مشاهده است.</Alert>
+      )}
+      <div style={{ display: "grid", gap: "var(--space-3)", marginBlockStart: "var(--space-3)" }}>
+        {([
+          { key: "notifyOrderEvents", label: "اعلان رویدادهای سفارش سازمان" },
+          { key: "notifySettlementEvents", label: "اعلان رویدادهای تسویه و مالی" },
+          { key: "requireOrderApproval", label: "نیاز به تأیید مدیر برای ثبت سفارش" },
+        ] as const).map((option) => (
+          <label key={option.key} style={{ display: "flex", alignItems: "center", gap: "0.6rem", fontSize: "var(--text-sm)" }}>
+            <input type="checkbox" checked={data.organization[option.key]} disabled={!orgEditable} onChange={(event) => setOrg({ [option.key]: event.target.checked })} style={{ accentColor: "var(--workspace-accent, var(--brand))" }} />
+            {option.label}
+          </label>
+        ))}
+      </div>
+
+      <div className={styles.actionRow}>
+        <Button type="submit" disabled={saving}>{saving ? "در حال ذخیره..." : "ذخیره تنظیمات"}</Button>
+      </div>
     </form>
   );
 }

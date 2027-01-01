@@ -183,6 +183,9 @@ model User {
   reviewedVerifications VerificationCase[]       @relation("VerificationReviewer")
   uploadedDocuments     VerificationDocument[]   @relation("DocumentUploader")
   reviewedDocuments     VerificationDocument[]   @relation("DocumentReviewer")
+  favorites             Favorite[]
+  compareItems          CompareItem[]
+  preference            UserPreference?
 
   @@index([status, createdAt])
   @@map("users")
@@ -346,6 +349,7 @@ model Organization {
   deletedAt      DateTime?          @db.Timestamptz(3)
 
   memberships       OrganizationMembership[]
+  preference        OrganizationPreference?
   invitations       OrganizationInvitation[]
   addresses         OrganizationAddress[]
   store             SellerStore?
@@ -571,6 +575,8 @@ model Product {
   media      ProductMedia[]
   attributes ProductAttribute[]
   offers     SellerOffer[]
+  favorites  Favorite[]
+  compareItems CompareItem[]
 
   @@index([status, publishedAt])
   @@index([brandId])
@@ -1603,4 +1609,66 @@ model SupportTicketAttachment {
   @@index([ticketId])
   @@index([messageId])
   @@map("support_ticket_attachments")
+}
+
+// ---------------------------------------------------------------------------
+// Buyer saved lists and persisted account/organization preferences
+// ---------------------------------------------------------------------------
+
+model Favorite {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @db.Uuid
+  productId String   @db.Uuid
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, productId])
+  @@index([userId, createdAt])
+  @@index([productId])
+  @@map("favorites")
+}
+
+model CompareItem {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @db.Uuid
+  productId String   @db.Uuid
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, productId])
+  @@index([userId, createdAt])
+  @@index([productId])
+  @@map("compare_items")
+}
+
+model UserPreference {
+  userId               String   @id @db.Uuid
+  language             String   @default("fa") @db.VarChar(10)
+  calendar             String   @default("jalali") @db.VarChar(16)
+  notifyOrderStatus    Boolean  @default(true)
+  notifyPromotions     Boolean  @default(false)
+  notifySms            Boolean  @default(false)
+  createdAt            DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt            DateTime @updatedAt @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("user_preferences")
+}
+
+model OrganizationPreference {
+  organizationId          String   @id @db.Uuid
+  notifyOrderEvents       Boolean  @default(true)
+  notifySettlementEvents  Boolean  @default(true)
+  requireOrderApproval    Boolean  @default(false)
+  createdAt               DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt               DateTime @updatedAt @db.Timestamptz(3)
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@map("organization_preferences")
 }

@@ -1,35 +1,37 @@
 import { WorkspacePage, type WorkspaceBlueprint } from "@/components/workspace/WorkspacePage";
-import { BulkCsvPreview } from "../_components/SellerTools";
+import { BulkImportClient } from "../_components/SellerOperations";
 
 const blueprint: WorkspaceBlueprint = {
   eyebrow: "فضای تأمین‌کننده · عملیات گروهی",
   title: "ورود گروهی کالا",
-  description: "آماده‌سازی و بررسی قالب فهرست کالاها پیش از بارگذاری گروهی در سرویس رسمی.",
+  description: "چند کالا را با فایل CSV یا متن جدولی به‌صورت پیش‌نویس در پایگاه داده ثبت کنید.",
+  demoNotice: false,
   action: { label: "مدیریت محصولات", href: "/seller/products" },
   panels: [
     {
       kind: "detail",
-      title: "ستون‌های موردانتظار فایل گروهی",
+      title: "ستون‌های فایل گروهی",
       rows: [
-        { label: "ستون ۱", value: "نام کالا (حداقل ۳ کاراکتر)" },
-        { label: "ستون ۲", value: "واحد اندازه‌گیری (کیلوگرم، عدد، مجموعه...)" },
-        { label: "ستون ۳", value: "قیمت پایه به تومان (عدد مثبت)" },
-        { label: "ستون ۴", value: "حداقل سفارش (عدد صحیح مثبت)" },
-        { label: "ستون‌های تکمیلی آینده", value: "گارانتی، شرایط نگهداری، کد کالا" },
+        { label: "name", value: "نام کالا (الزامی، حداقل ۳ نویسه)" },
+        { label: "categorySlug", value: "نامک دسته‌بندی فعال (الزامی)" },
+        { label: "unit", value: "KILOGRAM, GRAM, PIECE, SET, LITER, CARTON, BOX, PACK (الزامی)" },
+        { label: "priceToman", value: "قیمت پایه به تومان (الزامی)" },
+        { label: "minimumQuantity / stockQuantity", value: "حداقل سفارش و موجودی اولیه (اختیاری، پیش‌فرض ۱ و ۰)" },
+        { label: "brandSlug / sku / shortDescription", value: "نامک برند، کد کالا و توضیح کوتاه (اختیاری)" },
       ],
     },
   ],
   sidebar: [
     {
       kind: "guide",
-      title: "محدودیت‌های فعلی",
+      title: "نکات ورود گروهی",
       items: [
-        "هیچ فایلی از دستگاه شما بارگذاری یا به سرور ارسال نمی‌شود.",
-        "پیش‌نمایش فوق صرفاً تجزیه محلی متن جدولی را نشان می‌دهد.",
-        "پس از اتصال سرویس، اعتبارسنجی کامل شامل تکراریابی و بررسی دسته‌بندی انجام می‌شود.",
+        "کالاها در وضعیت پیش‌نویس ثبت می‌شوند و پس از بارگذاری تصویر می‌توانید درخواست تأیید ارسال کنید.",
+        "برای هر بار ورود حداکثر ۱۰۰ ردیف مجاز است.",
+        "اگر یکی از ردیف‌ها خطا داشته باشد، هیچ رکوردی ثبت نمی‌شود و شماره ردیف خطا نمایش داده می‌شود.",
       ],
       links: [
-        { label: "تعریف تکی کالا", href: "/seller/products" },
+        { label: "مدیریت محصولات", href: "/seller/products" },
         { label: "دسته‌بندی کالاها", href: "/seller/categories" },
       ],
     },
@@ -37,5 +39,5 @@ const blueprint: WorkspaceBlueprint = {
 };
 
 export default function SellerBulkPage() {
-  return <WorkspacePage blueprint={blueprint}><BulkCsvPreview /></WorkspacePage>;
+  return <WorkspacePage blueprint={blueprint}><BulkImportClient /></WorkspacePage>;
 }

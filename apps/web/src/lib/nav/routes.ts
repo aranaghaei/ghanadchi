@@ -7,8 +7,8 @@ export interface NavItem {
 }
 
 export const PUBLIC_MAIN_NAV: NavItem[] = [
-  { label: "دسته‌بندی کالاها", href: "/categories" },
-  { label: "همه محصولات", href: "/products" },
+  { label: "دسته‌بندی ها", href: "/categories" },
+  { label: "محصولات", href: "/products" },
   { label: "برندها", href: "/brands" },
   { label: "تأمین‌کنندگان", href: "/suppliers" },
   { label: "جست‌وجوی پیشرفته", href: "/advanced-search" },
@@ -108,7 +108,7 @@ export const SELLER_NAV: WorkspaceNavSection[] = [
     title: "کالا و موجودی",
     items: [
       { label: "مدیریت محصولات", href: "/seller/products", icon: "▣" },
-      { label: "دسته‌بندی کالاها", href: "/seller/categories", icon: "☰" },
+      { label: "دسته‌بندی ها", href: "/seller/categories", icon: "☰" },
       { label: "موجودی انبار", href: "/seller/inventory", icon: "▤" },
       { label: "کنترل موجودی", href: "/seller/stock", icon: "↻" },
       { label: "قیمت‌گذاری", href: "/seller/pricing", icon: "◉" },

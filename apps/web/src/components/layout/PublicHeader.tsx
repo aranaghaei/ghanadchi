@@ -62,12 +62,8 @@ export function PublicHeader() {
 
           <div className={[styles.headerActions, styles.headerActionsEntrance].join(" ")}>
             <Link href="/cart" className={styles.headerIconLink}>
-              سبد
+          سبدخرید
               {cartCount > 0 && <span className={styles.countPill}>{cartCount}</span>}
-            </Link>
-            <Link href="/compare" className={styles.headerIconLink}>
-              مقایسه
-              {compare.length > 0 && <span className={styles.countPill}>{compare.length}</span>}
             </Link>
             <div className={styles.headerCta}>
               <Link href="/login" className={[buttonClasses("ghost", "sm"), styles.headerCtaLogin].join(" ")}>ورود</Link>

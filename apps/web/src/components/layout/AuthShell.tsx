@@ -26,7 +26,7 @@ export function AuthShell({
   eyebrow = "قنادچی",
   title,
   description,
-  imageSrc = "/images/brand/ghanadchi-ath.png",
+  imageSrc = "/images/brand/ghanadchi-ath.webp",
   imageAlt = "",
   highlights = DEFAULT_HIGHLIGHTS,
   compact = false,

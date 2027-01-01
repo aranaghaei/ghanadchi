@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Breadcrumbs } from "@/components/ui/Navigation";
-import { DemoNotice, PageTitle } from "@/components/ui/Surface";
+import { PageTitle } from "@/components/ui/Surface";
 import { CompareClient } from "./_components/CompareClient";
 import styles from "../public-pages.module.css";
 
@@ -15,7 +15,6 @@ export default function ComparePage() {
           eyebrow="تصمیم آگاهانه"
           title="مقایسه کالاهای عمده"
           description="قیمت پله‌ای، حداقل سفارش، موجودی و مشخصات فنی کالاها را کنار هم ببینید."
-          action={<DemoNotice />}
         />
       </div>
       <CompareClient />

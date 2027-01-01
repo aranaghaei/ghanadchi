@@ -20,6 +20,7 @@ import { ShippingModule } from './modules/shipping/shipping.module.js';
 import { NotificationsModule } from './modules/notifications/notifications.module.js';
 import { SupportModule } from './modules/support/support.module.js';
 import { BuyerModule } from './modules/buyer/buyer.module.js';
+import { SellerModule } from './modules/seller/seller.module.js';
 
 @Module({
   imports: [
@@ -40,6 +41,7 @@ import { BuyerModule } from './modules/buyer/buyer.module.js';
     NotificationsModule,
     SupportModule,
     BuyerModule,
+    SellerModule,
   ],
   providers: [
     { provide: APP_GUARD, useExisting: CorsOriginGuard },

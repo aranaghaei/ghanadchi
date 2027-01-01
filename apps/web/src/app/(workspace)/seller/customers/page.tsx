@@ -1,32 +1,21 @@
 import { WorkspacePage, type WorkspaceBlueprint } from "@/components/workspace/WorkspacePage";
+import { CustomersClient } from "../_components/SellerOperations";
 
 const blueprint: WorkspaceBlueprint = {
   eyebrow: "فضای تأمین‌کننده · ارتباط با خریداران",
   title: "مشتریان",
-  description: "نمونه فهرست کسب‌وکارهای خریدار و سابقه همکاری پیش از اتصال سرویس سفارش.",
-  metrics: [
-    { label: "خریداران نمونه", value: "۳ مورد", detail: "داده نمایشی" },
-    { label: "خریدار تکرارکننده", value: "۲ مورد", detail: "بیش از یک سفارش" },
-    { label: "شهرهای تحت پوشش", value: "۲ مورد", detail: "تهران و شیراز" },
-    { label: "دسترسی به جزئیات", value: "غیرفعال", detail: "پس از اتصال سرویس" },
-  ],
-  panels: [
-    {
-      kind: "table",
-      title: "فهرست خریداران نمونه",
-      columns: ["کسب‌وکار", "شهر", "تعداد سفارش نمونه", "آخرین سفارش", "وضعیت همکاری"],
-      rows: [
-        ["قنادی نگار", "تهران", "۳", "۱۴۰۴/۰۹/۳۰", { status: "approved", label: "فعال (نمونه)" }],
-        ["کارگاه شیرینی آفتاب", "شیراز", "۲", "۱۴۰۴/۰۹/۲۴", { status: "approved", label: "فعال (نمونه)" }],
-        ["نانوایی سنتی کوثر", "کرج", "۱", "۱۴۰۴/۰۹/۱۰", { status: "pending", label: "جدید" }],
-      ],
-    },
+  description: "فهرست خریداران واقعی از سفارش‌های همین فروشگاه؛ تعداد سفارش، مبلغ خرید، آخرین خرید و وضعیت همکاری.",
+  demoNotice: false,
+  action: { label: "سفارش‌ها", href: "/seller/orders" },
+  panels: [],
+  sidebar: [
     {
       kind: "guide",
       title: "حریم خصوصی اطلاعات خریدار",
       items: [
-        "اطلاعات تماس و نشانی خریداران تنها پس از تأیید سفارش و اتصال سرویس مجاز در دسترس قرار می‌گیرد.",
-        "هیچ فهرستی از مشتریان واقعی در پیش‌نمایش وجود ندارد.",
+        "این فهرست از سفارش‌های فروشگاه شما استخراج می‌شود و سفارش‌های فروشندگان دیگر در آن دیده نمی‌شود.",
+        "سفارش‌های لغو یا ردشده در تعداد و مبلغ خرید محاسبه نمی‌شوند.",
+        "اطلاعات تماس خریداران در این صفحه نمایش داده نمی‌شود.",
       ],
       links: [
         { label: "پیام‌ها", href: "/seller/messages" },
@@ -37,5 +26,5 @@ const blueprint: WorkspaceBlueprint = {
 };
 
 export default function SellerCustomersPage() {
-  return <WorkspacePage blueprint={blueprint} />;
+  return <WorkspacePage blueprint={blueprint}><CustomersClient /></WorkspacePage>;
 }

@@ -13,7 +13,7 @@ export default function VerifyOtpPage() {
       eyebrow="تأیید شماره همراه"
       title={<>تأیید سریع،<br />ورود مطمئن.</>}
       description="کد پیامک‌شده را وارد کنید تا ورود یا تأیید شماره همراه شما با امنیت کامل انجام شود."
-      imageSrc="/images/brand/ghanadchi-ath.png"
+      imageSrc="/images/brand/ghanadchi-ath.webp"
       highlights={[
         "کد ۶ رقمی با اعتبار کوتاه",
         "ارسال مجدد با محدودیت امن",

@@ -13,7 +13,7 @@ export default function SessionExpiredPage() {
       eyebrow="نشست کاربری"
       title={<>برای ادامه، دوباره<br />وارد حساب شوید.</>}
       description="به دلایل امنیتی یا پایان اعتبار، نشست قبلی شما فعال نیست."
-      imageSrc="/images/brand/ghanadchi-ath.png"
+      imageSrc="/images/brand/ghanadchi-ath.webp"
       highlights={["حفاظت از امنیت حساب", "ادامه کار پس از ورود مجدد", "اطلاعات حساب شما حفظ شده است"]}
       compact
     >

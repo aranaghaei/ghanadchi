@@ -279,6 +279,7 @@ export type OrganizationWhereInput = {
   updatedAt?: Prisma.DateTimeFilter<"Organization"> | Date | string
   deletedAt?: Prisma.DateTimeNullableFilter<"Organization"> | Date | string | null
   memberships?: Prisma.OrganizationMembershipListRelationFilter
+  preference?: Prisma.XOR<Prisma.OrganizationPreferenceNullableScalarRelationFilter, Prisma.OrganizationPreferenceWhereInput> | null
   invitations?: Prisma.OrganizationInvitationListRelationFilter
   addresses?: Prisma.OrganizationAddressListRelationFilter
   store?: Prisma.XOR<Prisma.SellerStoreNullableScalarRelationFilter, Prisma.SellerStoreWhereInput> | null
@@ -307,6 +308,7 @@ export type OrganizationOrderByWithRelationInput = {
   updatedAt?: Prisma.SortOrder
   deletedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   memberships?: Prisma.OrganizationMembershipOrderByRelationAggregateInput
+  preference?: Prisma.OrganizationPreferenceOrderByWithRelationInput
   invitations?: Prisma.OrganizationInvitationOrderByRelationAggregateInput
   addresses?: Prisma.OrganizationAddressOrderByRelationAggregateInput
   store?: Prisma.SellerStoreOrderByWithRelationInput
@@ -338,6 +340,7 @@ export type OrganizationWhereUniqueInput = Prisma.AtLeast<{
   updatedAt?: Prisma.DateTimeFilter<"Organization"> | Date | string
   deletedAt?: Prisma.DateTimeNullableFilter<"Organization"> | Date | string | null
   memberships?: Prisma.OrganizationMembershipListRelationFilter
+  preference?: Prisma.XOR<Prisma.OrganizationPreferenceNullableScalarRelationFilter, Prisma.OrganizationPreferenceWhereInput> | null
   invitations?: Prisma.OrganizationInvitationListRelationFilter
   addresses?: Prisma.OrganizationAddressListRelationFilter
   store?: Prisma.XOR<Prisma.SellerStoreNullableScalarRelationFilter, Prisma.SellerStoreWhereInput> | null
@@ -412,6 +415,7 @@ export type OrganizationCreateInput = {
   updatedAt?: Date | string
   deletedAt?: Date | string | null
   memberships?: Prisma.OrganizationMembershipCreateNestedManyWithoutOrganizationInput
+  preference?: Prisma.OrganizationPreferenceCreateNestedOneWithoutOrganizationInput
   invitations?: Prisma.OrganizationInvitationCreateNestedManyWithoutOrganizationInput
   addresses?: Prisma.OrganizationAddressCreateNestedManyWithoutOrganizationInput
   store?: Prisma.SellerStoreCreateNestedOneWithoutOrganizationInput
@@ -440,6 +444,7 @@ export type OrganizationUncheckedCreateInput = {
   updatedAt?: Date | string
   deletedAt?: Date | string | null
   memberships?: Prisma.OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
+  preference?: Prisma.OrganizationPreferenceUncheckedCreateNestedOneWithoutOrganizationInput
   invitations?: Prisma.OrganizationInvitationUncheckedCreateNestedManyWithoutOrganizationInput
   addresses?: Prisma.OrganizationAddressUncheckedCreateNestedManyWithoutOrganizationInput
   store?: Prisma.SellerStoreUncheckedCreateNestedOneWithoutOrganizationInput
@@ -468,6 +473,7 @@ export type OrganizationUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   memberships?: Prisma.OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
+  preference?: Prisma.OrganizationPreferenceUpdateOneWithoutOrganizationNestedInput
   invitations?: Prisma.OrganizationInvitationUpdateManyWithoutOrganizationNestedInput
   addresses?: Prisma.OrganizationAddressUpdateManyWithoutOrganizationNestedInput
   store?: Prisma.SellerStoreUpdateOneWithoutOrganizationNestedInput
@@ -496,6 +502,7 @@ export type OrganizationUncheckedUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   memberships?: Prisma.OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
+  preference?: Prisma.OrganizationPreferenceUncheckedUpdateOneWithoutOrganizationNestedInput
   invitations?: Prisma.OrganizationInvitationUncheckedUpdateManyWithoutOrganizationNestedInput
   addresses?: Prisma.OrganizationAddressUncheckedUpdateManyWithoutOrganizationNestedInput
   store?: Prisma.SellerStoreUncheckedUpdateOneWithoutOrganizationNestedInput
@@ -750,6 +757,20 @@ export type OrganizationUpdateOneRequiredWithoutBuyerOrdersNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.OrganizationUpdateToOneWithWhereWithoutBuyerOrdersInput, Prisma.OrganizationUpdateWithoutBuyerOrdersInput>, Prisma.OrganizationUncheckedUpdateWithoutBuyerOrdersInput>
 }
 
+export type OrganizationCreateNestedOneWithoutPreferenceInput = {
+  create?: Prisma.XOR<Prisma.OrganizationCreateWithoutPreferenceInput, Prisma.OrganizationUncheckedCreateWithoutPreferenceInput>
+  connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutPreferenceInput
+  connect?: Prisma.OrganizationWhereUniqueInput
+}
+
+export type OrganizationUpdateOneRequiredWithoutPreferenceNestedInput = {
+  create?: Prisma.XOR<Prisma.OrganizationCreateWithoutPreferenceInput, Prisma.OrganizationUncheckedCreateWithoutPreferenceInput>
+  connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutPreferenceInput
+  upsert?: Prisma.OrganizationUpsertWithoutPreferenceInput
+  connect?: Prisma.OrganizationWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.OrganizationUpdateToOneWithWhereWithoutPreferenceInput, Prisma.OrganizationUpdateWithoutPreferenceInput>, Prisma.OrganizationUncheckedUpdateWithoutPreferenceInput>
+}
+
 export type OrganizationCreateWithoutMembershipsInput = {
   id?: string
   name: string
@@ -768,6 +789,7 @@ export type OrganizationCreateWithoutMembershipsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   deletedAt?: Date | string | null
+  preference?: Prisma.OrganizationPreferenceCreateNestedOneWithoutOrganizationInput
   invitations?: Prisma.OrganizationInvitationCreateNestedManyWithoutOrganizationInput
   addresses?: Prisma.OrganizationAddressCreateNestedManyWithoutOrganizationInput
   store?: Prisma.SellerStoreCreateNestedOneWithoutOrganizationInput
@@ -795,6 +817,7 @@ export type OrganizationUncheckedCreateWithoutMembershipsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   deletedAt?: Date | string | null
+  preference?: Prisma.OrganizationPreferenceUncheckedCreateNestedOneWithoutOrganizationInput
   invitations?: Prisma.OrganizationInvitationUncheckedCreateNestedManyWithoutOrganizationInput
   addresses?: Prisma.OrganizationAddressUncheckedCreateNestedManyWithoutOrganizationInput
   store?: Prisma.SellerStoreUncheckedCreateNestedOneWithoutOrganizationInput
@@ -838,6 +861,7 @@ export type OrganizationUpdateWithoutMembershipsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  preference?: Prisma.OrganizationPreferenceUpdateOneWithoutOrganizationNestedInput
   invitations?: Prisma.OrganizationInvitationUpdateManyWithoutOrganizationNestedInput
   addresses?: Prisma.OrganizationAddressUpdateManyWithoutOrganizationNestedInput
   store?: Prisma.SellerStoreUpdateOneWithoutOrganizationNestedInput
@@ -865,6 +889,7 @@ export type OrganizationUncheckedUpdateWithoutMembershipsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  preference?: Prisma.OrganizationPreferenceUncheckedUpdateOneWithoutOrganizationNestedInput
   invitations?: Prisma.OrganizationInvitationUncheckedUpdateManyWithoutOrganizationNestedInput
   addresses?: Prisma.OrganizationAddressUncheckedUpdateManyWithoutOrganizationNestedInput
   store?: Prisma.SellerStoreUncheckedUpdateOneWithoutOrganizationNestedInput
@@ -893,6 +918,7 @@ export type OrganizationCreateWithoutInvitationsInput = {
   updatedAt?: Date | string
   deletedAt?: Date | string | null
   memberships?: Prisma.OrganizationMembershipCreateNestedManyWithoutOrganizationInput
+  preference?: Prisma.OrganizationPreferenceCreateNestedOneWithoutOrganizationInput
   addresses?: Prisma.OrganizationAddressCreateNestedManyWithoutOrganizationInput
   store?: Prisma.SellerStoreCreateNestedOneWithoutOrganizationInput
   verificationCases?: Prisma.VerificationCaseCreateNestedManyWithoutOrganizationInput
@@ -920,6 +946,7 @@ export type OrganizationUncheckedCreateWithoutInvitationsInput = {
   updatedAt?: Date | string
   deletedAt?: Date | string | null
   memberships?: Prisma.OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
+  preference?: Prisma.OrganizationPreferenceUncheckedCreateNestedOneWithoutOrganizationInput
   addresses?: Prisma.OrganizationAddressUncheckedCreateNestedManyWithoutOrganizationInput
   store?: Prisma.SellerStoreUncheckedCreateNestedOneWithoutOrganizationInput
   verificationCases?: Prisma.VerificationCaseUncheckedCreateNestedManyWithoutOrganizationInput
@@ -963,6 +990,7 @@ export type OrganizationUpdateWithoutInvitationsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   memberships?: Prisma.OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
+  preference?: Prisma.OrganizationPreferenceUpdateOneWithoutOrganizationNestedInput
   addresses?: Prisma.OrganizationAddressUpdateManyWithoutOrganizationNestedInput
   store?: Prisma.SellerStoreUpdateOneWithoutOrganizationNestedInput
   verificationCases?: Prisma.VerificationCaseUpdateManyWithoutOrganizationNestedInput
@@ -990,6 +1018,7 @@ export type OrganizationUncheckedUpdateWithoutInvitationsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   memberships?: Prisma.OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
+  preference?: Prisma.OrganizationPreferenceUncheckedUpdateOneWithoutOrganizationNestedInput
   addresses?: Prisma.OrganizationAddressUncheckedUpdateManyWithoutOrganizationNestedInput
   store?: Prisma.SellerStoreUncheckedUpdateOneWithoutOrganizationNestedInput
   verificationCases?: Prisma.VerificationCaseUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -1017,6 +1046,7 @@ export type OrganizationCreateWithoutAddressesInput = {
   updatedAt?: Date | string
   deletedAt?: Date | string | null
   memberships?: Prisma.OrganizationMembershipCreateNestedManyWithoutOrganizationInput
+  preference?: Prisma.OrganizationPreferenceCreateNestedOneWithoutOrganizationInput
   invitations?: Prisma.OrganizationInvitationCreateNestedManyWithoutOrganizationInput
   store?: Prisma.SellerStoreCreateNestedOneWithoutOrganizationInput
   verificationCases?: Prisma.VerificationCaseCreateNestedManyWithoutOrganizationInput
@@ -1044,6 +1074,7 @@ export type OrganizationUncheckedCreateWithoutAddressesInput = {
   updatedAt?: Date | string
   deletedAt?: Date | string | null
   memberships?: Prisma.OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
+  preference?: Prisma.OrganizationPreferenceUncheckedCreateNestedOneWithoutOrganizationInput
   invitations?: Prisma.OrganizationInvitationUncheckedCreateNestedManyWithoutOrganizationInput
   store?: Prisma.SellerStoreUncheckedCreateNestedOneWithoutOrganizationInput
   verificationCases?: Prisma.VerificationCaseUncheckedCreateNestedManyWithoutOrganizationInput
@@ -1087,6 +1118,7 @@ export type OrganizationUpdateWithoutAddressesInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   memberships?: Prisma.OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
+  preference?: Prisma.OrganizationPreferenceUpdateOneWithoutOrganizationNestedInput
   invitations?: Prisma.OrganizationInvitationUpdateManyWithoutOrganizationNestedInput
   store?: Prisma.SellerStoreUpdateOneWithoutOrganizationNestedInput
   verificationCases?: Prisma.VerificationCaseUpdateManyWithoutOrganizationNestedInput
@@ -1114,6 +1146,7 @@ export type OrganizationUncheckedUpdateWithoutAddressesInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   memberships?: Prisma.OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
+  preference?: Prisma.OrganizationPreferenceUncheckedUpdateOneWithoutOrganizationNestedInput
   invitations?: Prisma.OrganizationInvitationUncheckedUpdateManyWithoutOrganizationNestedInput
   store?: Prisma.SellerStoreUncheckedUpdateOneWithoutOrganizationNestedInput
   verificationCases?: Prisma.VerificationCaseUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -1141,6 +1174,7 @@ export type OrganizationCreateWithoutStoreInput = {
   updatedAt?: Date | string
   deletedAt?: Date | string | null
   memberships?: Prisma.OrganizationMembershipCreateNestedManyWithoutOrganizationInput
+  preference?: Prisma.OrganizationPreferenceCreateNestedOneWithoutOrganizationInput
   invitations?: Prisma.OrganizationInvitationCreateNestedManyWithoutOrganizationInput
   addresses?: Prisma.OrganizationAddressCreateNestedManyWithoutOrganizationInput
   verificationCases?: Prisma.VerificationCaseCreateNestedManyWithoutOrganizationInput
@@ -1168,6 +1202,7 @@ export type OrganizationUncheckedCreateWithoutStoreInput = {
   updatedAt?: Date | string
   deletedAt?: Date | string | null
   memberships?: Prisma.OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
+  preference?: Prisma.OrganizationPreferenceUncheckedCreateNestedOneWithoutOrganizationInput
   invitations?: Prisma.OrganizationInvitationUncheckedCreateNestedManyWithoutOrganizationInput
   addresses?: Prisma.OrganizationAddressUncheckedCreateNestedManyWithoutOrganizationInput
   verificationCases?: Prisma.VerificationCaseUncheckedCreateNestedManyWithoutOrganizationInput
@@ -1211,6 +1246,7 @@ export type OrganizationUpdateWithoutStoreInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   memberships?: Prisma.OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
+  preference?: Prisma.OrganizationPreferenceUpdateOneWithoutOrganizationNestedInput
   invitations?: Prisma.OrganizationInvitationUpdateManyWithoutOrganizationNestedInput
   addresses?: Prisma.OrganizationAddressUpdateManyWithoutOrganizationNestedInput
   verificationCases?: Prisma.VerificationCaseUpdateManyWithoutOrganizationNestedInput
@@ -1238,6 +1274,7 @@ export type OrganizationUncheckedUpdateWithoutStoreInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   memberships?: Prisma.OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
+  preference?: Prisma.OrganizationPreferenceUncheckedUpdateOneWithoutOrganizationNestedInput
   invitations?: Prisma.OrganizationInvitationUncheckedUpdateManyWithoutOrganizationNestedInput
   addresses?: Prisma.OrganizationAddressUncheckedUpdateManyWithoutOrganizationNestedInput
   verificationCases?: Prisma.VerificationCaseUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -1265,6 +1302,7 @@ export type OrganizationCreateWithoutVerificationCasesInput = {
   updatedAt?: Date | string
   deletedAt?: Date | string | null
   memberships?: Prisma.OrganizationMembershipCreateNestedManyWithoutOrganizationInput
+  preference?: Prisma.OrganizationPreferenceCreateNestedOneWithoutOrganizationInput
   invitations?: Prisma.OrganizationInvitationCreateNestedManyWithoutOrganizationInput
   addresses?: Prisma.OrganizationAddressCreateNestedManyWithoutOrganizationInput
   store?: Prisma.SellerStoreCreateNestedOneWithoutOrganizationInput
@@ -1292,6 +1330,7 @@ export type OrganizationUncheckedCreateWithoutVerificationCasesInput = {
   updatedAt?: Date | string
   deletedAt?: Date | string | null
   memberships?: Prisma.OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
+  preference?: Prisma.OrganizationPreferenceUncheckedCreateNestedOneWithoutOrganizationInput
   invitations?: Prisma.OrganizationInvitationUncheckedCreateNestedManyWithoutOrganizationInput
   addresses?: Prisma.OrganizationAddressUncheckedCreateNestedManyWithoutOrganizationInput
   store?: Prisma.SellerStoreUncheckedCreateNestedOneWithoutOrganizationInput
@@ -1335,6 +1374,7 @@ export type OrganizationUpdateWithoutVerificationCasesInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   memberships?: Prisma.OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
+  preference?: Prisma.OrganizationPreferenceUpdateOneWithoutOrganizationNestedInput
   invitations?: Prisma.OrganizationInvitationUpdateManyWithoutOrganizationNestedInput
   addresses?: Prisma.OrganizationAddressUpdateManyWithoutOrganizationNestedInput
   store?: Prisma.SellerStoreUpdateOneWithoutOrganizationNestedInput
@@ -1362,6 +1402,7 @@ export type OrganizationUncheckedUpdateWithoutVerificationCasesInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   memberships?: Prisma.OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
+  preference?: Prisma.OrganizationPreferenceUncheckedUpdateOneWithoutOrganizationNestedInput
   invitations?: Prisma.OrganizationInvitationUncheckedUpdateManyWithoutOrganizationNestedInput
   addresses?: Prisma.OrganizationAddressUncheckedUpdateManyWithoutOrganizationNestedInput
   store?: Prisma.SellerStoreUncheckedUpdateOneWithoutOrganizationNestedInput
@@ -1389,6 +1430,7 @@ export type OrganizationCreateWithoutWarehousesInput = {
   updatedAt?: Date | string
   deletedAt?: Date | string | null
   memberships?: Prisma.OrganizationMembershipCreateNestedManyWithoutOrganizationInput
+  preference?: Prisma.OrganizationPreferenceCreateNestedOneWithoutOrganizationInput
   invitations?: Prisma.OrganizationInvitationCreateNestedManyWithoutOrganizationInput
   addresses?: Prisma.OrganizationAddressCreateNestedManyWithoutOrganizationInput
   store?: Prisma.SellerStoreCreateNestedOneWithoutOrganizationInput
@@ -1416,6 +1458,7 @@ export type OrganizationUncheckedCreateWithoutWarehousesInput = {
   updatedAt?: Date | string
   deletedAt?: Date | string | null
   memberships?: Prisma.OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
+  preference?: Prisma.OrganizationPreferenceUncheckedCreateNestedOneWithoutOrganizationInput
   invitations?: Prisma.OrganizationInvitationUncheckedCreateNestedManyWithoutOrganizationInput
   addresses?: Prisma.OrganizationAddressUncheckedCreateNestedManyWithoutOrganizationInput
   store?: Prisma.SellerStoreUncheckedCreateNestedOneWithoutOrganizationInput
@@ -1459,6 +1502,7 @@ export type OrganizationUpdateWithoutWarehousesInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   memberships?: Prisma.OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
+  preference?: Prisma.OrganizationPreferenceUpdateOneWithoutOrganizationNestedInput
   invitations?: Prisma.OrganizationInvitationUpdateManyWithoutOrganizationNestedInput
   addresses?: Prisma.OrganizationAddressUpdateManyWithoutOrganizationNestedInput
   store?: Prisma.SellerStoreUpdateOneWithoutOrganizationNestedInput
@@ -1486,6 +1530,7 @@ export type OrganizationUncheckedUpdateWithoutWarehousesInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   memberships?: Prisma.OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
+  preference?: Prisma.OrganizationPreferenceUncheckedUpdateOneWithoutOrganizationNestedInput
   invitations?: Prisma.OrganizationInvitationUncheckedUpdateManyWithoutOrganizationNestedInput
   addresses?: Prisma.OrganizationAddressUncheckedUpdateManyWithoutOrganizationNestedInput
   store?: Prisma.SellerStoreUncheckedUpdateOneWithoutOrganizationNestedInput
@@ -1513,6 +1558,7 @@ export type OrganizationCreateWithoutCartsInput = {
   updatedAt?: Date | string
   deletedAt?: Date | string | null
   memberships?: Prisma.OrganizationMembershipCreateNestedManyWithoutOrganizationInput
+  preference?: Prisma.OrganizationPreferenceCreateNestedOneWithoutOrganizationInput
   invitations?: Prisma.OrganizationInvitationCreateNestedManyWithoutOrganizationInput
   addresses?: Prisma.OrganizationAddressCreateNestedManyWithoutOrganizationInput
   store?: Prisma.SellerStoreCreateNestedOneWithoutOrganizationInput
@@ -1540,6 +1586,7 @@ export type OrganizationUncheckedCreateWithoutCartsInput = {
   updatedAt?: Date | string
   deletedAt?: Date | string | null
   memberships?: Prisma.OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
+  preference?: Prisma.OrganizationPreferenceUncheckedCreateNestedOneWithoutOrganizationInput
   invitations?: Prisma.OrganizationInvitationUncheckedCreateNestedManyWithoutOrganizationInput
   addresses?: Prisma.OrganizationAddressUncheckedCreateNestedManyWithoutOrganizationInput
   store?: Prisma.SellerStoreUncheckedCreateNestedOneWithoutOrganizationInput
@@ -1583,6 +1630,7 @@ export type OrganizationUpdateWithoutCartsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   memberships?: Prisma.OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
+  preference?: Prisma.OrganizationPreferenceUpdateOneWithoutOrganizationNestedInput
   invitations?: Prisma.OrganizationInvitationUpdateManyWithoutOrganizationNestedInput
   addresses?: Prisma.OrganizationAddressUpdateManyWithoutOrganizationNestedInput
   store?: Prisma.SellerStoreUpdateOneWithoutOrganizationNestedInput
@@ -1610,6 +1658,7 @@ export type OrganizationUncheckedUpdateWithoutCartsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   memberships?: Prisma.OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
+  preference?: Prisma.OrganizationPreferenceUncheckedUpdateOneWithoutOrganizationNestedInput
   invitations?: Prisma.OrganizationInvitationUncheckedUpdateManyWithoutOrganizationNestedInput
   addresses?: Prisma.OrganizationAddressUncheckedUpdateManyWithoutOrganizationNestedInput
   store?: Prisma.SellerStoreUncheckedUpdateOneWithoutOrganizationNestedInput
@@ -1637,6 +1686,7 @@ export type OrganizationCreateWithoutBuyerOrdersInput = {
   updatedAt?: Date | string
   deletedAt?: Date | string | null
   memberships?: Prisma.OrganizationMembershipCreateNestedManyWithoutOrganizationInput
+  preference?: Prisma.OrganizationPreferenceCreateNestedOneWithoutOrganizationInput
   invitations?: Prisma.OrganizationInvitationCreateNestedManyWithoutOrganizationInput
   addresses?: Prisma.OrganizationAddressCreateNestedManyWithoutOrganizationInput
   store?: Prisma.SellerStoreCreateNestedOneWithoutOrganizationInput
@@ -1664,6 +1714,7 @@ export type OrganizationUncheckedCreateWithoutBuyerOrdersInput = {
   updatedAt?: Date | string
   deletedAt?: Date | string | null
   memberships?: Prisma.OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
+  preference?: Prisma.OrganizationPreferenceUncheckedCreateNestedOneWithoutOrganizationInput
   invitations?: Prisma.OrganizationInvitationUncheckedCreateNestedManyWithoutOrganizationInput
   addresses?: Prisma.OrganizationAddressUncheckedCreateNestedManyWithoutOrganizationInput
   store?: Prisma.SellerStoreUncheckedCreateNestedOneWithoutOrganizationInput
@@ -1707,6 +1758,7 @@ export type OrganizationUpdateWithoutBuyerOrdersInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   memberships?: Prisma.OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
+  preference?: Prisma.OrganizationPreferenceUpdateOneWithoutOrganizationNestedInput
   invitations?: Prisma.OrganizationInvitationUpdateManyWithoutOrganizationNestedInput
   addresses?: Prisma.OrganizationAddressUpdateManyWithoutOrganizationNestedInput
   store?: Prisma.SellerStoreUpdateOneWithoutOrganizationNestedInput
@@ -1734,12 +1786,141 @@ export type OrganizationUncheckedUpdateWithoutBuyerOrdersInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   memberships?: Prisma.OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
+  preference?: Prisma.OrganizationPreferenceUncheckedUpdateOneWithoutOrganizationNestedInput
   invitations?: Prisma.OrganizationInvitationUncheckedUpdateManyWithoutOrganizationNestedInput
   addresses?: Prisma.OrganizationAddressUncheckedUpdateManyWithoutOrganizationNestedInput
   store?: Prisma.SellerStoreUncheckedUpdateOneWithoutOrganizationNestedInput
   verificationCases?: Prisma.VerificationCaseUncheckedUpdateManyWithoutOrganizationNestedInput
   warehouses?: Prisma.WarehouseUncheckedUpdateManyWithoutOrganizationNestedInput
   carts?: Prisma.CartUncheckedUpdateManyWithoutBuyerOrganizationNestedInput
+}
+
+export type OrganizationCreateWithoutPreferenceInput = {
+  id?: string
+  name: string
+  legalName?: string | null
+  slug: string
+  type: $Enums.OrganizationType
+  status?: $Enums.OrganizationStatus
+  nationalId?: string | null
+  registrationNo?: string | null
+  economicCode?: string | null
+  description?: string | null
+  website?: string | null
+  email?: string | null
+  phone?: string | null
+  logoKey?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  deletedAt?: Date | string | null
+  memberships?: Prisma.OrganizationMembershipCreateNestedManyWithoutOrganizationInput
+  invitations?: Prisma.OrganizationInvitationCreateNestedManyWithoutOrganizationInput
+  addresses?: Prisma.OrganizationAddressCreateNestedManyWithoutOrganizationInput
+  store?: Prisma.SellerStoreCreateNestedOneWithoutOrganizationInput
+  verificationCases?: Prisma.VerificationCaseCreateNestedManyWithoutOrganizationInput
+  warehouses?: Prisma.WarehouseCreateNestedManyWithoutOrganizationInput
+  carts?: Prisma.CartCreateNestedManyWithoutBuyerOrganizationInput
+  buyerOrders?: Prisma.OrderCreateNestedManyWithoutBuyerOrganizationInput
+}
+
+export type OrganizationUncheckedCreateWithoutPreferenceInput = {
+  id?: string
+  name: string
+  legalName?: string | null
+  slug: string
+  type: $Enums.OrganizationType
+  status?: $Enums.OrganizationStatus
+  nationalId?: string | null
+  registrationNo?: string | null
+  economicCode?: string | null
+  description?: string | null
+  website?: string | null
+  email?: string | null
+  phone?: string | null
+  logoKey?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  deletedAt?: Date | string | null
+  memberships?: Prisma.OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
+  invitations?: Prisma.OrganizationInvitationUncheckedCreateNestedManyWithoutOrganizationInput
+  addresses?: Prisma.OrganizationAddressUncheckedCreateNestedManyWithoutOrganizationInput
+  store?: Prisma.SellerStoreUncheckedCreateNestedOneWithoutOrganizationInput
+  verificationCases?: Prisma.VerificationCaseUncheckedCreateNestedManyWithoutOrganizationInput
+  warehouses?: Prisma.WarehouseUncheckedCreateNestedManyWithoutOrganizationInput
+  carts?: Prisma.CartUncheckedCreateNestedManyWithoutBuyerOrganizationInput
+  buyerOrders?: Prisma.OrderUncheckedCreateNestedManyWithoutBuyerOrganizationInput
+}
+
+export type OrganizationCreateOrConnectWithoutPreferenceInput = {
+  where: Prisma.OrganizationWhereUniqueInput
+  create: Prisma.XOR<Prisma.OrganizationCreateWithoutPreferenceInput, Prisma.OrganizationUncheckedCreateWithoutPreferenceInput>
+}
+
+export type OrganizationUpsertWithoutPreferenceInput = {
+  update: Prisma.XOR<Prisma.OrganizationUpdateWithoutPreferenceInput, Prisma.OrganizationUncheckedUpdateWithoutPreferenceInput>
+  create: Prisma.XOR<Prisma.OrganizationCreateWithoutPreferenceInput, Prisma.OrganizationUncheckedCreateWithoutPreferenceInput>
+  where?: Prisma.OrganizationWhereInput
+}
+
+export type OrganizationUpdateToOneWithWhereWithoutPreferenceInput = {
+  where?: Prisma.OrganizationWhereInput
+  data: Prisma.XOR<Prisma.OrganizationUpdateWithoutPreferenceInput, Prisma.OrganizationUncheckedUpdateWithoutPreferenceInput>
+}
+
+export type OrganizationUpdateWithoutPreferenceInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  legalName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumOrganizationTypeFieldUpdateOperationsInput | $Enums.OrganizationType
+  status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  nationalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  registrationNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  economicCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  logoKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  memberships?: Prisma.OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
+  invitations?: Prisma.OrganizationInvitationUpdateManyWithoutOrganizationNestedInput
+  addresses?: Prisma.OrganizationAddressUpdateManyWithoutOrganizationNestedInput
+  store?: Prisma.SellerStoreUpdateOneWithoutOrganizationNestedInput
+  verificationCases?: Prisma.VerificationCaseUpdateManyWithoutOrganizationNestedInput
+  warehouses?: Prisma.WarehouseUpdateManyWithoutOrganizationNestedInput
+  carts?: Prisma.CartUpdateManyWithoutBuyerOrganizationNestedInput
+  buyerOrders?: Prisma.OrderUpdateManyWithoutBuyerOrganizationNestedInput
+}
+
+export type OrganizationUncheckedUpdateWithoutPreferenceInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  legalName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumOrganizationTypeFieldUpdateOperationsInput | $Enums.OrganizationType
+  status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  nationalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  registrationNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  economicCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  logoKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  memberships?: Prisma.OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
+  invitations?: Prisma.OrganizationInvitationUncheckedUpdateManyWithoutOrganizationNestedInput
+  addresses?: Prisma.OrganizationAddressUncheckedUpdateManyWithoutOrganizationNestedInput
+  store?: Prisma.SellerStoreUncheckedUpdateOneWithoutOrganizationNestedInput
+  verificationCases?: Prisma.VerificationCaseUncheckedUpdateManyWithoutOrganizationNestedInput
+  warehouses?: Prisma.WarehouseUncheckedUpdateManyWithoutOrganizationNestedInput
+  carts?: Prisma.CartUncheckedUpdateManyWithoutBuyerOrganizationNestedInput
+  buyerOrders?: Prisma.OrderUncheckedUpdateManyWithoutBuyerOrganizationNestedInput
 }
 
 
@@ -1846,6 +2027,7 @@ export type OrganizationSelect<ExtArgs extends runtime.Types.Extensions.Internal
   updatedAt?: boolean
   deletedAt?: boolean
   memberships?: boolean | Prisma.Organization$membershipsArgs<ExtArgs>
+  preference?: boolean | Prisma.Organization$preferenceArgs<ExtArgs>
   invitations?: boolean | Prisma.Organization$invitationsArgs<ExtArgs>
   addresses?: boolean | Prisma.Organization$addressesArgs<ExtArgs>
   store?: boolean | Prisma.Organization$storeArgs<ExtArgs>
@@ -1919,6 +2101,7 @@ export type OrganizationSelectScalar = {
 export type OrganizationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "legalName" | "slug" | "type" | "status" | "nationalId" | "registrationNo" | "economicCode" | "description" | "website" | "email" | "phone" | "logoKey" | "createdAt" | "updatedAt" | "deletedAt", ExtArgs["result"]["organization"]>
 export type OrganizationInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   memberships?: boolean | Prisma.Organization$membershipsArgs<ExtArgs>
+  preference?: boolean | Prisma.Organization$preferenceArgs<ExtArgs>
   invitations?: boolean | Prisma.Organization$invitationsArgs<ExtArgs>
   addresses?: boolean | Prisma.Organization$addressesArgs<ExtArgs>
   store?: boolean | Prisma.Organization$storeArgs<ExtArgs>
@@ -1935,6 +2118,7 @@ export type $OrganizationPayload<ExtArgs extends runtime.Types.Extensions.Intern
   name: "Organization"
   objects: {
     memberships: Prisma.$OrganizationMembershipPayload<ExtArgs>[]
+    preference: Prisma.$OrganizationPreferencePayload<ExtArgs> | null
     invitations: Prisma.$OrganizationInvitationPayload<ExtArgs>[]
     addresses: Prisma.$OrganizationAddressPayload<ExtArgs>[]
     store: Prisma.$SellerStorePayload<ExtArgs> | null
@@ -2356,6 +2540,7 @@ readonly fields: OrganizationFieldRefs;
 export interface Prisma__OrganizationClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   memberships<T extends Prisma.Organization$membershipsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$membershipsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$OrganizationMembershipPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  preference<T extends Prisma.Organization$preferenceArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$preferenceArgs<ExtArgs>>): Prisma.Prisma__OrganizationPreferenceClient<runtime.Types.Result.GetResult<Prisma.$OrganizationPreferencePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   invitations<T extends Prisma.Organization$invitationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$invitationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$OrganizationInvitationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   addresses<T extends Prisma.Organization$addressesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$addressesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$OrganizationAddressPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   store<T extends Prisma.Organization$storeArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$storeArgs<ExtArgs>>): Prisma.Prisma__SellerStoreClient<runtime.Types.Result.GetResult<Prisma.$SellerStorePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
@@ -2823,6 +3008,25 @@ export type Organization$membershipsArgs<ExtArgs extends runtime.Types.Extension
   take?: number
   skip?: number
   distinct?: Prisma.OrganizationMembershipScalarFieldEnum | Prisma.OrganizationMembershipScalarFieldEnum[]
+}
+
+/**
+ * Organization.preference
+ */
+export type Organization$preferenceArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the OrganizationPreference
+   */
+  select?: Prisma.OrganizationPreferenceSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the OrganizationPreference
+   */
+  omit?: Prisma.OrganizationPreferenceOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.OrganizationPreferenceInclude<ExtArgs> | null
+  where?: Prisma.OrganizationPreferenceWhereInput
 }
 
 /**

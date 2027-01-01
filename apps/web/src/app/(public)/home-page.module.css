@@ -105,7 +105,7 @@
       rgb(251 246 238 / 0.78) 52%,
       rgb(251 246 238 / 0.93) 72%,
       rgb(251 246 238 / 0.97) 100%),
-    url("/images/brand/ghanadchi-ath.png");
+    url("/images/brand/ghanadchi-ath.webp");
   background-size: cover;
   background-repeat: no-repeat;
   background-position: 28% 42%;
@@ -447,7 +447,7 @@
         rgb(251 246 238 / 0.52) 30%,
         rgb(251 246 238 / 0.86) 62%,
         rgb(251 246 238 / 0.96) 100%),
-      url("/images/brand/ghanadchi-ath.png");
+      url("/images/brand/ghanadchi-ath.webp");
   }
   .heroInner { max-width: none; padding-block: var(--space-2) 0; }
   .heroTitle { max-width: none; font-size: clamp(1.75rem, 7.4vw, 2.35rem); line-height: 1.42; }
@@ -464,7 +464,7 @@
         rgb(251 246 238 / 0.46) 30%,
         rgb(251 246 238 / 0.80) 58%,
         rgb(251 246 238 / 0.95) 100%),
-      url("/images/brand/ghanadchi-ath.png");
+      url("/images/brand/ghanadchi-ath.webp");
   }
   .heroInner { max-width: 30rem; }
 }

@@ -9,6 +9,8 @@ import { formatToman, toPersianDigits } from "@/lib/format/persian";
 import { addCartItem } from "@/lib/api/commerce";
 import { ApiError } from "@/lib/api/client";
 
+type ProductTier = { minimumQuantity: string; maximumQuantity: string | null; unitPrice: string };
+
 type ProductOffer = {
   id: string;
   unitPrice: string | null;
@@ -18,6 +20,7 @@ type ProductOffer = {
   quantityStep: string;
   availableQuantity: string;
   store: { name: string; slug: string };
+  priceTiers?: ProductTier[];
 };
 
 export function ProductPurchasePanel({ product }: { product: { name: string; baseUnit: string; offer: ProductOffer | null } }) {
@@ -31,7 +34,10 @@ export function ProductPurchasePanel({ product }: { product: { name: string; bas
   const [error, setError] = useState<string | null>(null);
   const [added, setAdded] = useState(false);
 
-  const unitPrice = offer?.unitPrice ? Number(BigInt(offer.unitPrice) / 10n) : 0;
+  const tiers = [...(offer?.priceTiers ?? [])].sort((a, b) => Number(a.minimumQuantity) - Number(b.minimumQuantity));
+  const activeTier = [...tiers].reverse().find((tier) => quantity >= Number(tier.minimumQuantity) && (tier.maximumQuantity === null || quantity <= Number(tier.maximumQuantity)));
+  const effectiveUnitPriceRial = activeTier?.unitPrice ?? offer?.unitPrice ?? null;
+  const unitPrice = effectiveUnitPriceRial ? Number(BigInt(effectiveUnitPriceRial) / 10n) : 0;
   const invalidQuantity = !offer || quantity < min || (max !== undefined && quantity > max) || quantity > available || quantity <= 0;
   const canOrder = !!offer && available > 0;
 
@@ -61,7 +67,29 @@ export function ProductPurchasePanel({ product }: { product: { name: string; bas
         <div style={{ marginBlockStart: "var(--space-2)" }}>
           {offer?.unitPrice ? <PriceDisplay amount={unitPrice} unit={product.baseUnit} size="lg" /> : <strong>استعلام قیمت</strong>}
         </div>
-        {offer?.unitPrice && <p style={{ marginBlockStart: "var(--space-2)", fontSize: "var(--text-sm)" }}>جمع تقریبی: <strong>{formatToman(unitPrice * quantity)}</strong></p>}
+        {effectiveUnitPriceRial && <p style={{ marginBlockStart: "var(--space-2)", fontSize: "var(--text-sm)" }}>جمع تقریبی: <strong>{formatToman(Math.round(unitPrice * quantity))}</strong></p>}
+        {tiers.length > 0 && (
+          <div style={{ marginBlockStart: "var(--space-3)", overflowX: "auto" }}>
+            <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "var(--text-sm)" }}>
+              <thead>
+                <tr style={{ borderBottom: "1px solid var(--border-strong)" }}>
+                  <th style={{ textAlign: "start", padding: "0.4rem" }}>از تعداد</th>
+                  <th style={{ textAlign: "start", padding: "0.4rem" }}>تا تعداد</th>
+                  <th style={{ textAlign: "start", padding: "0.4rem" }}>قیمت هر {product.baseUnit}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {tiers.map((tier, index) => (
+                  <tr key={index} style={{ borderBottom: activeTier?.minimumQuantity === tier.minimumQuantity ? "2px solid var(--brand)" : "1px solid var(--border)", fontWeight: activeTier?.minimumQuantity === tier.minimumQuantity ? 700 : 400 }}>
+                    <td style={{ padding: "0.4rem" }}>{toPersianDigits(Number(tier.minimumQuantity))}</td>
+                    <td style={{ padding: "0.4rem" }}>{tier.maximumQuantity ? toPersianDigits(Number(tier.maximumQuantity)) : "به بالا"}</td>
+                    <td style={{ padding: "0.4rem" }}>{formatToman(Number(BigInt(tier.unitPrice) / 10n))}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
       </div>
 
       <div style={{ marginTop: "var(--space-4)" }}>

@@ -3,6 +3,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import { Prisma } from '../../../infrastructure/database/generated/client.js';
 import { PrismaService } from '../../../infrastructure/database/prisma.service.js';
 import { NotificationsService } from '../../notifications/application/notifications.service.js';
+import { lineTotalFor, resolveTierPrice } from '../../catalog/application/tier-pricing.js';
 
 const PAYER_ROLES = new Set(['OWNER', 'ADMIN', 'BUYER', 'PURCHASING_MANAGER', 'FINANCE_MANAGER']);
 
@@ -86,8 +87,9 @@ export class BuyerCheckoutService {
         if (max !== null && qtyNum > max) throw new BadRequestException(`Maximum quantity exceeded for ${offer.product.name}.`);
         if (step > 0) { const rem = (qtyNum - min) / step; if (Math.abs(rem - Math.round(rem)) > 1e-9) throw new BadRequestException(`Quantity step mismatch for ${offer.product.name}.`); }
 
-        const unitPrice = offer.unitPrice;
-        const lineSubtotal = (unitPrice * BigInt(Math.round(qtyNum * 1000))) / 1000n;
+        // Wholesale tier price is resolved server-side; the client never supplies prices.
+        const unitPrice = resolveTierPrice(offer.unitPrice, offer.priceTiers ?? [], item.quantity.toString()) ?? offer.unitPrice;
+        const lineSubtotal = lineTotalFor(unitPrice, item.quantity.toString());
         subtotal += lineSubtotal;
         preparedItems.push({ item, offer, unitPrice, qtyNum, lineSubtotal });
       }
@@ -329,6 +331,7 @@ export class BuyerCheckoutService {
             offer: {
               select: {
                 id: true, storeId: true, unitPrice: true, currency: true, minimumQuantity: true, maximumQuantity: true, quantityStep: true, status: true, deletedAt: true, sellerSku: true,
+                priceTiers: { orderBy: { minimumQuantity: 'asc' }, select: { minimumQuantity: true, maximumQuantity: true, unitPrice: true } },
                 store: { select: { id: true, name: true, slug: true, status: true, organizationId: true, organization: { select: { status: true } } } },
                 product: { select: { id: true, name: true, slug: true, baseUnit: true } },
               },
@@ -343,8 +346,9 @@ export class BuyerCheckoutService {
 
   private buildPreview(_tx: Prisma.TransactionClient, cart: any) {
     const items = cart.items.map((item: any) => {
-      const unitPrice = item.offer.unitPrice ?? 0n;
-      const lineTotal = (BigInt(unitPrice) * BigInt(Math.round(Number(item.quantity.toString()) * 1000))) / 1000n;
+      const basePrice = item.offer.unitPrice ?? 0n;
+      const unitPrice = resolveTierPrice(BigInt(basePrice), item.offer.priceTiers ?? [], item.quantity.toString()) ?? BigInt(basePrice);
+      const lineTotal = lineTotalFor(unitPrice, item.quantity.toString());
       return {
         id: item.id,
         offerId: item.offer.id,

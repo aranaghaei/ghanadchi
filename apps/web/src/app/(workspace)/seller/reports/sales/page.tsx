@@ -1,47 +1,21 @@
 import { WorkspacePage, type WorkspaceBlueprint } from "@/components/workspace/WorkspacePage";
+import { SalesReportClient } from "../../_components/SellerOperations";
 
 const blueprint: WorkspaceBlueprint = {
   eyebrow: "فضای تأمین‌کننده · گزارش‌ها",
   title: "گزارش فروش",
-  description: "ساختار گزارش حجم و ارزش فروش نمونه بر اساس دسته کالا و بازه زمانی جلالی.",
+  description: "گزارش حجم و ارزش فروش فروشگاه شما بر اساس دسته کالا و بازه زمانی انتخاب‌شده.",
+  demoNotice: false,
   action: { label: "تحلیل درآمد", href: "/seller/reports/revenue" },
-  metrics: [
-    { label: "فروش هفتگی نمونه", value: "۴۸٬۲۰۰٬۰۰۰ تومان", detail: "+۱۲٪ نمونه" },
-    { label: "تعداد سفارش نمونه", value: "۱۴ مورد", detail: "هفته جاری" },
-    { label: "میانگین ارزش سفارش", value: "۳٬۴۴۳٬۰۰۰ تومان", detail: "محاسبه نمونه" },
-    { label: "خروجی فایل", value: "غیرفعال", detail: "سرویس گزارش‌سازی متصل نیست" },
-  ],
-  panels: [
-    {
-      kind: "chart",
-      title: "توزیع ارزش فروش نمونه",
-      rows: [
-        { label: "شکلات و کاکائو", value: 92, display: "۴۴٬۲۰۰٬۰۰۰" },
-        { label: "لبنیات و خامه", value: 68, display: "۳۱٬۵۰۰٬۰۰۰" },
-        { label: "ابزار و قالب", value: 40, display: "۱۸٬۲۰۰٬۰۰۰" },
-        { label: "رنگ و طعم", value: 25, display: "۱۲٬۱۰۰٬۰۰۰" },
-      ],
-    },
-    {
-      kind: "table",
-      title: "گزارش نمونه بر اساس دسته",
-      columns: ["دسته", "تعداد سفارش", "مجموع تعداد", "ارزش نمونه", "سهم از فروش"],
-      rows: [
-        ["شکلات و کاکائو", "۶", "۱۸۰ کیلوگرم", "۴۴٬۲۰۰٬۰۰۰ تومان", "۳۷٪"],
-        ["لبنیات و خامه", "۴", "۲۴۰ کیلوگرم", "۳۱٬۵۰۰٬۰۰۰ تومان", "۲۶٪"],
-        ["ابزار و قالب", "۳", "۱۲۰ عدد", "۱۸٬۲۰۰٬۰۰۰ تومان", "۱۵٪"],
-        ["رنگ و طعم", "۱", "۱۲ مجموعه", "۱۲٬۱۰۰٬۰۰۰ تومان", "۱۰٪"],
-      ],
-    },
-  ],
+  panels: [],
   sidebar: [
     {
       kind: "guide",
-      title: "فیلترهای پیش‌بینی‌شده",
+      title: "درباره این گزارش",
       items: [
-        "انتخاب بازه تاریخ جلالی، دسته، شهر مقصد و وضعیت سفارش.",
-        "مقایسه دوره‌ای هفته، ماه و فصل با نمودارهای تحلیلی.",
-        "صدور فایل جدولی برای حسابداری کسب‌وکار پس از اتصال سرویس.",
+        "ارقام فقط از سفارش‌های همین فروشگاه محاسبه می‌شود و سفارش‌های لغو یا ردشده در آن نیستند.",
+        "بازه پیش‌فرض ۹۰ روز گذشته است؛ می‌توانید بازه دلخواه را انتخاب کنید.",
+        "روند روزانه ۱۴ روز پایانی بازه را نشان می‌دهد.",
       ],
       links: [
         { label: "سفارش‌ها", href: "/seller/orders" },
@@ -52,5 +26,5 @@ const blueprint: WorkspaceBlueprint = {
 };
 
 export default function SellerSalesReportPage() {
-  return <WorkspacePage blueprint={blueprint} />;
+  return <WorkspacePage blueprint={blueprint}><SalesReportClient /></WorkspacePage>;
 }

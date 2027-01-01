@@ -302,6 +302,9 @@ export type UserWhereInput = {
   reviewedVerifications?: Prisma.VerificationCaseListRelationFilter
   uploadedDocuments?: Prisma.VerificationDocumentListRelationFilter
   reviewedDocuments?: Prisma.VerificationDocumentListRelationFilter
+  favorites?: Prisma.FavoriteListRelationFilter
+  compareItems?: Prisma.CompareItemListRelationFilter
+  preference?: Prisma.XOR<Prisma.UserPreferenceNullableScalarRelationFilter, Prisma.UserPreferenceWhereInput> | null
 }
 
 export type UserOrderByWithRelationInput = {
@@ -339,6 +342,9 @@ export type UserOrderByWithRelationInput = {
   reviewedVerifications?: Prisma.VerificationCaseOrderByRelationAggregateInput
   uploadedDocuments?: Prisma.VerificationDocumentOrderByRelationAggregateInput
   reviewedDocuments?: Prisma.VerificationDocumentOrderByRelationAggregateInput
+  favorites?: Prisma.FavoriteOrderByRelationAggregateInput
+  compareItems?: Prisma.CompareItemOrderByRelationAggregateInput
+  preference?: Prisma.UserPreferenceOrderByWithRelationInput
 }
 
 export type UserWhereUniqueInput = Prisma.AtLeast<{
@@ -379,6 +385,9 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   reviewedVerifications?: Prisma.VerificationCaseListRelationFilter
   uploadedDocuments?: Prisma.VerificationDocumentListRelationFilter
   reviewedDocuments?: Prisma.VerificationDocumentListRelationFilter
+  favorites?: Prisma.FavoriteListRelationFilter
+  compareItems?: Prisma.CompareItemListRelationFilter
+  preference?: Prisma.XOR<Prisma.UserPreferenceNullableScalarRelationFilter, Prisma.UserPreferenceWhereInput> | null
 }, "id" | "email" | "phone">
 
 export type UserOrderByWithAggregationInput = {
@@ -464,6 +473,9 @@ export type UserCreateInput = {
   reviewedVerifications?: Prisma.VerificationCaseCreateNestedManyWithoutReviewedByInput
   uploadedDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutUploadedByInput
   reviewedDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutReviewedByInput
+  favorites?: Prisma.FavoriteCreateNestedManyWithoutUserInput
+  compareItems?: Prisma.CompareItemCreateNestedManyWithoutUserInput
+  preference?: Prisma.UserPreferenceCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateInput = {
@@ -501,6 +513,9 @@ export type UserUncheckedCreateInput = {
   reviewedVerifications?: Prisma.VerificationCaseUncheckedCreateNestedManyWithoutReviewedByInput
   uploadedDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutUploadedByInput
   reviewedDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutReviewedByInput
+  favorites?: Prisma.FavoriteUncheckedCreateNestedManyWithoutUserInput
+  compareItems?: Prisma.CompareItemUncheckedCreateNestedManyWithoutUserInput
+  preference?: Prisma.UserPreferenceUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserUpdateInput = {
@@ -538,6 +553,9 @@ export type UserUpdateInput = {
   reviewedVerifications?: Prisma.VerificationCaseUpdateManyWithoutReviewedByNestedInput
   uploadedDocuments?: Prisma.VerificationDocumentUpdateManyWithoutUploadedByNestedInput
   reviewedDocuments?: Prisma.VerificationDocumentUpdateManyWithoutReviewedByNestedInput
+  favorites?: Prisma.FavoriteUpdateManyWithoutUserNestedInput
+  compareItems?: Prisma.CompareItemUpdateManyWithoutUserNestedInput
+  preference?: Prisma.UserPreferenceUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateInput = {
@@ -575,6 +593,9 @@ export type UserUncheckedUpdateInput = {
   reviewedVerifications?: Prisma.VerificationCaseUncheckedUpdateManyWithoutReviewedByNestedInput
   uploadedDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutUploadedByNestedInput
   reviewedDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutReviewedByNestedInput
+  favorites?: Prisma.FavoriteUncheckedUpdateManyWithoutUserNestedInput
+  compareItems?: Prisma.CompareItemUncheckedUpdateManyWithoutUserNestedInput
+  preference?: Prisma.UserPreferenceUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateManyInput = {
@@ -973,6 +994,48 @@ export type UserUpdateOneRequiredWithoutCreatedOrdersNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutCreatedOrdersInput, Prisma.UserUpdateWithoutCreatedOrdersInput>, Prisma.UserUncheckedUpdateWithoutCreatedOrdersInput>
 }
 
+export type UserCreateNestedOneWithoutFavoritesInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutFavoritesInput, Prisma.UserUncheckedCreateWithoutFavoritesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutFavoritesInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutFavoritesNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutFavoritesInput, Prisma.UserUncheckedCreateWithoutFavoritesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutFavoritesInput
+  upsert?: Prisma.UserUpsertWithoutFavoritesInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutFavoritesInput, Prisma.UserUpdateWithoutFavoritesInput>, Prisma.UserUncheckedUpdateWithoutFavoritesInput>
+}
+
+export type UserCreateNestedOneWithoutCompareItemsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutCompareItemsInput, Prisma.UserUncheckedCreateWithoutCompareItemsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutCompareItemsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutCompareItemsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutCompareItemsInput, Prisma.UserUncheckedCreateWithoutCompareItemsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutCompareItemsInput
+  upsert?: Prisma.UserUpsertWithoutCompareItemsInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutCompareItemsInput, Prisma.UserUpdateWithoutCompareItemsInput>, Prisma.UserUncheckedUpdateWithoutCompareItemsInput>
+}
+
+export type UserCreateNestedOneWithoutPreferenceInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutPreferenceInput, Prisma.UserUncheckedCreateWithoutPreferenceInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutPreferenceInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutPreferenceNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutPreferenceInput, Prisma.UserUncheckedCreateWithoutPreferenceInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutPreferenceInput
+  upsert?: Prisma.UserUpsertWithoutPreferenceInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutPreferenceInput, Prisma.UserUpdateWithoutPreferenceInput>, Prisma.UserUncheckedUpdateWithoutPreferenceInput>
+}
+
 export type UserCreateWithoutIdentitiesInput = {
   id?: string
   email?: string | null
@@ -1007,6 +1070,9 @@ export type UserCreateWithoutIdentitiesInput = {
   reviewedVerifications?: Prisma.VerificationCaseCreateNestedManyWithoutReviewedByInput
   uploadedDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutUploadedByInput
   reviewedDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutReviewedByInput
+  favorites?: Prisma.FavoriteCreateNestedManyWithoutUserInput
+  compareItems?: Prisma.CompareItemCreateNestedManyWithoutUserInput
+  preference?: Prisma.UserPreferenceCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutIdentitiesInput = {
@@ -1043,6 +1109,9 @@ export type UserUncheckedCreateWithoutIdentitiesInput = {
   reviewedVerifications?: Prisma.VerificationCaseUncheckedCreateNestedManyWithoutReviewedByInput
   uploadedDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutUploadedByInput
   reviewedDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutReviewedByInput
+  favorites?: Prisma.FavoriteUncheckedCreateNestedManyWithoutUserInput
+  compareItems?: Prisma.CompareItemUncheckedCreateNestedManyWithoutUserInput
+  preference?: Prisma.UserPreferenceUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutIdentitiesInput = {
@@ -1095,6 +1164,9 @@ export type UserUpdateWithoutIdentitiesInput = {
   reviewedVerifications?: Prisma.VerificationCaseUpdateManyWithoutReviewedByNestedInput
   uploadedDocuments?: Prisma.VerificationDocumentUpdateManyWithoutUploadedByNestedInput
   reviewedDocuments?: Prisma.VerificationDocumentUpdateManyWithoutReviewedByNestedInput
+  favorites?: Prisma.FavoriteUpdateManyWithoutUserNestedInput
+  compareItems?: Prisma.CompareItemUpdateManyWithoutUserNestedInput
+  preference?: Prisma.UserPreferenceUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutIdentitiesInput = {
@@ -1131,6 +1203,9 @@ export type UserUncheckedUpdateWithoutIdentitiesInput = {
   reviewedVerifications?: Prisma.VerificationCaseUncheckedUpdateManyWithoutReviewedByNestedInput
   uploadedDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutUploadedByNestedInput
   reviewedDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutReviewedByNestedInput
+  favorites?: Prisma.FavoriteUncheckedUpdateManyWithoutUserNestedInput
+  compareItems?: Prisma.CompareItemUncheckedUpdateManyWithoutUserNestedInput
+  preference?: Prisma.UserPreferenceUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutSessionsInput = {
@@ -1167,6 +1242,9 @@ export type UserCreateWithoutSessionsInput = {
   reviewedVerifications?: Prisma.VerificationCaseCreateNestedManyWithoutReviewedByInput
   uploadedDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutUploadedByInput
   reviewedDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutReviewedByInput
+  favorites?: Prisma.FavoriteCreateNestedManyWithoutUserInput
+  compareItems?: Prisma.CompareItemCreateNestedManyWithoutUserInput
+  preference?: Prisma.UserPreferenceCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutSessionsInput = {
@@ -1203,6 +1281,9 @@ export type UserUncheckedCreateWithoutSessionsInput = {
   reviewedVerifications?: Prisma.VerificationCaseUncheckedCreateNestedManyWithoutReviewedByInput
   uploadedDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutUploadedByInput
   reviewedDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutReviewedByInput
+  favorites?: Prisma.FavoriteUncheckedCreateNestedManyWithoutUserInput
+  compareItems?: Prisma.CompareItemUncheckedCreateNestedManyWithoutUserInput
+  preference?: Prisma.UserPreferenceUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutSessionsInput = {
@@ -1255,6 +1336,9 @@ export type UserUpdateWithoutSessionsInput = {
   reviewedVerifications?: Prisma.VerificationCaseUpdateManyWithoutReviewedByNestedInput
   uploadedDocuments?: Prisma.VerificationDocumentUpdateManyWithoutUploadedByNestedInput
   reviewedDocuments?: Prisma.VerificationDocumentUpdateManyWithoutReviewedByNestedInput
+  favorites?: Prisma.FavoriteUpdateManyWithoutUserNestedInput
+  compareItems?: Prisma.CompareItemUpdateManyWithoutUserNestedInput
+  preference?: Prisma.UserPreferenceUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSessionsInput = {
@@ -1291,6 +1375,9 @@ export type UserUncheckedUpdateWithoutSessionsInput = {
   reviewedVerifications?: Prisma.VerificationCaseUncheckedUpdateManyWithoutReviewedByNestedInput
   uploadedDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutUploadedByNestedInput
   reviewedDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutReviewedByNestedInput
+  favorites?: Prisma.FavoriteUncheckedUpdateManyWithoutUserNestedInput
+  compareItems?: Prisma.CompareItemUncheckedUpdateManyWithoutUserNestedInput
+  preference?: Prisma.UserPreferenceUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutOtpChallengesInput = {
@@ -1327,6 +1414,9 @@ export type UserCreateWithoutOtpChallengesInput = {
   reviewedVerifications?: Prisma.VerificationCaseCreateNestedManyWithoutReviewedByInput
   uploadedDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutUploadedByInput
   reviewedDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutReviewedByInput
+  favorites?: Prisma.FavoriteCreateNestedManyWithoutUserInput
+  compareItems?: Prisma.CompareItemCreateNestedManyWithoutUserInput
+  preference?: Prisma.UserPreferenceCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutOtpChallengesInput = {
@@ -1363,6 +1453,9 @@ export type UserUncheckedCreateWithoutOtpChallengesInput = {
   reviewedVerifications?: Prisma.VerificationCaseUncheckedCreateNestedManyWithoutReviewedByInput
   uploadedDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutUploadedByInput
   reviewedDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutReviewedByInput
+  favorites?: Prisma.FavoriteUncheckedCreateNestedManyWithoutUserInput
+  compareItems?: Prisma.CompareItemUncheckedCreateNestedManyWithoutUserInput
+  preference?: Prisma.UserPreferenceUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutOtpChallengesInput = {
@@ -1415,6 +1508,9 @@ export type UserUpdateWithoutOtpChallengesInput = {
   reviewedVerifications?: Prisma.VerificationCaseUpdateManyWithoutReviewedByNestedInput
   uploadedDocuments?: Prisma.VerificationDocumentUpdateManyWithoutUploadedByNestedInput
   reviewedDocuments?: Prisma.VerificationDocumentUpdateManyWithoutReviewedByNestedInput
+  favorites?: Prisma.FavoriteUpdateManyWithoutUserNestedInput
+  compareItems?: Prisma.CompareItemUpdateManyWithoutUserNestedInput
+  preference?: Prisma.UserPreferenceUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutOtpChallengesInput = {
@@ -1451,6 +1547,9 @@ export type UserUncheckedUpdateWithoutOtpChallengesInput = {
   reviewedVerifications?: Prisma.VerificationCaseUncheckedUpdateManyWithoutReviewedByNestedInput
   uploadedDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutUploadedByNestedInput
   reviewedDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutReviewedByNestedInput
+  favorites?: Prisma.FavoriteUncheckedUpdateManyWithoutUserNestedInput
+  compareItems?: Prisma.CompareItemUncheckedUpdateManyWithoutUserNestedInput
+  preference?: Prisma.UserPreferenceUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutTotpCredentialInput = {
@@ -1487,6 +1586,9 @@ export type UserCreateWithoutTotpCredentialInput = {
   reviewedVerifications?: Prisma.VerificationCaseCreateNestedManyWithoutReviewedByInput
   uploadedDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutUploadedByInput
   reviewedDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutReviewedByInput
+  favorites?: Prisma.FavoriteCreateNestedManyWithoutUserInput
+  compareItems?: Prisma.CompareItemCreateNestedManyWithoutUserInput
+  preference?: Prisma.UserPreferenceCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutTotpCredentialInput = {
@@ -1523,6 +1625,9 @@ export type UserUncheckedCreateWithoutTotpCredentialInput = {
   reviewedVerifications?: Prisma.VerificationCaseUncheckedCreateNestedManyWithoutReviewedByInput
   uploadedDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutUploadedByInput
   reviewedDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutReviewedByInput
+  favorites?: Prisma.FavoriteUncheckedCreateNestedManyWithoutUserInput
+  compareItems?: Prisma.CompareItemUncheckedCreateNestedManyWithoutUserInput
+  preference?: Prisma.UserPreferenceUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutTotpCredentialInput = {
@@ -1575,6 +1680,9 @@ export type UserUpdateWithoutTotpCredentialInput = {
   reviewedVerifications?: Prisma.VerificationCaseUpdateManyWithoutReviewedByNestedInput
   uploadedDocuments?: Prisma.VerificationDocumentUpdateManyWithoutUploadedByNestedInput
   reviewedDocuments?: Prisma.VerificationDocumentUpdateManyWithoutReviewedByNestedInput
+  favorites?: Prisma.FavoriteUpdateManyWithoutUserNestedInput
+  compareItems?: Prisma.CompareItemUpdateManyWithoutUserNestedInput
+  preference?: Prisma.UserPreferenceUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutTotpCredentialInput = {
@@ -1611,6 +1719,9 @@ export type UserUncheckedUpdateWithoutTotpCredentialInput = {
   reviewedVerifications?: Prisma.VerificationCaseUncheckedUpdateManyWithoutReviewedByNestedInput
   uploadedDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutUploadedByNestedInput
   reviewedDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutReviewedByNestedInput
+  favorites?: Prisma.FavoriteUncheckedUpdateManyWithoutUserNestedInput
+  compareItems?: Prisma.CompareItemUncheckedUpdateManyWithoutUserNestedInput
+  preference?: Prisma.UserPreferenceUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutMfaRecoveryCodesInput = {
@@ -1647,6 +1758,9 @@ export type UserCreateWithoutMfaRecoveryCodesInput = {
   reviewedVerifications?: Prisma.VerificationCaseCreateNestedManyWithoutReviewedByInput
   uploadedDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutUploadedByInput
   reviewedDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutReviewedByInput
+  favorites?: Prisma.FavoriteCreateNestedManyWithoutUserInput
+  compareItems?: Prisma.CompareItemCreateNestedManyWithoutUserInput
+  preference?: Prisma.UserPreferenceCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutMfaRecoveryCodesInput = {
@@ -1683,6 +1797,9 @@ export type UserUncheckedCreateWithoutMfaRecoveryCodesInput = {
   reviewedVerifications?: Prisma.VerificationCaseUncheckedCreateNestedManyWithoutReviewedByInput
   uploadedDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutUploadedByInput
   reviewedDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutReviewedByInput
+  favorites?: Prisma.FavoriteUncheckedCreateNestedManyWithoutUserInput
+  compareItems?: Prisma.CompareItemUncheckedCreateNestedManyWithoutUserInput
+  preference?: Prisma.UserPreferenceUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutMfaRecoveryCodesInput = {
@@ -1735,6 +1852,9 @@ export type UserUpdateWithoutMfaRecoveryCodesInput = {
   reviewedVerifications?: Prisma.VerificationCaseUpdateManyWithoutReviewedByNestedInput
   uploadedDocuments?: Prisma.VerificationDocumentUpdateManyWithoutUploadedByNestedInput
   reviewedDocuments?: Prisma.VerificationDocumentUpdateManyWithoutReviewedByNestedInput
+  favorites?: Prisma.FavoriteUpdateManyWithoutUserNestedInput
+  compareItems?: Prisma.CompareItemUpdateManyWithoutUserNestedInput
+  preference?: Prisma.UserPreferenceUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutMfaRecoveryCodesInput = {
@@ -1771,6 +1891,9 @@ export type UserUncheckedUpdateWithoutMfaRecoveryCodesInput = {
   reviewedVerifications?: Prisma.VerificationCaseUncheckedUpdateManyWithoutReviewedByNestedInput
   uploadedDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutUploadedByNestedInput
   reviewedDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutReviewedByNestedInput
+  favorites?: Prisma.FavoriteUncheckedUpdateManyWithoutUserNestedInput
+  compareItems?: Prisma.CompareItemUncheckedUpdateManyWithoutUserNestedInput
+  preference?: Prisma.UserPreferenceUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutPasswordResetTokensInput = {
@@ -1807,6 +1930,9 @@ export type UserCreateWithoutPasswordResetTokensInput = {
   reviewedVerifications?: Prisma.VerificationCaseCreateNestedManyWithoutReviewedByInput
   uploadedDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutUploadedByInput
   reviewedDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutReviewedByInput
+  favorites?: Prisma.FavoriteCreateNestedManyWithoutUserInput
+  compareItems?: Prisma.CompareItemCreateNestedManyWithoutUserInput
+  preference?: Prisma.UserPreferenceCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutPasswordResetTokensInput = {
@@ -1843,6 +1969,9 @@ export type UserUncheckedCreateWithoutPasswordResetTokensInput = {
   reviewedVerifications?: Prisma.VerificationCaseUncheckedCreateNestedManyWithoutReviewedByInput
   uploadedDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutUploadedByInput
   reviewedDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutReviewedByInput
+  favorites?: Prisma.FavoriteUncheckedCreateNestedManyWithoutUserInput
+  compareItems?: Prisma.CompareItemUncheckedCreateNestedManyWithoutUserInput
+  preference?: Prisma.UserPreferenceUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutPasswordResetTokensInput = {
@@ -1895,6 +2024,9 @@ export type UserUpdateWithoutPasswordResetTokensInput = {
   reviewedVerifications?: Prisma.VerificationCaseUpdateManyWithoutReviewedByNestedInput
   uploadedDocuments?: Prisma.VerificationDocumentUpdateManyWithoutUploadedByNestedInput
   reviewedDocuments?: Prisma.VerificationDocumentUpdateManyWithoutReviewedByNestedInput
+  favorites?: Prisma.FavoriteUpdateManyWithoutUserNestedInput
+  compareItems?: Prisma.CompareItemUpdateManyWithoutUserNestedInput
+  preference?: Prisma.UserPreferenceUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutPasswordResetTokensInput = {
@@ -1931,6 +2063,9 @@ export type UserUncheckedUpdateWithoutPasswordResetTokensInput = {
   reviewedVerifications?: Prisma.VerificationCaseUncheckedUpdateManyWithoutReviewedByNestedInput
   uploadedDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutUploadedByNestedInput
   reviewedDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutReviewedByNestedInput
+  favorites?: Prisma.FavoriteUncheckedUpdateManyWithoutUserNestedInput
+  compareItems?: Prisma.CompareItemUncheckedUpdateManyWithoutUserNestedInput
+  preference?: Prisma.UserPreferenceUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutSecurityAuditEventsInput = {
@@ -1967,6 +2102,9 @@ export type UserCreateWithoutSecurityAuditEventsInput = {
   reviewedVerifications?: Prisma.VerificationCaseCreateNestedManyWithoutReviewedByInput
   uploadedDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutUploadedByInput
   reviewedDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutReviewedByInput
+  favorites?: Prisma.FavoriteCreateNestedManyWithoutUserInput
+  compareItems?: Prisma.CompareItemCreateNestedManyWithoutUserInput
+  preference?: Prisma.UserPreferenceCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutSecurityAuditEventsInput = {
@@ -2003,6 +2141,9 @@ export type UserUncheckedCreateWithoutSecurityAuditEventsInput = {
   reviewedVerifications?: Prisma.VerificationCaseUncheckedCreateNestedManyWithoutReviewedByInput
   uploadedDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutUploadedByInput
   reviewedDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutReviewedByInput
+  favorites?: Prisma.FavoriteUncheckedCreateNestedManyWithoutUserInput
+  compareItems?: Prisma.CompareItemUncheckedCreateNestedManyWithoutUserInput
+  preference?: Prisma.UserPreferenceUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutSecurityAuditEventsInput = {
@@ -2055,6 +2196,9 @@ export type UserUpdateWithoutSecurityAuditEventsInput = {
   reviewedVerifications?: Prisma.VerificationCaseUpdateManyWithoutReviewedByNestedInput
   uploadedDocuments?: Prisma.VerificationDocumentUpdateManyWithoutUploadedByNestedInput
   reviewedDocuments?: Prisma.VerificationDocumentUpdateManyWithoutReviewedByNestedInput
+  favorites?: Prisma.FavoriteUpdateManyWithoutUserNestedInput
+  compareItems?: Prisma.CompareItemUpdateManyWithoutUserNestedInput
+  preference?: Prisma.UserPreferenceUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSecurityAuditEventsInput = {
@@ -2091,6 +2235,9 @@ export type UserUncheckedUpdateWithoutSecurityAuditEventsInput = {
   reviewedVerifications?: Prisma.VerificationCaseUncheckedUpdateManyWithoutReviewedByNestedInput
   uploadedDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutUploadedByNestedInput
   reviewedDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutReviewedByNestedInput
+  favorites?: Prisma.FavoriteUncheckedUpdateManyWithoutUserNestedInput
+  compareItems?: Prisma.CompareItemUncheckedUpdateManyWithoutUserNestedInput
+  preference?: Prisma.UserPreferenceUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutMembershipsInput = {
@@ -2127,6 +2274,9 @@ export type UserCreateWithoutMembershipsInput = {
   reviewedVerifications?: Prisma.VerificationCaseCreateNestedManyWithoutReviewedByInput
   uploadedDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutUploadedByInput
   reviewedDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutReviewedByInput
+  favorites?: Prisma.FavoriteCreateNestedManyWithoutUserInput
+  compareItems?: Prisma.CompareItemCreateNestedManyWithoutUserInput
+  preference?: Prisma.UserPreferenceCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutMembershipsInput = {
@@ -2163,6 +2313,9 @@ export type UserUncheckedCreateWithoutMembershipsInput = {
   reviewedVerifications?: Prisma.VerificationCaseUncheckedCreateNestedManyWithoutReviewedByInput
   uploadedDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutUploadedByInput
   reviewedDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutReviewedByInput
+  favorites?: Prisma.FavoriteUncheckedCreateNestedManyWithoutUserInput
+  compareItems?: Prisma.CompareItemUncheckedCreateNestedManyWithoutUserInput
+  preference?: Prisma.UserPreferenceUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutMembershipsInput = {
@@ -2215,6 +2368,9 @@ export type UserUpdateWithoutMembershipsInput = {
   reviewedVerifications?: Prisma.VerificationCaseUpdateManyWithoutReviewedByNestedInput
   uploadedDocuments?: Prisma.VerificationDocumentUpdateManyWithoutUploadedByNestedInput
   reviewedDocuments?: Prisma.VerificationDocumentUpdateManyWithoutReviewedByNestedInput
+  favorites?: Prisma.FavoriteUpdateManyWithoutUserNestedInput
+  compareItems?: Prisma.CompareItemUpdateManyWithoutUserNestedInput
+  preference?: Prisma.UserPreferenceUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutMembershipsInput = {
@@ -2251,6 +2407,9 @@ export type UserUncheckedUpdateWithoutMembershipsInput = {
   reviewedVerifications?: Prisma.VerificationCaseUncheckedUpdateManyWithoutReviewedByNestedInput
   uploadedDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutUploadedByNestedInput
   reviewedDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutReviewedByNestedInput
+  favorites?: Prisma.FavoriteUncheckedUpdateManyWithoutUserNestedInput
+  compareItems?: Prisma.CompareItemUncheckedUpdateManyWithoutUserNestedInput
+  preference?: Prisma.UserPreferenceUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutSentInvitationsInput = {
@@ -2287,6 +2446,9 @@ export type UserCreateWithoutSentInvitationsInput = {
   reviewedVerifications?: Prisma.VerificationCaseCreateNestedManyWithoutReviewedByInput
   uploadedDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutUploadedByInput
   reviewedDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutReviewedByInput
+  favorites?: Prisma.FavoriteCreateNestedManyWithoutUserInput
+  compareItems?: Prisma.CompareItemCreateNestedManyWithoutUserInput
+  preference?: Prisma.UserPreferenceCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutSentInvitationsInput = {
@@ -2323,6 +2485,9 @@ export type UserUncheckedCreateWithoutSentInvitationsInput = {
   reviewedVerifications?: Prisma.VerificationCaseUncheckedCreateNestedManyWithoutReviewedByInput
   uploadedDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutUploadedByInput
   reviewedDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutReviewedByInput
+  favorites?: Prisma.FavoriteUncheckedCreateNestedManyWithoutUserInput
+  compareItems?: Prisma.CompareItemUncheckedCreateNestedManyWithoutUserInput
+  preference?: Prisma.UserPreferenceUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutSentInvitationsInput = {
@@ -2364,6 +2529,9 @@ export type UserCreateWithoutReceivedInvitationsInput = {
   reviewedVerifications?: Prisma.VerificationCaseCreateNestedManyWithoutReviewedByInput
   uploadedDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutUploadedByInput
   reviewedDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutReviewedByInput
+  favorites?: Prisma.FavoriteCreateNestedManyWithoutUserInput
+  compareItems?: Prisma.CompareItemCreateNestedManyWithoutUserInput
+  preference?: Prisma.UserPreferenceCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutReceivedInvitationsInput = {
@@ -2400,6 +2568,9 @@ export type UserUncheckedCreateWithoutReceivedInvitationsInput = {
   reviewedVerifications?: Prisma.VerificationCaseUncheckedCreateNestedManyWithoutReviewedByInput
   uploadedDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutUploadedByInput
   reviewedDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutReviewedByInput
+  favorites?: Prisma.FavoriteUncheckedCreateNestedManyWithoutUserInput
+  compareItems?: Prisma.CompareItemUncheckedCreateNestedManyWithoutUserInput
+  preference?: Prisma.UserPreferenceUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutReceivedInvitationsInput = {
@@ -2452,6 +2623,9 @@ export type UserUpdateWithoutSentInvitationsInput = {
   reviewedVerifications?: Prisma.VerificationCaseUpdateManyWithoutReviewedByNestedInput
   uploadedDocuments?: Prisma.VerificationDocumentUpdateManyWithoutUploadedByNestedInput
   reviewedDocuments?: Prisma.VerificationDocumentUpdateManyWithoutReviewedByNestedInput
+  favorites?: Prisma.FavoriteUpdateManyWithoutUserNestedInput
+  compareItems?: Prisma.CompareItemUpdateManyWithoutUserNestedInput
+  preference?: Prisma.UserPreferenceUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSentInvitationsInput = {
@@ -2488,6 +2662,9 @@ export type UserUncheckedUpdateWithoutSentInvitationsInput = {
   reviewedVerifications?: Prisma.VerificationCaseUncheckedUpdateManyWithoutReviewedByNestedInput
   uploadedDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutUploadedByNestedInput
   reviewedDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutReviewedByNestedInput
+  favorites?: Prisma.FavoriteUncheckedUpdateManyWithoutUserNestedInput
+  compareItems?: Prisma.CompareItemUncheckedUpdateManyWithoutUserNestedInput
+  preference?: Prisma.UserPreferenceUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutReceivedInvitationsInput = {
@@ -2535,6 +2712,9 @@ export type UserUpdateWithoutReceivedInvitationsInput = {
   reviewedVerifications?: Prisma.VerificationCaseUpdateManyWithoutReviewedByNestedInput
   uploadedDocuments?: Prisma.VerificationDocumentUpdateManyWithoutUploadedByNestedInput
   reviewedDocuments?: Prisma.VerificationDocumentUpdateManyWithoutReviewedByNestedInput
+  favorites?: Prisma.FavoriteUpdateManyWithoutUserNestedInput
+  compareItems?: Prisma.CompareItemUpdateManyWithoutUserNestedInput
+  preference?: Prisma.UserPreferenceUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutReceivedInvitationsInput = {
@@ -2571,6 +2751,9 @@ export type UserUncheckedUpdateWithoutReceivedInvitationsInput = {
   reviewedVerifications?: Prisma.VerificationCaseUncheckedUpdateManyWithoutReviewedByNestedInput
   uploadedDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutUploadedByNestedInput
   reviewedDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutReviewedByNestedInput
+  favorites?: Prisma.FavoriteUncheckedUpdateManyWithoutUserNestedInput
+  compareItems?: Prisma.CompareItemUncheckedUpdateManyWithoutUserNestedInput
+  preference?: Prisma.UserPreferenceUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutCreatedVerificationsInput = {
@@ -2607,6 +2790,9 @@ export type UserCreateWithoutCreatedVerificationsInput = {
   reviewedVerifications?: Prisma.VerificationCaseCreateNestedManyWithoutReviewedByInput
   uploadedDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutUploadedByInput
   reviewedDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutReviewedByInput
+  favorites?: Prisma.FavoriteCreateNestedManyWithoutUserInput
+  compareItems?: Prisma.CompareItemCreateNestedManyWithoutUserInput
+  preference?: Prisma.UserPreferenceCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutCreatedVerificationsInput = {
@@ -2643,6 +2829,9 @@ export type UserUncheckedCreateWithoutCreatedVerificationsInput = {
   reviewedVerifications?: Prisma.VerificationCaseUncheckedCreateNestedManyWithoutReviewedByInput
   uploadedDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutUploadedByInput
   reviewedDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutReviewedByInput
+  favorites?: Prisma.FavoriteUncheckedCreateNestedManyWithoutUserInput
+  compareItems?: Prisma.CompareItemUncheckedCreateNestedManyWithoutUserInput
+  preference?: Prisma.UserPreferenceUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutCreatedVerificationsInput = {
@@ -2684,6 +2873,9 @@ export type UserCreateWithoutReviewedVerificationsInput = {
   createdVerifications?: Prisma.VerificationCaseCreateNestedManyWithoutCreatedByInput
   uploadedDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutUploadedByInput
   reviewedDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutReviewedByInput
+  favorites?: Prisma.FavoriteCreateNestedManyWithoutUserInput
+  compareItems?: Prisma.CompareItemCreateNestedManyWithoutUserInput
+  preference?: Prisma.UserPreferenceCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutReviewedVerificationsInput = {
@@ -2720,6 +2912,9 @@ export type UserUncheckedCreateWithoutReviewedVerificationsInput = {
   createdVerifications?: Prisma.VerificationCaseUncheckedCreateNestedManyWithoutCreatedByInput
   uploadedDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutUploadedByInput
   reviewedDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutReviewedByInput
+  favorites?: Prisma.FavoriteUncheckedCreateNestedManyWithoutUserInput
+  compareItems?: Prisma.CompareItemUncheckedCreateNestedManyWithoutUserInput
+  preference?: Prisma.UserPreferenceUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutReviewedVerificationsInput = {
@@ -2772,6 +2967,9 @@ export type UserUpdateWithoutCreatedVerificationsInput = {
   reviewedVerifications?: Prisma.VerificationCaseUpdateManyWithoutReviewedByNestedInput
   uploadedDocuments?: Prisma.VerificationDocumentUpdateManyWithoutUploadedByNestedInput
   reviewedDocuments?: Prisma.VerificationDocumentUpdateManyWithoutReviewedByNestedInput
+  favorites?: Prisma.FavoriteUpdateManyWithoutUserNestedInput
+  compareItems?: Prisma.CompareItemUpdateManyWithoutUserNestedInput
+  preference?: Prisma.UserPreferenceUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCreatedVerificationsInput = {
@@ -2808,6 +3006,9 @@ export type UserUncheckedUpdateWithoutCreatedVerificationsInput = {
   reviewedVerifications?: Prisma.VerificationCaseUncheckedUpdateManyWithoutReviewedByNestedInput
   uploadedDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutUploadedByNestedInput
   reviewedDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutReviewedByNestedInput
+  favorites?: Prisma.FavoriteUncheckedUpdateManyWithoutUserNestedInput
+  compareItems?: Prisma.CompareItemUncheckedUpdateManyWithoutUserNestedInput
+  preference?: Prisma.UserPreferenceUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutReviewedVerificationsInput = {
@@ -2855,6 +3056,9 @@ export type UserUpdateWithoutReviewedVerificationsInput = {
   createdVerifications?: Prisma.VerificationCaseUpdateManyWithoutCreatedByNestedInput
   uploadedDocuments?: Prisma.VerificationDocumentUpdateManyWithoutUploadedByNestedInput
   reviewedDocuments?: Prisma.VerificationDocumentUpdateManyWithoutReviewedByNestedInput
+  favorites?: Prisma.FavoriteUpdateManyWithoutUserNestedInput
+  compareItems?: Prisma.CompareItemUpdateManyWithoutUserNestedInput
+  preference?: Prisma.UserPreferenceUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutReviewedVerificationsInput = {
@@ -2891,6 +3095,9 @@ export type UserUncheckedUpdateWithoutReviewedVerificationsInput = {
   createdVerifications?: Prisma.VerificationCaseUncheckedUpdateManyWithoutCreatedByNestedInput
   uploadedDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutUploadedByNestedInput
   reviewedDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutReviewedByNestedInput
+  favorites?: Prisma.FavoriteUncheckedUpdateManyWithoutUserNestedInput
+  compareItems?: Prisma.CompareItemUncheckedUpdateManyWithoutUserNestedInput
+  preference?: Prisma.UserPreferenceUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutUploadedDocumentsInput = {
@@ -2927,6 +3134,9 @@ export type UserCreateWithoutUploadedDocumentsInput = {
   createdVerifications?: Prisma.VerificationCaseCreateNestedManyWithoutCreatedByInput
   reviewedVerifications?: Prisma.VerificationCaseCreateNestedManyWithoutReviewedByInput
   reviewedDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutReviewedByInput
+  favorites?: Prisma.FavoriteCreateNestedManyWithoutUserInput
+  compareItems?: Prisma.CompareItemCreateNestedManyWithoutUserInput
+  preference?: Prisma.UserPreferenceCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutUploadedDocumentsInput = {
@@ -2963,6 +3173,9 @@ export type UserUncheckedCreateWithoutUploadedDocumentsInput = {
   createdVerifications?: Prisma.VerificationCaseUncheckedCreateNestedManyWithoutCreatedByInput
   reviewedVerifications?: Prisma.VerificationCaseUncheckedCreateNestedManyWithoutReviewedByInput
   reviewedDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutReviewedByInput
+  favorites?: Prisma.FavoriteUncheckedCreateNestedManyWithoutUserInput
+  compareItems?: Prisma.CompareItemUncheckedCreateNestedManyWithoutUserInput
+  preference?: Prisma.UserPreferenceUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutUploadedDocumentsInput = {
@@ -3004,6 +3217,9 @@ export type UserCreateWithoutReviewedDocumentsInput = {
   createdVerifications?: Prisma.VerificationCaseCreateNestedManyWithoutCreatedByInput
   reviewedVerifications?: Prisma.VerificationCaseCreateNestedManyWithoutReviewedByInput
   uploadedDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutUploadedByInput
+  favorites?: Prisma.FavoriteCreateNestedManyWithoutUserInput
+  compareItems?: Prisma.CompareItemCreateNestedManyWithoutUserInput
+  preference?: Prisma.UserPreferenceCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutReviewedDocumentsInput = {
@@ -3040,6 +3256,9 @@ export type UserUncheckedCreateWithoutReviewedDocumentsInput = {
   createdVerifications?: Prisma.VerificationCaseUncheckedCreateNestedManyWithoutCreatedByInput
   reviewedVerifications?: Prisma.VerificationCaseUncheckedCreateNestedManyWithoutReviewedByInput
   uploadedDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutUploadedByInput
+  favorites?: Prisma.FavoriteUncheckedCreateNestedManyWithoutUserInput
+  compareItems?: Prisma.CompareItemUncheckedCreateNestedManyWithoutUserInput
+  preference?: Prisma.UserPreferenceUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutReviewedDocumentsInput = {
@@ -3092,6 +3311,9 @@ export type UserUpdateWithoutUploadedDocumentsInput = {
   createdVerifications?: Prisma.VerificationCaseUpdateManyWithoutCreatedByNestedInput
   reviewedVerifications?: Prisma.VerificationCaseUpdateManyWithoutReviewedByNestedInput
   reviewedDocuments?: Prisma.VerificationDocumentUpdateManyWithoutReviewedByNestedInput
+  favorites?: Prisma.FavoriteUpdateManyWithoutUserNestedInput
+  compareItems?: Prisma.CompareItemUpdateManyWithoutUserNestedInput
+  preference?: Prisma.UserPreferenceUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutUploadedDocumentsInput = {
@@ -3128,6 +3350,9 @@ export type UserUncheckedUpdateWithoutUploadedDocumentsInput = {
   createdVerifications?: Prisma.VerificationCaseUncheckedUpdateManyWithoutCreatedByNestedInput
   reviewedVerifications?: Prisma.VerificationCaseUncheckedUpdateManyWithoutReviewedByNestedInput
   reviewedDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutReviewedByNestedInput
+  favorites?: Prisma.FavoriteUncheckedUpdateManyWithoutUserNestedInput
+  compareItems?: Prisma.CompareItemUncheckedUpdateManyWithoutUserNestedInput
+  preference?: Prisma.UserPreferenceUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutReviewedDocumentsInput = {
@@ -3175,6 +3400,9 @@ export type UserUpdateWithoutReviewedDocumentsInput = {
   createdVerifications?: Prisma.VerificationCaseUpdateManyWithoutCreatedByNestedInput
   reviewedVerifications?: Prisma.VerificationCaseUpdateManyWithoutReviewedByNestedInput
   uploadedDocuments?: Prisma.VerificationDocumentUpdateManyWithoutUploadedByNestedInput
+  favorites?: Prisma.FavoriteUpdateManyWithoutUserNestedInput
+  compareItems?: Prisma.CompareItemUpdateManyWithoutUserNestedInput
+  preference?: Prisma.UserPreferenceUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutReviewedDocumentsInput = {
@@ -3211,6 +3439,9 @@ export type UserUncheckedUpdateWithoutReviewedDocumentsInput = {
   createdVerifications?: Prisma.VerificationCaseUncheckedUpdateManyWithoutCreatedByNestedInput
   reviewedVerifications?: Prisma.VerificationCaseUncheckedUpdateManyWithoutReviewedByNestedInput
   uploadedDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutUploadedByNestedInput
+  favorites?: Prisma.FavoriteUncheckedUpdateManyWithoutUserNestedInput
+  compareItems?: Prisma.CompareItemUncheckedUpdateManyWithoutUserNestedInput
+  preference?: Prisma.UserPreferenceUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutCartsInput = {
@@ -3247,6 +3478,9 @@ export type UserCreateWithoutCartsInput = {
   reviewedVerifications?: Prisma.VerificationCaseCreateNestedManyWithoutReviewedByInput
   uploadedDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutUploadedByInput
   reviewedDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutReviewedByInput
+  favorites?: Prisma.FavoriteCreateNestedManyWithoutUserInput
+  compareItems?: Prisma.CompareItemCreateNestedManyWithoutUserInput
+  preference?: Prisma.UserPreferenceCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutCartsInput = {
@@ -3283,6 +3517,9 @@ export type UserUncheckedCreateWithoutCartsInput = {
   reviewedVerifications?: Prisma.VerificationCaseUncheckedCreateNestedManyWithoutReviewedByInput
   uploadedDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutUploadedByInput
   reviewedDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutReviewedByInput
+  favorites?: Prisma.FavoriteUncheckedCreateNestedManyWithoutUserInput
+  compareItems?: Prisma.CompareItemUncheckedCreateNestedManyWithoutUserInput
+  preference?: Prisma.UserPreferenceUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutCartsInput = {
@@ -3335,6 +3572,9 @@ export type UserUpdateWithoutCartsInput = {
   reviewedVerifications?: Prisma.VerificationCaseUpdateManyWithoutReviewedByNestedInput
   uploadedDocuments?: Prisma.VerificationDocumentUpdateManyWithoutUploadedByNestedInput
   reviewedDocuments?: Prisma.VerificationDocumentUpdateManyWithoutReviewedByNestedInput
+  favorites?: Prisma.FavoriteUpdateManyWithoutUserNestedInput
+  compareItems?: Prisma.CompareItemUpdateManyWithoutUserNestedInput
+  preference?: Prisma.UserPreferenceUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCartsInput = {
@@ -3371,6 +3611,9 @@ export type UserUncheckedUpdateWithoutCartsInput = {
   reviewedVerifications?: Prisma.VerificationCaseUncheckedUpdateManyWithoutReviewedByNestedInput
   uploadedDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutUploadedByNestedInput
   reviewedDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutReviewedByNestedInput
+  favorites?: Prisma.FavoriteUncheckedUpdateManyWithoutUserNestedInput
+  compareItems?: Prisma.CompareItemUncheckedUpdateManyWithoutUserNestedInput
+  preference?: Prisma.UserPreferenceUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutCreatedOrdersInput = {
@@ -3407,6 +3650,9 @@ export type UserCreateWithoutCreatedOrdersInput = {
   reviewedVerifications?: Prisma.VerificationCaseCreateNestedManyWithoutReviewedByInput
   uploadedDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutUploadedByInput
   reviewedDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutReviewedByInput
+  favorites?: Prisma.FavoriteCreateNestedManyWithoutUserInput
+  compareItems?: Prisma.CompareItemCreateNestedManyWithoutUserInput
+  preference?: Prisma.UserPreferenceCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutCreatedOrdersInput = {
@@ -3443,6 +3689,9 @@ export type UserUncheckedCreateWithoutCreatedOrdersInput = {
   reviewedVerifications?: Prisma.VerificationCaseUncheckedCreateNestedManyWithoutReviewedByInput
   uploadedDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutUploadedByInput
   reviewedDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutReviewedByInput
+  favorites?: Prisma.FavoriteUncheckedCreateNestedManyWithoutUserInput
+  compareItems?: Prisma.CompareItemUncheckedCreateNestedManyWithoutUserInput
+  preference?: Prisma.UserPreferenceUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutCreatedOrdersInput = {
@@ -3495,6 +3744,9 @@ export type UserUpdateWithoutCreatedOrdersInput = {
   reviewedVerifications?: Prisma.VerificationCaseUpdateManyWithoutReviewedByNestedInput
   uploadedDocuments?: Prisma.VerificationDocumentUpdateManyWithoutUploadedByNestedInput
   reviewedDocuments?: Prisma.VerificationDocumentUpdateManyWithoutReviewedByNestedInput
+  favorites?: Prisma.FavoriteUpdateManyWithoutUserNestedInput
+  compareItems?: Prisma.CompareItemUpdateManyWithoutUserNestedInput
+  preference?: Prisma.UserPreferenceUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCreatedOrdersInput = {
@@ -3531,6 +3783,525 @@ export type UserUncheckedUpdateWithoutCreatedOrdersInput = {
   reviewedVerifications?: Prisma.VerificationCaseUncheckedUpdateManyWithoutReviewedByNestedInput
   uploadedDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutUploadedByNestedInput
   reviewedDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutReviewedByNestedInput
+  favorites?: Prisma.FavoriteUncheckedUpdateManyWithoutUserNestedInput
+  compareItems?: Prisma.CompareItemUncheckedUpdateManyWithoutUserNestedInput
+  preference?: Prisma.UserPreferenceUncheckedUpdateOneWithoutUserNestedInput
+}
+
+export type UserCreateWithoutFavoritesInput = {
+  id?: string
+  email?: string | null
+  phone?: string | null
+  passwordHash?: string | null
+  firstName?: string | null
+  lastName?: string | null
+  displayName?: string | null
+  avatarKey?: string | null
+  status?: $Enums.UserStatus
+  platformRole?: $Enums.PlatformRole
+  emailVerifiedAt?: Date | string | null
+  phoneVerifiedAt?: Date | string | null
+  lastLoginAt?: Date | string | null
+  passwordChangedAt?: Date | string | null
+  suspendedReason?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  deletedAt?: Date | string | null
+  identities?: Prisma.AuthIdentityCreateNestedManyWithoutUserInput
+  sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  totpCredential?: Prisma.UserTotpCredentialCreateNestedOneWithoutUserInput
+  mfaRecoveryCodes?: Prisma.MfaRecoveryCodeCreateNestedManyWithoutUserInput
+  passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
+  securityAuditEvents?: Prisma.SecurityAuditEventCreateNestedManyWithoutActorInput
+  otpChallenges?: Prisma.AuthPhoneOtpChallengeCreateNestedManyWithoutUserInput
+  carts?: Prisma.CartCreateNestedManyWithoutCreatedByUserInput
+  createdOrders?: Prisma.OrderCreateNestedManyWithoutCreatedByUserInput
+  memberships?: Prisma.OrganizationMembershipCreateNestedManyWithoutUserInput
+  sentInvitations?: Prisma.OrganizationInvitationCreateNestedManyWithoutInvitedByInput
+  receivedInvitations?: Prisma.OrganizationInvitationCreateNestedManyWithoutAcceptedByInput
+  createdVerifications?: Prisma.VerificationCaseCreateNestedManyWithoutCreatedByInput
+  reviewedVerifications?: Prisma.VerificationCaseCreateNestedManyWithoutReviewedByInput
+  uploadedDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutUploadedByInput
+  reviewedDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutReviewedByInput
+  compareItems?: Prisma.CompareItemCreateNestedManyWithoutUserInput
+  preference?: Prisma.UserPreferenceCreateNestedOneWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutFavoritesInput = {
+  id?: string
+  email?: string | null
+  phone?: string | null
+  passwordHash?: string | null
+  firstName?: string | null
+  lastName?: string | null
+  displayName?: string | null
+  avatarKey?: string | null
+  status?: $Enums.UserStatus
+  platformRole?: $Enums.PlatformRole
+  emailVerifiedAt?: Date | string | null
+  phoneVerifiedAt?: Date | string | null
+  lastLoginAt?: Date | string | null
+  passwordChangedAt?: Date | string | null
+  suspendedReason?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  deletedAt?: Date | string | null
+  identities?: Prisma.AuthIdentityUncheckedCreateNestedManyWithoutUserInput
+  sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  totpCredential?: Prisma.UserTotpCredentialUncheckedCreateNestedOneWithoutUserInput
+  mfaRecoveryCodes?: Prisma.MfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
+  securityAuditEvents?: Prisma.SecurityAuditEventUncheckedCreateNestedManyWithoutActorInput
+  otpChallenges?: Prisma.AuthPhoneOtpChallengeUncheckedCreateNestedManyWithoutUserInput
+  carts?: Prisma.CartUncheckedCreateNestedManyWithoutCreatedByUserInput
+  createdOrders?: Prisma.OrderUncheckedCreateNestedManyWithoutCreatedByUserInput
+  memberships?: Prisma.OrganizationMembershipUncheckedCreateNestedManyWithoutUserInput
+  sentInvitations?: Prisma.OrganizationInvitationUncheckedCreateNestedManyWithoutInvitedByInput
+  receivedInvitations?: Prisma.OrganizationInvitationUncheckedCreateNestedManyWithoutAcceptedByInput
+  createdVerifications?: Prisma.VerificationCaseUncheckedCreateNestedManyWithoutCreatedByInput
+  reviewedVerifications?: Prisma.VerificationCaseUncheckedCreateNestedManyWithoutReviewedByInput
+  uploadedDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutUploadedByInput
+  reviewedDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutReviewedByInput
+  compareItems?: Prisma.CompareItemUncheckedCreateNestedManyWithoutUserInput
+  preference?: Prisma.UserPreferenceUncheckedCreateNestedOneWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutFavoritesInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutFavoritesInput, Prisma.UserUncheckedCreateWithoutFavoritesInput>
+}
+
+export type UserUpsertWithoutFavoritesInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutFavoritesInput, Prisma.UserUncheckedUpdateWithoutFavoritesInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutFavoritesInput, Prisma.UserUncheckedCreateWithoutFavoritesInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutFavoritesInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutFavoritesInput, Prisma.UserUncheckedUpdateWithoutFavoritesInput>
+}
+
+export type UserUpdateWithoutFavoritesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  firstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  platformRole?: Prisma.EnumPlatformRoleFieldUpdateOperationsInput | $Enums.PlatformRole
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  phoneVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  suspendedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  identities?: Prisma.AuthIdentityUpdateManyWithoutUserNestedInput
+  sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  totpCredential?: Prisma.UserTotpCredentialUpdateOneWithoutUserNestedInput
+  mfaRecoveryCodes?: Prisma.MfaRecoveryCodeUpdateManyWithoutUserNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
+  securityAuditEvents?: Prisma.SecurityAuditEventUpdateManyWithoutActorNestedInput
+  otpChallenges?: Prisma.AuthPhoneOtpChallengeUpdateManyWithoutUserNestedInput
+  carts?: Prisma.CartUpdateManyWithoutCreatedByUserNestedInput
+  createdOrders?: Prisma.OrderUpdateManyWithoutCreatedByUserNestedInput
+  memberships?: Prisma.OrganizationMembershipUpdateManyWithoutUserNestedInput
+  sentInvitations?: Prisma.OrganizationInvitationUpdateManyWithoutInvitedByNestedInput
+  receivedInvitations?: Prisma.OrganizationInvitationUpdateManyWithoutAcceptedByNestedInput
+  createdVerifications?: Prisma.VerificationCaseUpdateManyWithoutCreatedByNestedInput
+  reviewedVerifications?: Prisma.VerificationCaseUpdateManyWithoutReviewedByNestedInput
+  uploadedDocuments?: Prisma.VerificationDocumentUpdateManyWithoutUploadedByNestedInput
+  reviewedDocuments?: Prisma.VerificationDocumentUpdateManyWithoutReviewedByNestedInput
+  compareItems?: Prisma.CompareItemUpdateManyWithoutUserNestedInput
+  preference?: Prisma.UserPreferenceUpdateOneWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutFavoritesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  firstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  platformRole?: Prisma.EnumPlatformRoleFieldUpdateOperationsInput | $Enums.PlatformRole
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  phoneVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  suspendedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  identities?: Prisma.AuthIdentityUncheckedUpdateManyWithoutUserNestedInput
+  sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  totpCredential?: Prisma.UserTotpCredentialUncheckedUpdateOneWithoutUserNestedInput
+  mfaRecoveryCodes?: Prisma.MfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
+  securityAuditEvents?: Prisma.SecurityAuditEventUncheckedUpdateManyWithoutActorNestedInput
+  otpChallenges?: Prisma.AuthPhoneOtpChallengeUncheckedUpdateManyWithoutUserNestedInput
+  carts?: Prisma.CartUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  createdOrders?: Prisma.OrderUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  memberships?: Prisma.OrganizationMembershipUncheckedUpdateManyWithoutUserNestedInput
+  sentInvitations?: Prisma.OrganizationInvitationUncheckedUpdateManyWithoutInvitedByNestedInput
+  receivedInvitations?: Prisma.OrganizationInvitationUncheckedUpdateManyWithoutAcceptedByNestedInput
+  createdVerifications?: Prisma.VerificationCaseUncheckedUpdateManyWithoutCreatedByNestedInput
+  reviewedVerifications?: Prisma.VerificationCaseUncheckedUpdateManyWithoutReviewedByNestedInput
+  uploadedDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutUploadedByNestedInput
+  reviewedDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutReviewedByNestedInput
+  compareItems?: Prisma.CompareItemUncheckedUpdateManyWithoutUserNestedInput
+  preference?: Prisma.UserPreferenceUncheckedUpdateOneWithoutUserNestedInput
+}
+
+export type UserCreateWithoutCompareItemsInput = {
+  id?: string
+  email?: string | null
+  phone?: string | null
+  passwordHash?: string | null
+  firstName?: string | null
+  lastName?: string | null
+  displayName?: string | null
+  avatarKey?: string | null
+  status?: $Enums.UserStatus
+  platformRole?: $Enums.PlatformRole
+  emailVerifiedAt?: Date | string | null
+  phoneVerifiedAt?: Date | string | null
+  lastLoginAt?: Date | string | null
+  passwordChangedAt?: Date | string | null
+  suspendedReason?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  deletedAt?: Date | string | null
+  identities?: Prisma.AuthIdentityCreateNestedManyWithoutUserInput
+  sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  totpCredential?: Prisma.UserTotpCredentialCreateNestedOneWithoutUserInput
+  mfaRecoveryCodes?: Prisma.MfaRecoveryCodeCreateNestedManyWithoutUserInput
+  passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
+  securityAuditEvents?: Prisma.SecurityAuditEventCreateNestedManyWithoutActorInput
+  otpChallenges?: Prisma.AuthPhoneOtpChallengeCreateNestedManyWithoutUserInput
+  carts?: Prisma.CartCreateNestedManyWithoutCreatedByUserInput
+  createdOrders?: Prisma.OrderCreateNestedManyWithoutCreatedByUserInput
+  memberships?: Prisma.OrganizationMembershipCreateNestedManyWithoutUserInput
+  sentInvitations?: Prisma.OrganizationInvitationCreateNestedManyWithoutInvitedByInput
+  receivedInvitations?: Prisma.OrganizationInvitationCreateNestedManyWithoutAcceptedByInput
+  createdVerifications?: Prisma.VerificationCaseCreateNestedManyWithoutCreatedByInput
+  reviewedVerifications?: Prisma.VerificationCaseCreateNestedManyWithoutReviewedByInput
+  uploadedDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutUploadedByInput
+  reviewedDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutReviewedByInput
+  favorites?: Prisma.FavoriteCreateNestedManyWithoutUserInput
+  preference?: Prisma.UserPreferenceCreateNestedOneWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutCompareItemsInput = {
+  id?: string
+  email?: string | null
+  phone?: string | null
+  passwordHash?: string | null
+  firstName?: string | null
+  lastName?: string | null
+  displayName?: string | null
+  avatarKey?: string | null
+  status?: $Enums.UserStatus
+  platformRole?: $Enums.PlatformRole
+  emailVerifiedAt?: Date | string | null
+  phoneVerifiedAt?: Date | string | null
+  lastLoginAt?: Date | string | null
+  passwordChangedAt?: Date | string | null
+  suspendedReason?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  deletedAt?: Date | string | null
+  identities?: Prisma.AuthIdentityUncheckedCreateNestedManyWithoutUserInput
+  sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  totpCredential?: Prisma.UserTotpCredentialUncheckedCreateNestedOneWithoutUserInput
+  mfaRecoveryCodes?: Prisma.MfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
+  securityAuditEvents?: Prisma.SecurityAuditEventUncheckedCreateNestedManyWithoutActorInput
+  otpChallenges?: Prisma.AuthPhoneOtpChallengeUncheckedCreateNestedManyWithoutUserInput
+  carts?: Prisma.CartUncheckedCreateNestedManyWithoutCreatedByUserInput
+  createdOrders?: Prisma.OrderUncheckedCreateNestedManyWithoutCreatedByUserInput
+  memberships?: Prisma.OrganizationMembershipUncheckedCreateNestedManyWithoutUserInput
+  sentInvitations?: Prisma.OrganizationInvitationUncheckedCreateNestedManyWithoutInvitedByInput
+  receivedInvitations?: Prisma.OrganizationInvitationUncheckedCreateNestedManyWithoutAcceptedByInput
+  createdVerifications?: Prisma.VerificationCaseUncheckedCreateNestedManyWithoutCreatedByInput
+  reviewedVerifications?: Prisma.VerificationCaseUncheckedCreateNestedManyWithoutReviewedByInput
+  uploadedDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutUploadedByInput
+  reviewedDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutReviewedByInput
+  favorites?: Prisma.FavoriteUncheckedCreateNestedManyWithoutUserInput
+  preference?: Prisma.UserPreferenceUncheckedCreateNestedOneWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutCompareItemsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutCompareItemsInput, Prisma.UserUncheckedCreateWithoutCompareItemsInput>
+}
+
+export type UserUpsertWithoutCompareItemsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutCompareItemsInput, Prisma.UserUncheckedUpdateWithoutCompareItemsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutCompareItemsInput, Prisma.UserUncheckedCreateWithoutCompareItemsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutCompareItemsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutCompareItemsInput, Prisma.UserUncheckedUpdateWithoutCompareItemsInput>
+}
+
+export type UserUpdateWithoutCompareItemsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  firstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  platformRole?: Prisma.EnumPlatformRoleFieldUpdateOperationsInput | $Enums.PlatformRole
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  phoneVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  suspendedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  identities?: Prisma.AuthIdentityUpdateManyWithoutUserNestedInput
+  sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  totpCredential?: Prisma.UserTotpCredentialUpdateOneWithoutUserNestedInput
+  mfaRecoveryCodes?: Prisma.MfaRecoveryCodeUpdateManyWithoutUserNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
+  securityAuditEvents?: Prisma.SecurityAuditEventUpdateManyWithoutActorNestedInput
+  otpChallenges?: Prisma.AuthPhoneOtpChallengeUpdateManyWithoutUserNestedInput
+  carts?: Prisma.CartUpdateManyWithoutCreatedByUserNestedInput
+  createdOrders?: Prisma.OrderUpdateManyWithoutCreatedByUserNestedInput
+  memberships?: Prisma.OrganizationMembershipUpdateManyWithoutUserNestedInput
+  sentInvitations?: Prisma.OrganizationInvitationUpdateManyWithoutInvitedByNestedInput
+  receivedInvitations?: Prisma.OrganizationInvitationUpdateManyWithoutAcceptedByNestedInput
+  createdVerifications?: Prisma.VerificationCaseUpdateManyWithoutCreatedByNestedInput
+  reviewedVerifications?: Prisma.VerificationCaseUpdateManyWithoutReviewedByNestedInput
+  uploadedDocuments?: Prisma.VerificationDocumentUpdateManyWithoutUploadedByNestedInput
+  reviewedDocuments?: Prisma.VerificationDocumentUpdateManyWithoutReviewedByNestedInput
+  favorites?: Prisma.FavoriteUpdateManyWithoutUserNestedInput
+  preference?: Prisma.UserPreferenceUpdateOneWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutCompareItemsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  firstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  platformRole?: Prisma.EnumPlatformRoleFieldUpdateOperationsInput | $Enums.PlatformRole
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  phoneVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  suspendedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  identities?: Prisma.AuthIdentityUncheckedUpdateManyWithoutUserNestedInput
+  sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  totpCredential?: Prisma.UserTotpCredentialUncheckedUpdateOneWithoutUserNestedInput
+  mfaRecoveryCodes?: Prisma.MfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
+  securityAuditEvents?: Prisma.SecurityAuditEventUncheckedUpdateManyWithoutActorNestedInput
+  otpChallenges?: Prisma.AuthPhoneOtpChallengeUncheckedUpdateManyWithoutUserNestedInput
+  carts?: Prisma.CartUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  createdOrders?: Prisma.OrderUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  memberships?: Prisma.OrganizationMembershipUncheckedUpdateManyWithoutUserNestedInput
+  sentInvitations?: Prisma.OrganizationInvitationUncheckedUpdateManyWithoutInvitedByNestedInput
+  receivedInvitations?: Prisma.OrganizationInvitationUncheckedUpdateManyWithoutAcceptedByNestedInput
+  createdVerifications?: Prisma.VerificationCaseUncheckedUpdateManyWithoutCreatedByNestedInput
+  reviewedVerifications?: Prisma.VerificationCaseUncheckedUpdateManyWithoutReviewedByNestedInput
+  uploadedDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutUploadedByNestedInput
+  reviewedDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutReviewedByNestedInput
+  favorites?: Prisma.FavoriteUncheckedUpdateManyWithoutUserNestedInput
+  preference?: Prisma.UserPreferenceUncheckedUpdateOneWithoutUserNestedInput
+}
+
+export type UserCreateWithoutPreferenceInput = {
+  id?: string
+  email?: string | null
+  phone?: string | null
+  passwordHash?: string | null
+  firstName?: string | null
+  lastName?: string | null
+  displayName?: string | null
+  avatarKey?: string | null
+  status?: $Enums.UserStatus
+  platformRole?: $Enums.PlatformRole
+  emailVerifiedAt?: Date | string | null
+  phoneVerifiedAt?: Date | string | null
+  lastLoginAt?: Date | string | null
+  passwordChangedAt?: Date | string | null
+  suspendedReason?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  deletedAt?: Date | string | null
+  identities?: Prisma.AuthIdentityCreateNestedManyWithoutUserInput
+  sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  totpCredential?: Prisma.UserTotpCredentialCreateNestedOneWithoutUserInput
+  mfaRecoveryCodes?: Prisma.MfaRecoveryCodeCreateNestedManyWithoutUserInput
+  passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
+  securityAuditEvents?: Prisma.SecurityAuditEventCreateNestedManyWithoutActorInput
+  otpChallenges?: Prisma.AuthPhoneOtpChallengeCreateNestedManyWithoutUserInput
+  carts?: Prisma.CartCreateNestedManyWithoutCreatedByUserInput
+  createdOrders?: Prisma.OrderCreateNestedManyWithoutCreatedByUserInput
+  memberships?: Prisma.OrganizationMembershipCreateNestedManyWithoutUserInput
+  sentInvitations?: Prisma.OrganizationInvitationCreateNestedManyWithoutInvitedByInput
+  receivedInvitations?: Prisma.OrganizationInvitationCreateNestedManyWithoutAcceptedByInput
+  createdVerifications?: Prisma.VerificationCaseCreateNestedManyWithoutCreatedByInput
+  reviewedVerifications?: Prisma.VerificationCaseCreateNestedManyWithoutReviewedByInput
+  uploadedDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutUploadedByInput
+  reviewedDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutReviewedByInput
+  favorites?: Prisma.FavoriteCreateNestedManyWithoutUserInput
+  compareItems?: Prisma.CompareItemCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutPreferenceInput = {
+  id?: string
+  email?: string | null
+  phone?: string | null
+  passwordHash?: string | null
+  firstName?: string | null
+  lastName?: string | null
+  displayName?: string | null
+  avatarKey?: string | null
+  status?: $Enums.UserStatus
+  platformRole?: $Enums.PlatformRole
+  emailVerifiedAt?: Date | string | null
+  phoneVerifiedAt?: Date | string | null
+  lastLoginAt?: Date | string | null
+  passwordChangedAt?: Date | string | null
+  suspendedReason?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  deletedAt?: Date | string | null
+  identities?: Prisma.AuthIdentityUncheckedCreateNestedManyWithoutUserInput
+  sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  totpCredential?: Prisma.UserTotpCredentialUncheckedCreateNestedOneWithoutUserInput
+  mfaRecoveryCodes?: Prisma.MfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
+  securityAuditEvents?: Prisma.SecurityAuditEventUncheckedCreateNestedManyWithoutActorInput
+  otpChallenges?: Prisma.AuthPhoneOtpChallengeUncheckedCreateNestedManyWithoutUserInput
+  carts?: Prisma.CartUncheckedCreateNestedManyWithoutCreatedByUserInput
+  createdOrders?: Prisma.OrderUncheckedCreateNestedManyWithoutCreatedByUserInput
+  memberships?: Prisma.OrganizationMembershipUncheckedCreateNestedManyWithoutUserInput
+  sentInvitations?: Prisma.OrganizationInvitationUncheckedCreateNestedManyWithoutInvitedByInput
+  receivedInvitations?: Prisma.OrganizationInvitationUncheckedCreateNestedManyWithoutAcceptedByInput
+  createdVerifications?: Prisma.VerificationCaseUncheckedCreateNestedManyWithoutCreatedByInput
+  reviewedVerifications?: Prisma.VerificationCaseUncheckedCreateNestedManyWithoutReviewedByInput
+  uploadedDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutUploadedByInput
+  reviewedDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutReviewedByInput
+  favorites?: Prisma.FavoriteUncheckedCreateNestedManyWithoutUserInput
+  compareItems?: Prisma.CompareItemUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutPreferenceInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutPreferenceInput, Prisma.UserUncheckedCreateWithoutPreferenceInput>
+}
+
+export type UserUpsertWithoutPreferenceInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutPreferenceInput, Prisma.UserUncheckedUpdateWithoutPreferenceInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutPreferenceInput, Prisma.UserUncheckedCreateWithoutPreferenceInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutPreferenceInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutPreferenceInput, Prisma.UserUncheckedUpdateWithoutPreferenceInput>
+}
+
+export type UserUpdateWithoutPreferenceInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  firstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  platformRole?: Prisma.EnumPlatformRoleFieldUpdateOperationsInput | $Enums.PlatformRole
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  phoneVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  suspendedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  identities?: Prisma.AuthIdentityUpdateManyWithoutUserNestedInput
+  sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  totpCredential?: Prisma.UserTotpCredentialUpdateOneWithoutUserNestedInput
+  mfaRecoveryCodes?: Prisma.MfaRecoveryCodeUpdateManyWithoutUserNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
+  securityAuditEvents?: Prisma.SecurityAuditEventUpdateManyWithoutActorNestedInput
+  otpChallenges?: Prisma.AuthPhoneOtpChallengeUpdateManyWithoutUserNestedInput
+  carts?: Prisma.CartUpdateManyWithoutCreatedByUserNestedInput
+  createdOrders?: Prisma.OrderUpdateManyWithoutCreatedByUserNestedInput
+  memberships?: Prisma.OrganizationMembershipUpdateManyWithoutUserNestedInput
+  sentInvitations?: Prisma.OrganizationInvitationUpdateManyWithoutInvitedByNestedInput
+  receivedInvitations?: Prisma.OrganizationInvitationUpdateManyWithoutAcceptedByNestedInput
+  createdVerifications?: Prisma.VerificationCaseUpdateManyWithoutCreatedByNestedInput
+  reviewedVerifications?: Prisma.VerificationCaseUpdateManyWithoutReviewedByNestedInput
+  uploadedDocuments?: Prisma.VerificationDocumentUpdateManyWithoutUploadedByNestedInput
+  reviewedDocuments?: Prisma.VerificationDocumentUpdateManyWithoutReviewedByNestedInput
+  favorites?: Prisma.FavoriteUpdateManyWithoutUserNestedInput
+  compareItems?: Prisma.CompareItemUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutPreferenceInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  firstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  platformRole?: Prisma.EnumPlatformRoleFieldUpdateOperationsInput | $Enums.PlatformRole
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  phoneVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  suspendedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  identities?: Prisma.AuthIdentityUncheckedUpdateManyWithoutUserNestedInput
+  sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  totpCredential?: Prisma.UserTotpCredentialUncheckedUpdateOneWithoutUserNestedInput
+  mfaRecoveryCodes?: Prisma.MfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
+  securityAuditEvents?: Prisma.SecurityAuditEventUncheckedUpdateManyWithoutActorNestedInput
+  otpChallenges?: Prisma.AuthPhoneOtpChallengeUncheckedUpdateManyWithoutUserNestedInput
+  carts?: Prisma.CartUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  createdOrders?: Prisma.OrderUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  memberships?: Prisma.OrganizationMembershipUncheckedUpdateManyWithoutUserNestedInput
+  sentInvitations?: Prisma.OrganizationInvitationUncheckedUpdateManyWithoutInvitedByNestedInput
+  receivedInvitations?: Prisma.OrganizationInvitationUncheckedUpdateManyWithoutAcceptedByNestedInput
+  createdVerifications?: Prisma.VerificationCaseUncheckedUpdateManyWithoutCreatedByNestedInput
+  reviewedVerifications?: Prisma.VerificationCaseUncheckedUpdateManyWithoutReviewedByNestedInput
+  uploadedDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutUploadedByNestedInput
+  reviewedDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutReviewedByNestedInput
+  favorites?: Prisma.FavoriteUncheckedUpdateManyWithoutUserNestedInput
+  compareItems?: Prisma.CompareItemUncheckedUpdateManyWithoutUserNestedInput
 }
 
 
@@ -3554,6 +4325,8 @@ export type UserCountOutputType = {
   reviewedVerifications: number
   uploadedDocuments: number
   reviewedDocuments: number
+  favorites: number
+  compareItems: number
 }
 
 export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -3572,6 +4345,8 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   reviewedVerifications?: boolean | UserCountOutputTypeCountReviewedVerificationsArgs
   uploadedDocuments?: boolean | UserCountOutputTypeCountUploadedDocumentsArgs
   reviewedDocuments?: boolean | UserCountOutputTypeCountReviewedDocumentsArgs
+  favorites?: boolean | UserCountOutputTypeCountFavoritesArgs
+  compareItems?: boolean | UserCountOutputTypeCountCompareItemsArgs
 }
 
 /**
@@ -3689,6 +4464,20 @@ export type UserCountOutputTypeCountReviewedDocumentsArgs<ExtArgs extends runtim
   where?: Prisma.VerificationDocumentWhereInput
 }
 
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountFavoritesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.FavoriteWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountCompareItemsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.CompareItemWhereInput
+}
+
 
 export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -3725,6 +4514,9 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   reviewedVerifications?: boolean | Prisma.User$reviewedVerificationsArgs<ExtArgs>
   uploadedDocuments?: boolean | Prisma.User$uploadedDocumentsArgs<ExtArgs>
   reviewedDocuments?: boolean | Prisma.User$reviewedDocumentsArgs<ExtArgs>
+  favorites?: boolean | Prisma.User$favoritesArgs<ExtArgs>
+  compareItems?: boolean | Prisma.User$compareItemsArgs<ExtArgs>
+  preference?: boolean | Prisma.User$preferenceArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
 
@@ -3809,6 +4601,9 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   reviewedVerifications?: boolean | Prisma.User$reviewedVerificationsArgs<ExtArgs>
   uploadedDocuments?: boolean | Prisma.User$uploadedDocumentsArgs<ExtArgs>
   reviewedDocuments?: boolean | Prisma.User$reviewedDocumentsArgs<ExtArgs>
+  favorites?: boolean | Prisma.User$favoritesArgs<ExtArgs>
+  compareItems?: boolean | Prisma.User$compareItemsArgs<ExtArgs>
+  preference?: boolean | Prisma.User$preferenceArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type UserIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -3833,6 +4628,9 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     reviewedVerifications: Prisma.$VerificationCasePayload<ExtArgs>[]
     uploadedDocuments: Prisma.$VerificationDocumentPayload<ExtArgs>[]
     reviewedDocuments: Prisma.$VerificationDocumentPayload<ExtArgs>[]
+    favorites: Prisma.$FavoritePayload<ExtArgs>[]
+    compareItems: Prisma.$CompareItemPayload<ExtArgs>[]
+    preference: Prisma.$UserPreferencePayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -4263,6 +5061,9 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   reviewedVerifications<T extends Prisma.User$reviewedVerificationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$reviewedVerificationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$VerificationCasePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   uploadedDocuments<T extends Prisma.User$uploadedDocumentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$uploadedDocumentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$VerificationDocumentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   reviewedDocuments<T extends Prisma.User$reviewedDocumentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$reviewedDocumentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$VerificationDocumentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  favorites<T extends Prisma.User$favoritesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$favoritesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$FavoritePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  compareItems<T extends Prisma.User$compareItemsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$compareItemsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CompareItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  preference<T extends Prisma.User$preferenceArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$preferenceArgs<ExtArgs>>): Prisma.Prisma__UserPreferenceClient<runtime.Types.Result.GetResult<Prisma.$UserPreferencePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -5079,6 +5880,73 @@ export type User$reviewedDocumentsArgs<ExtArgs extends runtime.Types.Extensions.
   take?: number
   skip?: number
   distinct?: Prisma.VerificationDocumentScalarFieldEnum | Prisma.VerificationDocumentScalarFieldEnum[]
+}
+
+/**
+ * User.favorites
+ */
+export type User$favoritesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Favorite
+   */
+  select?: Prisma.FavoriteSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Favorite
+   */
+  omit?: Prisma.FavoriteOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.FavoriteInclude<ExtArgs> | null
+  where?: Prisma.FavoriteWhereInput
+  orderBy?: Prisma.FavoriteOrderByWithRelationInput | Prisma.FavoriteOrderByWithRelationInput[]
+  cursor?: Prisma.FavoriteWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.FavoriteScalarFieldEnum | Prisma.FavoriteScalarFieldEnum[]
+}
+
+/**
+ * User.compareItems
+ */
+export type User$compareItemsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the CompareItem
+   */
+  select?: Prisma.CompareItemSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the CompareItem
+   */
+  omit?: Prisma.CompareItemOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CompareItemInclude<ExtArgs> | null
+  where?: Prisma.CompareItemWhereInput
+  orderBy?: Prisma.CompareItemOrderByWithRelationInput | Prisma.CompareItemOrderByWithRelationInput[]
+  cursor?: Prisma.CompareItemWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.CompareItemScalarFieldEnum | Prisma.CompareItemScalarFieldEnum[]
+}
+
+/**
+ * User.preference
+ */
+export type User$preferenceArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the UserPreference
+   */
+  select?: Prisma.UserPreferenceSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the UserPreference
+   */
+  omit?: Prisma.UserPreferenceOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UserPreferenceInclude<ExtArgs> | null
+  where?: Prisma.UserPreferenceWhereInput
 }
 
 /**

@@ -11,7 +11,7 @@ export default function ForgotPasswordPage() {
       eyebrow="بازیابی دسترسی"
       title={<>بازیابی آرام و امن<br />گذرواژه حساب</>}
       description="در چند قدم ساده، درخواست بازیابی را ثبت کنید تا لینک امن یک‌بارمصرف برای شما ارسال شود."
-      imageSrc="/images/brand/ghanadchi-ath.png"
+      imageSrc="/images/brand/ghanadchi-ath.webp"
       highlights={[
         "ارسال لینک یک‌بارمصرف در صورت امکان",
         "بدون افشای وضعیت وجود حساب",

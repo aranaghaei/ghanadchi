@@ -22,7 +22,7 @@ type CategoryOption = { id: string; name: string; slug: string; parentId?: strin
 type CategoryResponse = CategoryOption[] | { items?: CategoryOption[]; categories?: CategoryOption[] };
 type ProductCreateResponse = { message?: string };
 
-export function ProductEditorForm() {
+export function ProductEditorForm({ onCreated }: { onCreated?: () => void } = {}) {
   const [title, setTitle] = useState("");
   const [category, setCategory] = useState("");
   const [categories, setCategories] = useState<CategoryOption[]>([]);
@@ -57,6 +57,7 @@ export function ProductEditorForm() {
       const result = await apiRequest<ProductCreateResponse>("/seller/products", { method: "POST", body: JSON.stringify({ name: title.trim(), categoryId: category, unit, priceToman: String(Math.round(Number(basePrice))), minimumQuantity: moq, stockQuantity: stock, shortDescription: description.trim() || undefined }) });
       setSuccess(result.message ?? "کالا در دیتابیس ثبت شد و برای بررسی در وضعیت پیش‌نویس قرار گرفت.");
       setTitle(""); setBasePrice(""); setMoq(""); setStock(""); setDescription("");
+      onCreated?.();
     } catch (cause) { setError(cause instanceof Error ? cause.message : "ثبت کالا ناموفق بود."); }
     finally { setSaving(false); }
   };

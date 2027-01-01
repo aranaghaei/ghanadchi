@@ -62,7 +62,13 @@ export class SellerInventoryService {
     const store = await this.storeFor(org);
     const warehouseId = String(body?.warehouseId ?? '');
     const offerId = String(body?.offerId ?? '');
-    const delta = toMilli(body?.delta ?? body?.quantity ?? '0');
+    const direction = typeof body?.direction === 'string' ? body.direction.trim().toUpperCase() : '';
+    const rawQuantity = body?.quantity ?? body?.delta ?? '0';
+    let delta = toMilli(rawQuantity);
+    if (direction === 'IN' || direction === 'OUT') {
+      if (delta <= 0n) throw new BadRequestException('Quantity must be positive for stock in/out.');
+      delta = direction === 'OUT' ? -delta : delta;
+    }
     const note = typeof body?.note === 'string' ? body.note.trim().slice(0, 500) : null;
     const idempotencyKey = typeof body?.idempotencyKey === 'string' ? body.idempotencyKey.trim().slice(0, 120) : '';
     if (!warehouseId || !offerId) throw new BadRequestException('warehouseId and offerId are required.');

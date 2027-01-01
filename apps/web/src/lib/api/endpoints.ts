@@ -56,10 +56,13 @@ export const API_ENDPOINTS = {
   seller: {
     onboarding: { path: "/seller/onboarding", implemented: false },
     products: { path: "/seller/products", implemented: true },
-    inventory: { path: "/seller/inventory", implemented: false },
-    pricing: { path: "/seller/pricing", implemented: false },
+    inventory: { path: "/seller/inventory", implemented: true },
+    pricing: { path: "/seller/products/:offerId", implemented: true },
     orders: { path: "/seller/orders", implemented: true },
+    orderDetail: { path: "/seller/orders/:sellerOrderId", implemented: true },
+    shipments: { path: "/seller/shipments", implemented: true },
     payments: { path: "/seller/payments", implemented: true },
+    payoutRequests: { path: "/seller/payments/payout-requests", implemented: true },
     reports: { path: "/seller/reports", implemented: false },
   },
 

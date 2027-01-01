@@ -47,6 +47,52 @@ export class SellerOrdersController {
     return rows.map((row) => ({ ...row, totalAmount: row.totalAmount.toString(), items: row.items.map((item) => ({ ...item, quantity: item.quantity.toString(), lineTotalAmount: item.lineTotalAmount.toString() })) }));
   }
 
+  @Get(':sellerOrderId')
+  async detail(
+    @Param('sellerOrderId', new ParseUUIDPipe({ version: '4' })) sellerOrderId: string,
+    @CurrentOrganization() organization: OrganizationPrincipal,
+  ) {
+    const store = await this.storeFor(organization);
+    const row = await this.prisma.sellerOrder.findFirst({
+      where: { id: sellerOrderId, storeId: store.id },
+      select: {
+        id: true, sellerOrderNumber: true, status: true, currency: true, subtotalAmount: true, discountAmount: true,
+        shippingAmount: true, taxAmount: true, totalAmount: true, sellerNote: true, confirmedAt: true, shippedAt: true,
+        deliveredAt: true, completedAt: true, cancelledAt: true, createdAt: true, updatedAt: true,
+        order: {
+          select: {
+            id: true, orderNumber: true, placedAt: true, customerNote: true, shippingAddressSnapshot: true,
+            buyerOrganization: { select: { name: true } },
+            paymentIntent: { select: { status: true, amountRials: true, succeededAt: true } },
+          },
+        },
+        items: { select: { id: true, productTitle: true, variantTitle: true, sellerSku: true, quantity: true, productUnit: true, unitPrice: true, discountAmount: true, taxAmount: true, lineTotalAmount: true } },
+        statusHistory: { orderBy: { createdAt: 'asc' }, select: { id: true, fromStatus: true, toStatus: true, reason: true, createdAt: true } },
+        shipments: {
+          orderBy: { createdAt: 'desc' },
+          select: {
+            id: true, status: true, carrierName: true, carrierService: true, trackingCode: true, packageCount: true,
+            shippedAt: true, deliveredAt: true, createdAt: true,
+            events: { orderBy: { occurredAt: 'desc' }, take: 20, select: { id: true, status: true, location: true, note: true, occurredAt: true } },
+          },
+        },
+        settlement: { select: { status: true, netAmountRials: true, commissionRials: true } },
+      },
+    });
+    if (!row) throw new NotFoundException('Seller order not found.');
+    return {
+      ...row,
+      subtotalAmount: row.subtotalAmount.toString(), discountAmount: row.discountAmount.toString(),
+      shippingAmount: row.shippingAmount.toString(), taxAmount: row.taxAmount.toString(), totalAmount: row.totalAmount.toString(),
+      items: row.items.map((item) => ({ ...item, quantity: item.quantity.toString(), unitPrice: item.unitPrice.toString(), discountAmount: item.discountAmount.toString(), taxAmount: item.taxAmount.toString(), lineTotalAmount: item.lineTotalAmount.toString() })),
+      order: {
+        ...row.order,
+        paymentIntent: row.order.paymentIntent ? { ...row.order.paymentIntent, amountRials: row.order.paymentIntent.amountRials.toString() } : null,
+      },
+      settlement: row.settlement ? { ...row.settlement, netAmountRials: row.settlement.netAmountRials.toString(), commissionRials: row.settlement.commissionRials.toString() } : null,
+    };
+  }
+
   @Post(':sellerOrderId/status')
   async updateStatus(
     @Param('sellerOrderId', new ParseUUIDPipe({ version: '4' })) sellerOrderId: string,

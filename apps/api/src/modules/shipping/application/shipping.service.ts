@@ -52,6 +52,9 @@ export class ShippingService {
     return this.prisma.$transaction(async (tx) => {
       const so = await tx.sellerOrder.findFirst({ where: { id: sellerOrderId, storeId: store.id }, select: { id: true, status: true } });
       if (!so) throw new NotFoundException('Seller order not found.');
+      if (!['CONFIRMED', 'PROCESSING', 'READY_TO_SHIP'].includes(so.status)) {
+        throw new BadRequestException('Shipment can only be created for confirmed or processing seller orders.');
+      }
       const shipment = await tx.shipment.create({
         data: { sellerOrderId: so.id, status: 'PREPARING', carrierName, carrierService, trackingCode, packageCount, totalWeightGrams, notes, createdByUserId: userId,
           events: { create: { status: 'PREPARING', note: notes ?? 'بسته ایجاد شد.', createdById: userId } } },

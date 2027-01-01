@@ -1,8 +1,9 @@
 ﻿import Link from "next/link";
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { buttonClasses } from "@/components/ui/Button";
 import { SupplierCard } from "@/components/marketplace/EntityCards";
 import { ProductCard } from "@/components/marketplace/ProductCard";
+import { Reveal } from "@/components/motion/Reveal";
 import { DemoNotice } from "@/components/ui/Surface";
 import { DEMO_CATEGORIES, DEMO_PRODUCTS, DEMO_SUPPLIERS } from "@/lib/mock/catalog";
 import { formatToman, toPersianDigits } from "@/lib/format/persian";
@@ -22,14 +23,16 @@ function SectionIntro({
   id?: string;
 }) {
   return (
-    <div className={styles.sectionHeader}>
-      <div className={styles.sectionHeaderMain}>
-        <span className={styles.eyebrow}>{eyebrow}</span>
-        <h2 className={styles.sectionTitle} id={id}>{title}</h2>
-        {subtitle ? <p className={styles.sectionSubtitle}>{subtitle}</p> : null}
+    <Reveal variant="up">
+      <div className={styles.sectionHeader}>
+        <div className={styles.sectionHeaderMain}>
+          <span className={styles.eyebrow}>{eyebrow}</span>
+          <h2 className={styles.sectionTitle} id={id}>{title}</h2>
+          {subtitle ? <p className={styles.sectionSubtitle}>{subtitle}</p> : null}
+        </div>
+        {action ? <div>{action}</div> : null}
       </div>
-      {action ? <div>{action}</div> : null}
-    </div>
+    </Reveal>
   );
 }
 
@@ -37,6 +40,9 @@ export function HeroSection() {
   return (
     <section className={styles.hero} aria-label="قنادچی؛ بازار تخصصی خرید عمده مواد اولیه قنادی">
       <div className={styles.heroBanner}>
+        <span className={styles.heroAmbient} aria-hidden="true" />
+        <span className={styles.heroSpot} aria-hidden="true" />
+        <span className={styles.heroRule} aria-hidden="true" />
         <div className={styles.heroInner}>
           <p className={styles.heroEyebrow}>بازار تخصصی تأمین قنادی و شیرینی‌پزی</p>
           <h1 className={styles.heroTitle}>
@@ -83,8 +89,8 @@ export function HeroSection() {
           <span className={styles.roleRailEyebrow}>مسیر شما</span>
           <span className={styles.roleRailTitle}>با نقشی که دارید وارد شوید.</span>
         </p>
-        <div className={styles.roleList}>
-          <Link href="/login?role=buyer" className={styles.roleItem}>
+          <div className={styles.roleList}>
+          <Link href="/login?role=buyer" className={styles.roleItem} style={{ "--motion-delay": "700ms" } as CSSProperties}>
             <span className={styles.roleIndex} aria-hidden="true">۰۱</span>
             <span className={styles.roleBody}>
               <strong>خریدار حرفه‌ای</strong>
@@ -92,7 +98,7 @@ export function HeroSection() {
             </span>
             <span className={styles.roleArrow} aria-hidden="true">←</span>
           </Link>
-          <Link href="/seller/register" className={styles.roleItem}>
+          <Link href="/seller/register" className={styles.roleItem} style={{ "--motion-delay": "760ms" } as CSSProperties}>
             <span className={styles.roleIndex} aria-hidden="true">۰۲</span>
             <span className={styles.roleBody}>
               <strong>تأمین‌کننده</strong>
@@ -100,7 +106,7 @@ export function HeroSection() {
             </span>
             <span className={styles.roleArrow} aria-hidden="true">←</span>
           </Link>
-          <Link href="/admin/login" className={styles.roleItem}>
+          <Link href="/admin/login" className={styles.roleItem} style={{ "--motion-delay": "820ms" } as CSSProperties}>
             <span className={styles.roleIndex} aria-hidden="true">۰۳</span>
             <span className={styles.roleBody}>
               <strong>تیم عملیاتی</strong>
@@ -126,17 +132,19 @@ export function FeaturedCategories() {
       />
       <div className={styles.categoryGrid}>
         {DEMO_CATEGORIES.slice(0, 8).map((category, index) => (
-          <Link key={category.slug} href={`/categories/${category.slug}`} className={styles.categoryIndexCard}>
-            <div className={styles.categoryIndexTop}>
-              <span className={styles.categoryIndexNum}>{toPersianDigits(String(index + 1).padStart(2, "0"))}</span>
-              <span className={styles.categoryIndexIcon} aria-hidden="true">{category.icon}</span>
-            </div>
-            <h3 className={styles.categoryIndexTitle}>{category.title}</h3>
-            <p className={styles.categoryIndexDesc}>{category.description}</p>
-            <span className={styles.categoryIndexFoot}>
-              {toPersianDigits(category.subcategories.length)} زیردسته <span aria-hidden="true">←</span>
-            </span>
-          </Link>
+          <Reveal key={category.slug} className="motionItem" delay={Math.min(index, 7) * 55}>
+            <Link href={`/categories/${category.slug}`} className={styles.categoryIndexCard}>
+              <div className={styles.categoryIndexTop}>
+                <span className={styles.categoryIndexNum}>{toPersianDigits(String(index + 1).padStart(2, "0"))}</span>
+                <span className={styles.categoryIndexIcon} aria-hidden="true">{category.icon}</span>
+              </div>
+              <h3 className={styles.categoryIndexTitle}>{category.title}</h3>
+              <p className={styles.categoryIndexDesc}>{category.description}</p>
+              <span className={styles.categoryIndexFoot}>
+                {toPersianDigits(category.subcategories.length)} زیردسته <span aria-hidden="true">←</span>
+              </span>
+            </Link>
+          </Reveal>
         ))}
       </div>
     </section>
@@ -159,9 +167,12 @@ export function FeaturedProducts() {
         subtitle="نمونه‌هایی با قیمت پله‌ای و شرایط روشن؛ برای اینکه پیش از سفارش، تصویر کاملی داشته باشید"
         action={<Link href="/products" className={`${buttonClasses("ghost", "sm")} ${styles.sectionAction}`}>همه کالاها</Link>}
       />
-      <DemoNotice />
+      <Reveal variant="fade" delay={60}>
+        <DemoNotice />
+      </Reveal>
       <div className={styles.featuredLayout} style={{ marginBlockStart: "var(--space-5)" }}>
-        <article className={styles.featuredLot} data-dark-surface="true">
+        <Reveal variant="scale" delay={80}>
+          <article className={styles.featuredLot} data-dark-surface="true">
           <div>
             <span className={styles.featuredEyebrow}>گزیدهٔ این فصل</span>
             <h3 className={styles.featuredTitle} style={{ marginBlockStart: "var(--space-3)" }}>
@@ -194,11 +205,14 @@ export function FeaturedProducts() {
               دیدن جزئیات و پله‌ها
             </Link>
           </div>
-        </article>
+          </article>
+        </Reveal>
 
         <div className={styles.productGrid}>
-          {rest.slice(0, 3).map((product) => (
-            <ProductCard key={product.slug} product={product} />
+          {rest.slice(0, 3).map((product, index) => (
+            <Reveal key={product.slug} className="motionItem" delay={120 + index * 70}>
+              <ProductCard product={product} />
+            </Reveal>
           ))}
         </div>
       </div>
@@ -217,8 +231,10 @@ export function SupplierSpotlight() {
         action={<Link href="/suppliers" className={`${buttonClasses("ghost", "sm")} ${styles.sectionAction}`}>همه تأمین‌کننده‌ها</Link>}
       />
       <div className={styles.supplierGrid}>
-        {DEMO_SUPPLIERS.slice(0, 3).map((supplier) => (
-          <SupplierCard key={supplier.slug} supplier={supplier} />
+        {DEMO_SUPPLIERS.slice(0, 3).map((supplier, index) => (
+          <Reveal key={supplier.slug} className="motionItem" delay={index * 70}>
+            <SupplierCard supplier={supplier} />
+          </Reveal>
         ))}
       </div>
     </section>
@@ -247,7 +263,8 @@ export function AssuranceSection() {
   return (
     <section className={styles.assuranceSection} aria-labelledby="home-assurance-title">
       <div className={styles.assuranceGrid}>
-        <div className={styles.assuranceLead}>
+        <Reveal variant="start" className={styles.assuranceLead}>
+          <div className={styles.assuranceLeadInner}>
           <span className={styles.eyebrow}>روش قنادچی</span>
           <h2 className={styles.assuranceTitle} id="home-assurance-title">
             خرید عمده،
@@ -262,15 +279,18 @@ export function AssuranceSection() {
             <span className={styles.assuranceSignatureLine} />
             <span className={styles.assuranceSignatureText}>استانداردِ تأمین</span>
           </div>
-        </div>
+          </div>
+        </Reveal>
 
         <div className={styles.valueBand}>
-          {assurances.map((item) => (
-            <div key={item.index} className={styles.benefitItem}>
-              <span aria-hidden="true" className={styles.benefitIcon}>{item.index}</span>
-              <strong>{item.title}</strong>
-              <p>{item.body}</p>
-            </div>
+          {assurances.map((item, index) => (
+            <Reveal key={item.index} className="motionItem" delay={80 + index * 70}>
+              <div className={styles.benefitItem}>
+                <span aria-hidden="true" className={styles.benefitIcon}>{item.index}</span>
+                <strong>{item.title}</strong>
+                <p>{item.body}</p>
+              </div>
+            </Reveal>
           ))}
         </div>
       </div>
@@ -281,7 +301,8 @@ export function AssuranceSection() {
 export function CtaBand() {
   return (
     <section className={styles.section}>
-      <div className={styles.ctaBand} data-dark-surface="true">
+      <Reveal variant="scale">
+        <div className={styles.ctaBand} data-dark-surface="true">
         <div className={styles.ctaContent}>
           <span className={styles.ctaEyebrow}>آغاز همکاری</span>
           <h2 className={styles.ctaTitle}>تأمین خوب، پشتِ کار خوب دیده می‌شود</h2>
@@ -293,7 +314,8 @@ export function CtaBand() {
           <Link href="/register" className={`${buttonClasses("primary", "lg")} ${styles.ctaPrimary}`}>ایجاد حساب</Link>
           <Link href="/contact" className={`${buttonClasses("secondary", "lg")} ${styles.ctaSecondary}`}>گفت‌وگو با قنادچی</Link>
         </div>
-      </div>
+        </div>
+      </Reveal>
     </section>
   );
 }

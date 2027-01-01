@@ -4,6 +4,7 @@ import localFont from "next/font/local";
 import { DemoStoreProvider } from "@/lib/state/demo-store";
 import { ToastProvider } from "@/components/ui/Toast";
 import "./globals.css";
+import "@/styles/motion.css";
 
 const GA_MEASUREMENT_ID = "G-1XEHKDBE22";
 
@@ -40,6 +41,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="fa" dir="rtl" className={vazirmatn.variable}>
       <body>
+        <noscript>
+          <style>{"[data-reveal]{opacity:1!important;transform:none!important}"}</style>
+        </noscript>
         <Script
           src={`https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}`}
           strategy="afterInteractive"

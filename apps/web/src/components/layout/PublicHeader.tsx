@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import { buttonClasses } from "@/components/ui/Button";
 import { BrandLogo } from "@/components/brand/BrandLogo";
 import { Drawer } from "@/components/ui/Overlay";
@@ -16,6 +16,13 @@ export function PublicHeader() {
   const [menuOpen, setMenuOpen] = useState(false);
   const { compare } = useDemoStore();
   const [cartCount, setCartCount] = useState<number>(0);
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   useEffect(() => {
     let mounted = true;
@@ -38,11 +45,13 @@ export function PublicHeader() {
   return (
     <>
       <div className={styles.topbar}>بازار تأمین حرفه‌ای مواد قنادی و نانوایی — خرید عمده با تأمین‌کننده معتبر</div>
-      <header className={styles.header}>
+      <header className={[styles.header, scrolled ? styles.headerScrolled : ""].filter(Boolean).join(" ")} data-scrolled={scrolled ? "true" : undefined}>
         <div className={styles.headerInner}>
-          <BrandLogo size="header" priority />
+          <div className={styles.headerBrandEntrance}>
+            <BrandLogo size="header" priority />
+          </div>
 
-          <form action="/search" className={styles.headerSearch} role="search">
+          <form action="/search" className={[styles.headerSearch, styles.headerSearchEntrance].join(" ")} role="search">
             <label htmlFor="header-search" className="sr-only">جستجوی کالا، برند یا تأمین‌کننده</label>
             <div className={styles.headerSearchBox}>
               <input id="header-search" name="q" type="search" placeholder="جستجوی مواد اولیه، برند یا تأمین‌کننده…" />
@@ -50,7 +59,7 @@ export function PublicHeader() {
             </div>
           </form>
 
-          <div className={styles.headerActions}>
+          <div className={[styles.headerActions, styles.headerActionsEntrance].join(" ")}>
             <Link href="/cart" className={styles.headerIconLink}>
               سبد
               {cartCount > 0 && <span className={styles.countPill}>{cartCount}</span>}
@@ -69,12 +78,12 @@ export function PublicHeader() {
 
         <nav className={styles.navBar} aria-label="منوی اصلی بازار">
           <div className={styles.navInner}>
-            {PUBLIC_MAIN_NAV.map((item) => (
-              <Link key={item.href} href={item.href} className={[styles.navLink, pathname === item.href ? styles.navLinkActive : ""].filter(Boolean).join(" ")} aria-current={pathname === item.href ? "page" : undefined}>
+            {PUBLIC_MAIN_NAV.map((item, index) => (
+              <Link key={item.href} href={item.href} className={[styles.navLink, styles.navLinkEntrance, pathname === item.href ? styles.navLinkActive : ""].filter(Boolean).join(" ")} style={{ "--nav-index": index } as CSSProperties} aria-current={pathname === item.href ? "page" : undefined}>
                 {item.label}
               </Link>
             ))}
-            <Link href="/help" className={[styles.navLink, styles.navAccent].join(" ")}>مرکز راهنمایی</Link>
+            <Link href="/help" className={[styles.navLink, styles.navLinkEntrance, styles.navAccent].join(" ")} style={{ "--nav-index": PUBLIC_MAIN_NAV.length } as CSSProperties}>مرکز راهنمایی</Link>
           </div>
         </nav>
       </header>

@@ -1,0 +1,168 @@
+/* ==========================================================================
+   Ghanadchi Motion System — central tokens, presets and shared reveal states.
+   Built on the existing design tokens in globals.css. All motion is limited
+   to transform and opacity, and is disabled for prefers-reduced-motion.
+   ========================================================================== */
+
+:root {
+  /* Duration tokens */
+  --motion-dur-instant: 90ms;
+  --motion-dur-fast: var(--dur-fast);
+  --motion-dur-base: var(--dur-base);
+  --motion-dur-slow: var(--dur-slow);
+  --motion-dur-enter: 620ms;
+  --motion-dur-reveal: 680ms;
+  --motion-dur-sheen: 900ms;
+
+  /* Easing tokens */
+  --motion-ease-standard: var(--ease);
+  --motion-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --motion-ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --motion-ease-soft: cubic-bezier(0.33, 1, 0.68, 1);
+
+  /* Stagger + shared preset values */
+  --motion-stagger-step: 55ms;
+  --motion-delay: 0ms;
+  --motion-reveal-distance: 18px;
+  --motion-reveal-shift: 14px;
+  --motion-lift: -3px;
+  --motion-press: 0.985;
+  --motion-image-scale: 1.04;
+
+  /* Surface effects */
+  --motion-glow: 0 0 0 4px rgb(150 92 50 / 0.12);
+  --motion-shadow-hover: 0 10px 24px rgb(42 31 22 / 0.07), 0 2px 6px rgb(42 31 22 / 0.04);
+  --motion-sheen: linear-gradient(
+    105deg,
+    transparent 24%,
+    rgb(255 248 236 / 0.14) 38%,
+    rgb(255 250 242 / 0.40) 50%,
+    rgb(255 248 236 / 0.12) 62%,
+    transparent 76%
+  );
+  --motion-sheen-dark: linear-gradient(
+    105deg,
+    transparent 24%,
+    rgb(227 202 154 / 0.08) 38%,
+    rgb(227 202 154 / 0.16) 50%,
+    rgb(227 202 154 / 0.06) 62%,
+    transparent 76%
+  );
+
+  /* ===== Light system — central lighting tokens =====
+     Shared by header, hero, sections, cards and dark bands. Warm key light
+     (patinated gold / copper) balances a restrained cool rim light (steel). */
+  --light-warm: rgb(200 163 107 / 0.18);
+  --light-warm-soft: rgb(200 163 107 / 0.10);
+  --light-cool: rgb(124 150 172 / 0.12);
+  --light-cool-soft: rgb(124 150 172 / 0.07);
+  --light-ivory: rgb(255 251 243 / 0.72);
+  --light-ember: rgb(255 246 230 / 0.58);
+  --light-specular: rgb(255 255 255 / 0.72);
+  --light-dark-key: rgb(227 202 154 / 0.20);
+  --light-dark-rim: rgb(122 150 172 / 0.10);
+  --light-dark-specular: rgb(255 246 232 / 0.08);
+  --light-hover-spot: radial-gradient(
+    ellipse 75% 100% at 50% 0%,
+    rgb(255 249 238 / 0.75),
+    transparent 72%
+  );
+  --light-focus-ring: 0 0 0 1px rgb(200 163 107 / 0.55), 0 0 0 5px rgb(200 163 107 / 0.14), 0 14px 34px rgb(42 31 22 / 0.10);
+  --light-card-hover-shadow: inset 0 1px 0 rgb(255 255 255 / 0.7), 0 14px 34px rgb(42 31 22 / 0.09), 0 3px 8px rgb(42 31 22 / 0.05);
+  --light-dark-shadow: inset 0 1px 0 rgb(255 246 232 / 0.12), 0 22px 54px rgb(20 15 11 / 0.16);
+  --light-drift-duration: 26s;
+}
+
+/* ===== Reveal presets (driven by components/motion/Reveal) ===== */
+[data-reveal] {
+  transition:
+    opacity var(--motion-dur-reveal) var(--motion-ease-out) var(--motion-delay),
+    transform var(--motion-dur-reveal) var(--motion-ease-out) var(--motion-delay);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-reveal="pending"] {
+    opacity: 0;
+    will-change: opacity, transform;
+  }
+  [data-reveal="pending"][data-reveal-variant="up"] {
+    transform: translate3d(0, var(--motion-reveal-distance), 0);
+  }
+  [data-reveal="pending"][data-reveal-variant="start"] {
+    transform: translate3d(var(--motion-reveal-shift), 0, 0);
+  }
+  [data-reveal="pending"][data-reveal-variant="scale"] {
+    transform: scale(0.985);
+  }
+}
+
+[data-reveal="visible"] {
+  opacity: 1;
+  transform: none;
+}
+
+/* Grid/flex cell used when wrapping cards in Reveal without breaking layout */
+.motionItem {
+  display: flex;
+  min-width: 0;
+}
+.motionItem > * {
+  flex: 1 1 auto;
+}
+
+/* ===== Shared keyframes ===== */
+@keyframes motionRiseIn {
+  from { opacity: 0; transform: translate3d(0, 16px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+@keyframes motionFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes motionScaleIn {
+  from { opacity: 0; transform: scale(0.985); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes motionSheen {
+  from { transform: translateX(120%); }
+  to { transform: translateX(-120%); }
+}
+
+/* ===== Light sweep preset for selected surfaces ===== */
+.motionSheen {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.motionSheen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: var(--motion-sheen);
+  transform: translateX(120%);
+  pointer-events: none;
+  opacity: 0;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .motionSheen:hover::after {
+    opacity: 1;
+    animation: motionSheen var(--motion-dur-sheen) var(--motion-ease-out);
+  }
+}
+
+/* Content is always readable without JavaScript */
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal],
+  [data-reveal="pending"] {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+  .motionSheen::after {
+    display: none;
+  }
+}

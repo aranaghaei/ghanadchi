@@ -1,6 +1,7 @@
 /* Marketplace cards, catalog workbenches, and structured tables */
 
 .productCard {
+  position: relative;
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -15,8 +16,49 @@
 
 .productCard:hover {
   border-color: var(--copper);
-  box-shadow: var(--shadow-card);
-  transform: translateY(-2px);
+  box-shadow: var(--light-card-hover-shadow);
+  transform: translateY(var(--motion-lift));
+}
+
+.productCard::before,
+.entityCard::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 9rem;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0;
+  background: var(--light-hover-spot);
+  transition: opacity var(--dur-base) var(--ease);
+}
+
+.productCard:hover::before,
+.entityCard:hover::before {
+  opacity: 1;
+}
+
+@keyframes cardSheen {
+  from { transform: translateX(120%); }
+  to { transform: translateX(-120%); }
+}
+
+.productCard::after,
+.entityCard::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--motion-sheen);
+  transform: translateX(120%);
+  pointer-events: none;
+  z-index: 2;
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .productCard:hover::after,
+  .entityCard:hover::after {
+    animation: cardSheen 900ms var(--motion-ease-out);
+  }
 }
 
 .productMedia {
@@ -47,13 +89,22 @@
   background: rgb(254 252 248 / 0.94);
   color: var(--foreground-muted);
   font-size: 0.95rem;
-  transition: border-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
+  transition: border-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease);
 }
 .iconAction:hover,
 .iconActionActive {
   border-color: var(--copper-dark);
   color: var(--copper-dark);
   background: var(--surface-elevated);
+}
+.iconAction:hover {
+  transform: translateY(-1px);
+}
+.iconAction:active {
+  transform: scale(0.94);
+}
+.iconActionActive {
+  box-shadow: 0 0 0 3px rgb(150 92 50 / 0.10);
 }
 
 .productBody {
@@ -96,6 +147,8 @@
 }
 
 .entityCard {
+  position: relative;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
@@ -103,13 +156,14 @@
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
-  transition: border-color var(--dur-base) var(--ease), box-shadow var(--dur-base) var(--ease);
+  transition: border-color var(--dur-base) var(--ease), box-shadow var(--dur-base) var(--ease), transform var(--dur-base) var(--ease);
   min-width: 0;
 }
 
 .entityCard:hover {
   border-color: var(--copper);
-  box-shadow: var(--shadow-card);
+  box-shadow: var(--light-card-hover-shadow);
+  transform: translateY(var(--motion-lift));
 }
 
 .entityIcon {

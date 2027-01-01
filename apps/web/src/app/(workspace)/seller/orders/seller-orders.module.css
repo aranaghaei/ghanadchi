@@ -16,7 +16,10 @@
   border: 1px solid var(--border);
   border-inline-start: 2px solid var(--seller-accent, var(--copper-dark));
   border-radius: var(--radius-md);
-  background: var(--surface);
+  background:
+    radial-gradient(120% 80% at 100% 0%, rgb(255 252 246 / 0.9), transparent 58%),
+    var(--surface);
+  box-shadow: var(--light-panel-shadow);
 }
 
 .tileLabel {
@@ -42,6 +45,13 @@
   border-inline-start: 3px solid var(--seller-accent, var(--copper-dark));
   border-radius: var(--radius-md);
   background: var(--surface);
+  box-shadow: var(--light-panel-shadow);
+  transition: border-color var(--dur-base) var(--ease), box-shadow var(--dur-base) var(--ease);
+}
+
+.orderCard:hover {
+  border-color: var(--border-strong);
+  box-shadow: var(--light-workspace-hover);
 }
 
 .orderHead {

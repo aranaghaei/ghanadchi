@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { buttonClasses } from "@/components/ui/Button";
 import { ErrorState } from "@/components/ui/Feedback";
+import styles from "@/components/ui/ui.module.css";
 
 export default function PublicError({
   reset,
@@ -11,7 +12,7 @@ export default function PublicError({
   reset: () => void;
 }) {
   return (
-    <div style={{ maxWidth: "40rem", marginInline: "auto", padding: "var(--space-10) var(--space-4)" }}>
+    <div className={`${styles.statePage} pageEnter`}>
       <ErrorState
         title="نمایش این بخش از بازار با خطا روبه‌رو شد"
         action={

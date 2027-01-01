@@ -22,6 +22,7 @@
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   background: var(--surface);
+  box-shadow: var(--light-panel-shadow);
 }
 
 .table {
@@ -57,10 +58,19 @@
 .card {
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
-  background: var(--surface);
+  background:
+    radial-gradient(120% 70% at 50% 0%, rgb(255 252 246 / 0.9), transparent 58%),
+    var(--surface);
+  box-shadow: var(--light-panel-shadow);
   padding: var(--space-4);
   display: grid;
   gap: var(--space-3);
+  transition: border-color var(--dur-base) var(--ease), box-shadow var(--dur-base) var(--ease);
+}
+
+.card:hover {
+  border-color: var(--border-strong);
+  box-shadow: var(--light-workspace-hover);
 }
 
 .cardHead {

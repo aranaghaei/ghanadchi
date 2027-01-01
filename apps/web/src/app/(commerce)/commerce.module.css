@@ -12,9 +12,12 @@
 
 .panel {
   padding: var(--space-4);
-  background: var(--surface);
+  background:
+    radial-gradient(120% 60% at 50% 0%, rgb(255 252 246 / 0.9), transparent 58%),
+    var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
+  box-shadow: var(--light-panel-shadow);
   min-width: 0;
 }
 
@@ -36,6 +39,12 @@
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
   background: var(--surface);
+  transition: border-color var(--dur-base) var(--ease), box-shadow var(--dur-base) var(--ease);
+}
+
+.cartLine:hover {
+  border-color: var(--border-strong);
+  box-shadow: var(--light-workspace-hover);
 }
 
 .cartThumb {
@@ -84,14 +93,22 @@
   outline: none;
 }
 
+.quantityControl:focus-within {
+  border-color: var(--copper-dark);
+  box-shadow: var(--light-focus-ring);
+}
+
 .summary {
   display: grid;
   gap: var(--space-3);
   padding: var(--space-4);
-  background: var(--surface);
+  background:
+    radial-gradient(120% 60% at 50% 0%, rgb(255 252 246 / 0.9), transparent 58%),
+    var(--surface);
   border: 1px solid var(--border);
   border-top: 2px solid var(--copper);
   border-radius: var(--radius-md);
+  box-shadow: var(--light-panel-shadow);
 }
 
 .summaryRow {
@@ -124,6 +141,17 @@
   border-radius: var(--radius-md);
   background: var(--surface);
   cursor: pointer;
+  transition: border-color var(--dur-base) var(--ease), box-shadow var(--dur-base) var(--ease), background-color var(--dur-base) var(--ease);
+}
+
+.optionCard:hover {
+  border-color: var(--copper);
+  box-shadow: var(--light-workspace-hover);
+}
+
+.optionCard:focus-within {
+  border-color: var(--copper-dark);
+  box-shadow: var(--light-focus-ring);
 }
 
 .optionCardActive {
@@ -170,10 +198,13 @@
   max-width: 44rem;
   margin-inline: auto;
   padding: var(--space-4);
-  background: var(--surface);
+  background:
+    radial-gradient(120% 60% at 50% 0%, rgb(255 252 246 / 0.9), transparent 58%),
+    var(--surface);
   border: 1px solid var(--border);
   border-top: 2px solid var(--copper);
   border-radius: var(--radius-md);
+  box-shadow: var(--light-panel-shadow);
 }
 
 .receiptRow {

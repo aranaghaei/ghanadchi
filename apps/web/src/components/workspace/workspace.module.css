@@ -63,10 +63,13 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   margin-block-end: var(--space-6);
-  background: var(--surface);
+  background:
+    radial-gradient(120% 60% at 50% 0%, rgb(255 252 246 / 0.9), transparent 58%),
+    var(--surface);
   border: 1px solid var(--border);
   border-top: 2px solid var(--workspace-accent, var(--copper));
   border-radius: var(--radius-md);
+  box-shadow: var(--light-panel-shadow);
   overflow: hidden;
 }
 .ledgerCell {
@@ -113,21 +116,29 @@
   flex-direction: column;
   gap: 0.35rem;
   padding: var(--space-4) var(--space-5);
-  background: var(--surface);
+  background:
+    radial-gradient(120% 70% at 50% 0%, rgb(255 252 246 / 0.9), transparent 58%),
+    var(--surface);
   border: 1px solid var(--border);
   border-top: 2px solid var(--border-strong);
   border-radius: var(--radius-md);
+  box-shadow: var(--light-panel-shadow);
   min-width: 0;
   transition: border-color var(--dur-base) var(--ease), box-shadow var(--dur-base) var(--ease);
 }
 .performanceCard:hover {
   border-color: var(--workspace-accent, var(--copper));
-  box-shadow: var(--shadow-card);
+  box-shadow: var(--light-workspace-hover);
 }
 .performanceCardLead {
-  background: var(--surface-dark);
+  background:
+    radial-gradient(ellipse 70% 60% at 100% 0%, var(--light-dark-key), transparent 62%),
+    radial-gradient(ellipse 60% 60% at 0% 100%, var(--light-dark-rim), transparent 64%),
+    linear-gradient(180deg, rgb(255 246 232 / 0.05), transparent 22%),
+    var(--surface-dark);
   border-color: var(--border-dark);
   border-top-color: var(--gold);
+  box-shadow: var(--light-dark-shadow);
   color: #f4ebe0;
 }
 .performanceCardLead .performanceLabel,
@@ -158,10 +169,13 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   margin-block-end: var(--space-5);
-  background: var(--surface);
+  background:
+    radial-gradient(120% 60% at 50% 0%, rgb(255 252 246 / 0.9), transparent 58%),
+    var(--surface);
   border: 1px solid var(--border);
   border-inline-start: 3px solid var(--admin-accent);
   border-radius: var(--radius-sm);
+  box-shadow: var(--light-panel-shadow);
   overflow: hidden;
 }
 .controlCell {
@@ -197,10 +211,21 @@
 
 .panel {
   padding: var(--space-4);
-  background: var(--surface);
+  background:
+    radial-gradient(140% 50% at 50% 0%, rgb(255 252 246 / 0.75), transparent 56%),
+    var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
+  box-shadow: var(--light-panel-shadow);
   min-width: 0;
+  transition: border-color var(--dur-base) var(--ease), box-shadow var(--dur-base) var(--ease);
+}
+
+/* Buyer and seller panels accept a calm hover lift; admin keeps dense surfaces still. */
+.root[data-role="buyer"] .panel:hover,
+.root[data-role="seller"] .panel:hover {
+  border-color: var(--border-strong);
+  box-shadow: var(--light-workspace-hover);
 }
 
 .panelHeader {
@@ -355,11 +380,12 @@
   font-size: var(--text-xs);
   font-weight: 700;
   color: var(--workspace-accent, var(--copper-dark));
-  transition: border-color var(--dur-fast) var(--ease), background-color var(--dur-fast) var(--ease);
+  transition: border-color var(--dur-fast) var(--ease), background-color var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease);
 }
 .quickLink:hover {
   border-color: var(--workspace-accent, var(--copper));
   background: var(--workspace-soft, var(--brand-soft));
+  box-shadow: var(--light-workspace-hover);
 }
 
 .listItem {

@@ -1,9 +1,11 @@
 .card {
   padding: clamp(1.25rem, 3vw, 1.75rem);
-  background: #fffdfa;
+  background:
+    radial-gradient(120% 70% at 50% 0%, rgb(255 252 246 / 0.95), transparent 60%),
+    #fffdfa;
   border: 1px solid #e3d8c8;
   border-radius: var(--radius-lg);
-  box-shadow: 0 14px 36px rgb(42 31 22 / 0.06);
+  box-shadow: var(--light-auth-glow);
 }
 
 .cardEyebrow {
@@ -67,7 +69,7 @@
   cursor: pointer;
   transition: border-color 180ms ease, background-color 180ms ease, box-shadow 180ms ease;
 }
-.roleOption:hover { border-color: #c9a98a; }
+.roleOption:hover { border-color: #c9a98a; box-shadow: var(--light-workspace-hover); }
 .roleOptionActive {
   border-color: #b07a52;
   background: #f7efe6;
@@ -138,7 +140,7 @@
 }
 .otpDigitInput:focus {
   border-color: #c59a5a;
-  box-shadow: 0 0 0 3px rgb(197 154 90 / 0.16);
+  box-shadow: var(--light-focus-ring);
   background: #fffaf2;
 }
 .otpDigitInput[data-filled="true"] {
@@ -198,7 +200,7 @@
 .workspaceChoice:hover {
   border-color: #c9a98a;
   background: #fffaf4;
-  box-shadow: 0 8px 20px rgb(42 31 22 / 0.05);
+  box-shadow: var(--light-card-hover-shadow);
 }
 .workspaceChoice[data-suggested="true"] {
   border-color: #b07a52;

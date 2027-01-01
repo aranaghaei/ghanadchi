@@ -1,11 +1,12 @@
 import Link from "next/link";
 import { buttonClasses } from "@/components/ui/Button";
 import { PageTitle } from "@/components/ui/Surface";
+import styles from "@/components/ui/ui.module.css";
 
 export default function NotFound() {
   return (
-    <main style={{ maxWidth: "40rem", marginInline: "auto", padding: "var(--space-12) var(--space-4)", textAlign: "center" }}>
-      <p style={{ fontSize: "3rem", fontWeight: 900, color: "var(--brand)" }}>۴۰۴</p>
+    <main className={`${styles.statePage} pageEnter`} style={{ textAlign: "center" }}>
+      <p style={{ fontSize: "3rem", fontWeight: 900, color: "var(--brand)", marginBlockEnd: "var(--space-3)", letterSpacing: "0.02em" }}>۴۰۴</p>
       <PageTitle title="صفحه مورد نظر یافت نشد" description="آدرس واردشده ممکن است تغییر کرده یا وجود نداشته باشد." />
       <div style={{ display: "flex", justifyContent: "center", gap: "var(--space-3)", marginBlockStart: "var(--space-6)" }}>
         <Link href="/" className={buttonClasses("primary")}>بازگشت به صفحه اصلی</Link>

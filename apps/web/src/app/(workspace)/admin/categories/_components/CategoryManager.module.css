@@ -33,7 +33,10 @@
   border: 1px solid var(--border);
   border-top: 2px solid var(--admin-accent, var(--brand-dark));
   border-radius: var(--radius-md);
-  background: var(--surface);
+  background:
+    radial-gradient(120% 50% at 50% 0%, rgb(255 252 246 / 0.85), transparent 58%),
+    var(--surface);
+  box-shadow: var(--light-panel-shadow);
 }
 
 .formHeading {
@@ -94,6 +97,13 @@
   border-inline-start: 2px solid var(--admin-accent, var(--brand-dark));
   border-radius: var(--radius-md);
   background: var(--surface);
+  box-shadow: var(--light-panel-shadow);
+  transition: border-color var(--dur-base) var(--ease), box-shadow var(--dur-base) var(--ease);
+}
+
+.row:hover {
+  border-color: var(--border-strong);
+  box-shadow: var(--light-workspace-hover);
 }
 
 .rowHead {

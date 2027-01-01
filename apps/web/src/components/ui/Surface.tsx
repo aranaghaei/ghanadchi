@@ -59,7 +59,7 @@ export function PageTitle({
   action?: ReactNode;
 }) {
   return (
-    <div className={styles.sectionHeading}>
+    <div className={`${styles.sectionHeading} pageEnter`}>
       <div>
         {eyebrow && <span className={styles.eyebrow}>{eyebrow}</span>}
         <h1 className={styles.pageTitle}>{title}</h1>

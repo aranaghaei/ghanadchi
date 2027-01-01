@@ -328,7 +328,7 @@ export function WorkspacePage({
   const demo = blueprint.demoNotice !== false;
 
   return (
-    <div className={styles.root} data-role={role}>
+    <div className={`${styles.root} pageEnter`} data-role={role}>
       <header className={styles.header}>
         <div>
           <span className={styles.eyebrow}>{blueprint.eyebrow}</span>

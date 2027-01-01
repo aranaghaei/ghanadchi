@@ -7,10 +7,13 @@
   flex-wrap: wrap;
   gap: var(--space-3);
   padding: var(--space-5);
-  background: var(--surface);
+  background:
+    radial-gradient(120% 60% at 50% 0%, rgb(255 252 246 / 0.9), transparent 58%),
+    var(--surface);
   border: 1px solid var(--border);
   border-top: 2px solid var(--copper);
   border-radius: var(--radius-md);
+  box-shadow: var(--light-panel-shadow);
 }
 
 .searchBox input {
@@ -37,10 +40,12 @@
   background: var(--surface);
   font-size: var(--text-xs);
   color: var(--foreground-muted);
+  transition: border-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease), background-color var(--dur-fast) var(--ease);
 }
 
 .suggestion:hover {
   border-color: var(--copper-dark);
+  background: var(--brand-soft);
   color: var(--copper-dark);
 }
 
@@ -59,6 +64,12 @@
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
   min-width: 0;
+  transition: border-color var(--dur-base) var(--ease), box-shadow var(--dur-base) var(--ease);
+}
+
+.resultItem:hover {
+  border-color: var(--border-strong);
+  box-shadow: var(--light-workspace-hover);
 }
 
 .resultThumb {

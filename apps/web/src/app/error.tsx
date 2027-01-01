@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { buttonClasses } from "@/components/ui/Button";
 import { ErrorState } from "@/components/ui/Feedback";
+import styles from "@/components/ui/ui.module.css";
 
 export default function GlobalError({
   reset,
@@ -11,7 +12,7 @@ export default function GlobalError({
   reset: () => void;
 }) {
   return (
-    <main style={{ maxWidth: "40rem", marginInline: "auto", padding: "var(--space-12) var(--space-4)" }}>
+    <main className={`${styles.statePage} pageEnter`}>
       <ErrorState
         title="مشکلی در نمایش این صفحه پیش آمد"
         description="لطفاً دوباره تلاش کنید یا به صفحه اصلی بازگردید."

@@ -10,7 +10,7 @@ export function PublicShell({ children }: { children: ReactNode }) {
       <Suspense fallback={<div style={{ minHeight: 120 }} />}>
         <PublicHeader />
       </Suspense>
-      <main className={styles.main}>{children}</main>
+      <main className={`${styles.main} pageEnter`}>{children}</main>
       <PublicFooter />
     </div>
   );
@@ -22,7 +22,7 @@ export function CommerceShell({ children }: { children: ReactNode }) {
       <Suspense fallback={<div style={{ minHeight: 120 }} />}>
         <PublicHeader />
       </Suspense>
-      <main className={styles.main}>
+      <main className={`${styles.main} pageEnter`}>
         <div className={styles.container} style={{ paddingBlock: "var(--space-8)" }}>
           {children}
         </div>

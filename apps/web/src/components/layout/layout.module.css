@@ -330,6 +330,7 @@
 
 .main {
   flex: 1;
+  background: var(--ambient-shell);
 }
 
 .container {
@@ -341,9 +342,13 @@
 /* Editorial dark footer */
 .footer {
   margin-block-start: var(--space-12);
-  background: var(--surface-dark);
+  background:
+    radial-gradient(ellipse 50% 60% at 100% 0%, rgb(227 202 154 / 0.09), transparent 62%),
+    radial-gradient(ellipse 40% 50% at 0% 100%, rgb(122 150 172 / 0.07), transparent 64%),
+    var(--surface-dark);
   color: #e8dfd2;
   border-top: 2px solid var(--copper);
+  box-shadow: inset 0 1px 0 rgb(255 246 232 / 0.08);
 }
 
 .footerInner {
@@ -549,9 +554,7 @@
   align-items: center;
   justify-content: center;
   padding: clamp(1rem, 3vw, 2rem) var(--gutter) calc(var(--space-8) + env(safe-area-inset-bottom));
-  background:
-    radial-gradient(ellipse 55% 30% at 15% 0%, rgba(200, 163, 107, 0.10), transparent 60%),
-    linear-gradient(180deg, #FAF6EF 0%, #F5F0E6 100%);
+  background: var(--ambient-auth);
   min-width: 0;
 }
 .authMainInner {
@@ -616,15 +619,18 @@
   display: grid;
   min-height: 100vh;
   grid-template-columns: 1fr;
-  background: var(--background);
+  background: var(--ambient-workspace), var(--background);
 }
 
 .workspaceSidebar {
   display: none;
   flex-direction: column;
-  background: var(--surface-dark);
+  background:
+    radial-gradient(ellipse 120% 40% at 100% 0%, rgb(227 202 154 / 0.07), transparent 62%),
+    var(--surface-dark);
   border-inline-end: 1px solid var(--border-dark);
   border-top: 2px solid var(--workspace-accent, var(--copper));
+  box-shadow: inset 0 1px 0 rgb(255 246 232 / 0.06);
   padding: var(--space-4) var(--space-3);
   gap: var(--space-3);
   overflow-y: auto;
@@ -739,9 +745,13 @@
   justify-content: space-between;
   gap: var(--space-3);
   padding: 0.65rem var(--gutter);
-  background: rgb(254 252 248 / 0.96);
+  background-color: rgb(254 252 248 / 0.96);
+  background-image:
+    radial-gradient(ellipse 45% 160% at 92% 0%, rgb(200 163 107 / 0.06), transparent 62%),
+    radial-gradient(ellipse 35% 140% at 8% 0%, rgb(124 150 172 / 0.05), transparent 64%);
   backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--border);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.65);
 }
 
 .workspaceTopbarLinks {

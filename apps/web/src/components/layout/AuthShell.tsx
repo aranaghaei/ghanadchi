@@ -75,7 +75,7 @@ export function AuthShell({
               <span className={styles.authAsideEyebrow}>{eyebrow}</span>
             </div>
           </div>
-          <div className={styles.authCard}>{children}</div>
+          <div className={`${styles.authCard} pageEnter`}>{children}</div>
           <p className={styles.authMainNote}>
             نیاز به راهنمایی دارید؟{" "}
             <Link href="/contact" className={styles.authInlineLink}>تماس با قنادچی</Link>

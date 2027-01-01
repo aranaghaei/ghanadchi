@@ -14,10 +14,27 @@ import { PaymentRefundReconciliationService } from './application/payment-refund
 import { PaymentReconciliationReportService } from './application/payment-reconciliation-report.service.js';
 import { SellerSettlementService } from './application/seller-settlement.service.js';
 import { AdminSellerSettlementController } from './presentation/admin-seller-settlement.controller.js';
+import { NotificationsModule } from '../notifications/notifications.module.js';
+import { StorageModule } from '../../infrastructure/storage/storage.module.js';
+import { AdminDashboardController } from './presentation/admin-dashboard.controller.js';
+import { AdminPlatformController } from './presentation/admin-platform.controller.js';
+import { AdminCatalogController } from './presentation/admin-catalog.controller.js';
+import { AdminOrdersController } from './presentation/admin-orders.controller.js';
+import { AdminFinanceController } from './presentation/admin-finance.controller.js';
 
 @Module({
-  imports: [AuthModule],
-  controllers: [AdminContextController, AdminPaymentsController, AdminIamController, AdminSellerSettlementController],
+  imports: [AuthModule, NotificationsModule, StorageModule],
+  controllers: [
+    AdminContextController,
+    AdminPaymentsController,
+    AdminIamController,
+    AdminSellerSettlementController,
+    AdminDashboardController,
+    AdminPlatformController,
+    AdminCatalogController,
+    AdminOrdersController,
+    AdminFinanceController,
+  ],
   providers: [
     PlatformRolesGuard,
     PlatformPermissionsGuard,

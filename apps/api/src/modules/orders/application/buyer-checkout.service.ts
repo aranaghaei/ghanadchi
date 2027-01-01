@@ -2,6 +2,7 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { Prisma } from '../../../infrastructure/database/generated/client.js';
 import { PrismaService } from '../../../infrastructure/database/prisma.service.js';
+import { NotificationsService } from '../../notifications/application/notifications.service.js';
 
 const PAYER_ROLES = new Set(['OWNER', 'ADMIN', 'BUYER', 'PURCHASING_MANAGER', 'FINANCE_MANAGER']);
 
@@ -17,7 +18,10 @@ type CheckoutInput = {
 
 @Injectable()
 export class BuyerCheckoutService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly notifications: NotificationsService,
+  ) {}
 
   async preview(organizationId: string, userId: string) {
     return this.prisma.$transaction(async (tx) => {
@@ -39,7 +43,8 @@ export class BuyerCheckoutService {
     });
     if (existing) return { ...existing, totalAmount: existing.totalAmount.toString(), reused: true };
 
-    return this.prisma.$transaction(async (tx) => {
+    let sellerTargets: Array<{ organizationId: string; name: string }> = [];
+    const result = await this.prisma.$transaction(async (tx) => {
       const cart = await this.loadActiveCart(tx, input.organizationId, input.userId, true);
       if (cart.items.length === 0) throw new BadRequestException('Cart is empty.');
 
@@ -184,8 +189,42 @@ export class BuyerCheckoutService {
       await tx.cart.update({ where: { id: cart.id }, data: { status: 'CONVERTED', convertedAt: new Date() } });
       await tx.cartItem.deleteMany({ where: { cartId: cart.id } });
 
+      sellerTargets = await tx.sellerStore.findMany({
+        where: { id: { in: [...groups.keys()] } },
+        select: { organizationId: true, name: true },
+      });
+
       return { ...order, totalAmount: order.totalAmount.toString(), reused: false };
     });
+
+    if (!result.reused) {
+      await this.notifications.notifyOrganization(
+        input.organizationId,
+        {
+          type: 'ORDER_PLACED',
+          title: `سفارش ${result.orderNumber} با موفقیت ثبت شد`,
+          body: `مبلغ سفارش: ${result.totalAmount} ریال. برای پرداخت وارد جزئیات سفارش شوید.`,
+          link: `/buyer/orders/${result.id}`,
+          data: { orderId: result.id, orderNumber: result.orderNumber },
+        },
+        ['OWNER', 'ADMIN', 'BUYER', 'PURCHASING_MANAGER', 'FINANCE_MANAGER'],
+      );
+      for (const store of sellerTargets) {
+        await this.notifications.notifyOrganization(
+          store.organizationId,
+          {
+            type: 'ORDER_PLACED',
+            title: `سفارش جدید ${result.orderNumber}`,
+            body: `سفارش جدیدی برای فروشگاه ${store.name} ثبت شد.`,
+            link: '/seller/orders',
+            data: { orderId: result.id, orderNumber: result.orderNumber },
+          },
+          ['OWNER', 'ADMIN', 'SELLER_MANAGER'],
+        );
+      }
+    }
+
+    return result;
   }
 
   private async reserveInline(tx: Prisma.TransactionClient, input: { organizationId: string; warehouseId: string; offerId: string; orderItemId: string; quantity: string; idempotencyKey: string; referenceType: string; referenceId: string; }) {

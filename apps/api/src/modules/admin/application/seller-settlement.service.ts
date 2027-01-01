@@ -1,5 +1,6 @@
-import { BadRequestException, ConflictException, Injectable } from '@nestjs/common';
+import { BadRequestException, ConflictException, Injectable, Optional } from '@nestjs/common';
 import { PrismaService } from '../../../infrastructure/database/prisma.service.js';
+import { NotificationsService } from '../../notifications/application/notifications.service.js';
 
 type SettlementRow = {
   id: string; sellerOrderId: string; orderNumber: string; sellerOrderNumber: string;
@@ -10,7 +11,10 @@ type SettlementRow = {
 
 @Injectable()
 export class SellerSettlementService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    @Optional() private readonly notifications?: NotificationsService,
+  ) {}
 
   private commissionBps(): number {
     const raw = process.env.PLATFORM_COMMISSION_BPS;
@@ -70,6 +74,30 @@ export class SellerSettlementService {
         "grossAmountRials", "commissionBps", "commissionRials", "netAmountRials", status, "payoutReference", "payoutNote", "createdAt", "paidAt"
     `;
     if (!updated.length) throw new ConflictException('Settlement not found or is no longer in READY status.');
+    if (this.notifications) {
+      try {
+        const storeRows = await this.prisma.$queryRaw<Array<{ organizationId: string }>>`
+          SELECT st."organizationId" FROM seller_settlements ss JOIN seller_stores st ON st.id = ss."storeId"
+          WHERE ss.id = ${input.settlementId}::uuid
+        `;
+        const organizationId = storeRows[0]?.organizationId;
+        if (organizationId) {
+          await this.notifications.notifyOrganization(
+            organizationId,
+            {
+              type: 'SETTLEMENT_STATUS_CHANGED',
+              title: 'تسویه فروشنده پرداخت شد',
+              body: `کد پیگیری پرداخت: ${reference}`,
+              link: '/seller/payments',
+              data: { settlementId: input.settlementId, status: 'PAID', payoutReference: reference },
+            },
+            ['OWNER', 'ADMIN', 'FINANCE_MANAGER'],
+          );
+        }
+      } catch {
+        // Notification failures must not change the settlement result.
+      }
+    }
     return { id: updated[0].id, status: updated[0].status, payoutReference: updated[0].payoutReference, paidAt: updated[0].paidAt?.toISOString() ?? null, netAmountRials: updated[0].netAmountRials.toString() };
   }
 }

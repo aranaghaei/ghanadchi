@@ -3,6 +3,7 @@ import { PrismaService } from '../../../infrastructure/database/prisma.service.j
 import { SessionAuthGuard, type AuthenticatedRequest } from '../../auth/application/session-auth.guard.js';
 import { CurrentOrganization } from '../../organizations/security/organization-context.decorator.js';
 import { OrganizationContextGuard, type OrganizationPrincipal } from '../../organizations/security/organization-context.guard.js';
+import { NotificationsService } from '../../notifications/application/notifications.service.js';
 
 const SELLER_ROLES = ['OWNER', 'ADMIN', 'SELLER_MANAGER', 'STAFF'] as const;
 const TRANSITIONS: Record<string, readonly string[]> = {
@@ -18,7 +19,10 @@ const VALID_STATUSES = new Set(Object.values(TRANSITIONS).flat());
 @Controller('seller/orders')
 @UseGuards(SessionAuthGuard, OrganizationContextGuard)
 export class SellerOrdersController {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly notifications: NotificationsService,
+  ) {}
 
   private async storeFor(organization: OrganizationPrincipal) {
     if (!organization?.id) throw new BadRequestException('Organization context is required.');
@@ -106,7 +110,8 @@ export class SellerOrdersController {
     const reason = typeof body.reason === 'string' ? body.reason.trim() : '';
     if (reason.length > 500) throw new BadRequestException('Status note cannot exceed 500 characters.');
 
-    return this.prisma.$transaction(async (tx) => {
+    let orderId = '';
+    const updated = await this.prisma.$transaction(async (tx) => {
       const locked = await tx.$queryRaw<Array<{ id: string }>>`
         SELECT so."id" FROM "seller_orders" so
         WHERE so."id" = ${sellerOrderId}::uuid AND so."storeId" = ${store.id}::uuid
@@ -115,6 +120,7 @@ export class SellerOrdersController {
       if (!locked.length) throw new NotFoundException('Seller order not found.');
       const current = await tx.sellerOrder.findUnique({ where: { id: sellerOrderId }, select: { id: true, status: true, orderId: true } });
       if (!current) throw new NotFoundException('Seller order not found.');
+      orderId = current.orderId;
       if (!(TRANSITIONS[current.status] ?? []).includes(requestedStatus as string)) {
         throw new ConflictException(`Status transition ${current.status} -> ${requestedStatus} is not allowed.`);
       }
@@ -161,5 +167,23 @@ export class SellerOrdersController {
       await tx.sellerOrderStatusHistory.create({ data: { sellerOrderId: current.id, fromStatus: current.status as any, toStatus: nextStatus, reason: reason || null, changedBy: req.auth!.user.id } });
       return updated;
     });
+
+    const order = orderId
+      ? await this.prisma.order.findUnique({ where: { id: orderId }, select: { id: true, orderNumber: true, buyerOrganizationId: true } })
+      : null;
+    if (order) {
+      await this.notifications.notifyOrganization(
+        order.buyerOrganizationId,
+        {
+          type: 'ORDER_STATUS_CHANGED',
+          title: `وضعیت سفارش ${order.orderNumber} تغییر کرد`,
+          body: `وضعیت جدید: ${requestedStatus}`,
+          link: `/buyer/orders/${order.id}`,
+          data: { orderId: order.id, sellerOrderId, status: requestedStatus },
+        },
+        ['OWNER', 'ADMIN', 'BUYER', 'PURCHASING_MANAGER', 'FINANCE_MANAGER'],
+      );
+    }
+    return updated;
   }
 }

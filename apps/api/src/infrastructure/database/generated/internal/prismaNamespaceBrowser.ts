@@ -103,7 +103,12 @@ export const ModelName = {
   PaymentRefundReconciliationDisposition: 'PaymentRefundReconciliationDisposition',
   SellerSettlement: 'SellerSettlement',
   Shipment: 'Shipment',
-  ShipmentTrackingEvent: 'ShipmentTrackingEvent'
+  ShipmentTrackingEvent: 'ShipmentTrackingEvent',
+  SellerPayoutRequest: 'SellerPayoutRequest',
+  Notification: 'Notification',
+  SupportTicket: 'SupportTicket',
+  SupportTicketMessage: 'SupportTicketMessage',
+  SupportTicketAttachment: 'SupportTicketAttachment'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -1055,6 +1060,89 @@ export const ShipmentTrackingEventScalarFieldEnum = {
 } as const
 
 export type ShipmentTrackingEventScalarFieldEnum = (typeof ShipmentTrackingEventScalarFieldEnum)[keyof typeof ShipmentTrackingEventScalarFieldEnum]
+
+
+export const SellerPayoutRequestScalarFieldEnum = {
+  id: 'id',
+  storeId: 'storeId',
+  requestedById: 'requestedById',
+  amountRials: 'amountRials',
+  currency: 'currency',
+  status: 'status',
+  note: 'note',
+  adminNote: 'adminNote',
+  payoutReference: 'payoutReference',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type SellerPayoutRequestScalarFieldEnum = (typeof SellerPayoutRequestScalarFieldEnum)[keyof typeof SellerPayoutRequestScalarFieldEnum]
+
+
+export const NotificationScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  organizationId: 'organizationId',
+  type: 'type',
+  title: 'title',
+  body: 'body',
+  link: 'link',
+  data: 'data',
+  readAt: 'readAt',
+  createdAt: 'createdAt'
+} as const
+
+export type NotificationScalarFieldEnum = (typeof NotificationScalarFieldEnum)[keyof typeof NotificationScalarFieldEnum]
+
+
+export const SupportTicketScalarFieldEnum = {
+  id: 'id',
+  ticketNumber: 'ticketNumber',
+  audience: 'audience',
+  createdByUserId: 'createdByUserId',
+  organizationId: 'organizationId',
+  storeId: 'storeId',
+  orderId: 'orderId',
+  category: 'category',
+  priority: 'priority',
+  status: 'status',
+  subject: 'subject',
+  lastMessageAt: 'lastMessageAt',
+  closedAt: 'closedAt',
+  closedByUserId: 'closedByUserId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type SupportTicketScalarFieldEnum = (typeof SupportTicketScalarFieldEnum)[keyof typeof SupportTicketScalarFieldEnum]
+
+
+export const SupportTicketMessageScalarFieldEnum = {
+  id: 'id',
+  ticketId: 'ticketId',
+  authorUserId: 'authorUserId',
+  authorRole: 'authorRole',
+  body: 'body',
+  isInternal: 'isInternal',
+  createdAt: 'createdAt'
+} as const
+
+export type SupportTicketMessageScalarFieldEnum = (typeof SupportTicketMessageScalarFieldEnum)[keyof typeof SupportTicketMessageScalarFieldEnum]
+
+
+export const SupportTicketAttachmentScalarFieldEnum = {
+  id: 'id',
+  ticketId: 'ticketId',
+  messageId: 'messageId',
+  uploadedByUserId: 'uploadedByUserId',
+  fileName: 'fileName',
+  mimeType: 'mimeType',
+  sizeBytes: 'sizeBytes',
+  storageKey: 'storageKey',
+  createdAt: 'createdAt'
+} as const
+
+export type SupportTicketAttachmentScalarFieldEnum = (typeof SupportTicketAttachmentScalarFieldEnum)[keyof typeof SupportTicketAttachmentScalarFieldEnum]
 
 
 export const SortOrder = {

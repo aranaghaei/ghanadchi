@@ -1,50 +1,58 @@
-import { WorkspacePage, type WorkspaceBlueprint } from "@/components/workspace/WorkspacePage";
-import { DEMO_ORDERS } from "@/lib/mock/workspace";
-import { formatJalaliDateTime } from "@/lib/format/persian";
+"use client";
 
-const blueprint: WorkspaceBlueprint = {
-  eyebrow: "مدیریت پلتفرم · حمل‌ونقل",
-  title: "حمل‌ونقل",
-  description: "نظارت بر شیوه ارسال، زنجیره سرد و زمان تحویل سفارش‌های نمونه.",
-  action: { label: "آماده‌سازی تأمین‌کننده", href: "/seller/shipping" },
-  metrics: [
-    { label: "محموله نمونه", value: "۳ مورد", detail: "داده نمایشی" },
-    { label: "تحویل به حمل", value: "۱ مورد", detail: "قنادچی-۱۴۰۴-۱۰۴۲" },
-    { label: "تحویل نهایی", value: "۱ مورد", detail: "قنادچی-۱۴۰۴-۱۰۳۹" },
-    { label: "ردیابی زنده", value: "غیرفعال", detail: "سرویس حمل متصل نیست" },
-  ],
-  panels: [
-    {
-      kind: "table",
-      title: "وضعیت حمل نمونه",
-      columns: ["شماره سفارش", "شهر مقصد", "آخرین رویداد", "زمان", "وضعیت"],
-      rows: DEMO_ORDERS.map((order) => {
-        const lastEvent = order.trackingEvents[order.trackingEvents.length - 1];
-        return [
-          order.code,
-          order.shippingCity,
-          lastEvent?.title ?? "—",
-          formatJalaliDateTime(lastEvent?.at ?? order.createdAt),
-          { status: order.status, label: order.status === "shipped" ? "در مسیر" : order.status === "delivered" ? "تحویل شده" : "در انتظار پرداخت" },
-        ];
-      }),
-    },
-    {
-      kind: "guide",
-      title: "تنظیمات حمل‌ونقل پس از اتصال",
-      items: [
-        "تعریف ناوگان استاندارد و زنجیره سرد بر اساس دسته کالا",
-        "محاسبه هزینه ارسال بر اساس وزن، حجم و شهر مقصد",
-        "ثبت رسید تحویل و زمان پذیرش در نشانی خریدار",
-      ],
-      links: [
-        { label: "سفارش‌ها", href: "/admin/orders" },
-        { label: "نشانی‌های خریدار", href: "/buyer/addresses" },
-      ],
-    },
-  ],
+import { useEffect, useState } from "react";
+import { LoadingState, StatusBadge } from "@/components/ui/Feedback";
+import { Alert, PageTitle } from "@/components/ui/Surface";
+import { ApiError, apiRequest } from "@/lib/api/client";
+import { formatJalaliDateTime } from "@/lib/format/persian";
+import styles from "@/components/workspace/workspace.module.css";
+
+type Shipment = {
+  id: string; status: string; carrierName: string | null; carrierService: string | null; trackingCode: string | null; packageCount: number;
+  shippedAt: string | null; deliveredAt: string | null; createdAt: string;
+  sellerOrder: { sellerOrderNumber: string; store: { name: string }; order: { orderNumber: string } };
+  events: Array<{ status: string; location: string | null; note: string | null; occurredAt: string }>;
 };
+const SHIP_LABELS: Record<string, string> = { PREPARING: "آماده‌سازی", READY_TO_SHIP: "آماده ارسال", SHIPPED: "ارسال شده", IN_TRANSIT: "در مسیر", DELIVERED: "تحویل شده", RETURNED: "برگشتی", FAILED: "ناموفق" };
 
 export default function AdminShippingPage() {
-  return <WorkspacePage blueprint={blueprint} />;
+  const [items, setItems] = useState<Shipment[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    apiRequest<Shipment[]>("/admin/shipments")
+      .then((result) => { if (active) setItems(Array.isArray(result) ? result : []); })
+      .catch((cause: unknown) => { if (active) setError(cause instanceof ApiError ? cause.message : "دریافت مرسوله‌ها ناموفق بود."); })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, []);
+
+  return (
+    <div className={styles.stack}>
+      <PageTitle eyebrow="مدیریت پلتفرم · حمل‌ونقل" title="نظارت مرسوله‌ها" description="فهرست مرسوله‌های ثبت‌شده فروشندگان، وضعیت ارسال و کدهای رهگیری." />
+      {error && <Alert tone="danger">{error}</Alert>}
+      {loading && <LoadingState label="در حال دریافت مرسوله‌ها..." />}
+      {!loading && items.length === 0 && <Alert tone="info">هنوز مرسوله‌ای ثبت نشده است.</Alert>}
+      {items.map((shipment) => (
+        <div key={shipment.id} className={styles.panel}>
+          <div className={styles.panelHeader}>
+            <div>
+              <h2 className={styles.panelTitle}>{shipment.sellerOrder.order.orderNumber} — {shipment.sellerOrder.store.name}</h2>
+              <p className={styles.panelSubtitle}>سفارش فروشنده: {shipment.sellerOrder.sellerOrderNumber} • ثبت: {formatJalaliDateTime(shipment.createdAt)}</p>
+            </div>
+            <StatusBadge status={shipment.status.toLowerCase()} label={SHIP_LABELS[shipment.status] ?? shipment.status} />
+          </div>
+          <span className={styles.listMeta}>
+            حمل‌کننده: {shipment.carrierName ?? "—"}{shipment.carrierService ? ` (${shipment.carrierService})` : ""} • کد رهگیری: {shipment.trackingCode ?? "ثبت نشده"} • تعداد بسته: {shipment.packageCount}
+            {shipment.shippedAt ? ` • ارسال: ${formatJalaliDateTime(shipment.shippedAt)}` : ""}{shipment.deliveredAt ? ` • تحویل: ${formatJalaliDateTime(shipment.deliveredAt)}` : ""}
+          </span>
+          {shipment.events.map((event, index) => (
+            <span key={index} className={styles.listMeta}>{formatJalaliDateTime(event.occurredAt)} — {SHIP_LABELS[event.status] ?? event.status}{event.location ? ` (${event.location})` : ""}{event.note ? `: ${event.note}` : ""}</span>
+          ))}
+        </div>
+      ))}
+    </div>
+  );
 }

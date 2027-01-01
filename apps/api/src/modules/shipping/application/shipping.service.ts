@@ -1,6 +1,7 @@
 ﻿import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { Prisma } from '../../../infrastructure/database/generated/client.js';
 import { PrismaService } from '../../../infrastructure/database/prisma.service.js';
+import { NotificationsService } from '../../notifications/application/notifications.service.js';
 
 const SELLER_ROLES = ['OWNER', 'ADMIN', 'SELLER_MANAGER', 'STAFF'] as const;
 const SHIPMENT_STATUSES = ['PREPARING','READY_TO_SHIP','SHIPPED','IN_TRANSIT','DELIVERED','RETURNED','FAILED'] as const;
@@ -18,7 +19,10 @@ const ALLOWED: Record<ShipmentStatus, ShipmentStatus[]> = {
 
 @Injectable()
 export class ShippingService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly notifications: NotificationsService,
+  ) {}
 
   private async getSellerStore(org: { id: string; role: string } | null | undefined) {
     if (!org?.id) throw new BadRequestException('Organization context is required.');
@@ -49,19 +53,39 @@ export class ShippingService {
     const totalWeightGrams = input?.totalWeightGrams == null || input?.totalWeightGrams === '' ? null : Math.max(0, Math.trunc(Number(input.totalWeightGrams)));
     const notes = typeof input?.notes === 'string' ? input.notes.trim().slice(0,2000) : null;
 
-    return this.prisma.$transaction(async (tx) => {
-      const so = await tx.sellerOrder.findFirst({ where: { id: sellerOrderId, storeId: store.id }, select: { id: true, status: true } });
+    let target: { orderId: string; orderNumber: string; buyerOrganizationId: string } | null = null;
+    const shipment = await this.prisma.$transaction(async (tx) => {
+      const so = await tx.sellerOrder.findFirst({
+        where: { id: sellerOrderId, storeId: store.id },
+        select: { id: true, status: true, order: { select: { id: true, orderNumber: true, buyerOrganizationId: true } } },
+      });
       if (!so) throw new NotFoundException('Seller order not found.');
       if (!['CONFIRMED', 'PROCESSING', 'READY_TO_SHIP'].includes(so.status)) {
         throw new BadRequestException('Shipment can only be created for confirmed or processing seller orders.');
       }
-      const shipment = await tx.shipment.create({
+      target = { orderId: so.order.id, orderNumber: so.order.orderNumber, buyerOrganizationId: so.order.buyerOrganizationId };
+      const created = await tx.shipment.create({
         data: { sellerOrderId: so.id, status: 'PREPARING', carrierName, carrierService, trackingCode, packageCount, totalWeightGrams, notes, createdByUserId: userId,
           events: { create: { status: 'PREPARING', note: notes ?? 'بسته ایجاد شد.', createdById: userId } } },
         include: { events: true },
       });
-      return shipment;
+      return created;
     });
+    if (target) {
+      const info = target as { orderId: string; orderNumber: string; buyerOrganizationId: string };
+      await this.notifications.notifyOrganization(
+        info.buyerOrganizationId,
+        {
+          type: 'SHIPMENT_CREATED',
+          title: `مرسوله سفارش ${info.orderNumber} ثبت شد`,
+          body: carrierName ? `حمل‌کننده: ${carrierName}${trackingCode ? ` - کد رهگیری: ${trackingCode}` : ''}` : 'مرسوله سفارش شما آماده‌سازی شد.',
+          link: `/buyer/orders/${info.orderId}`,
+          data: { orderId: info.orderId, shipmentId: shipment.id },
+        },
+        ['OWNER', 'ADMIN', 'BUYER', 'PURCHASING_MANAGER', 'FINANCE_MANAGER'],
+      );
+    }
+    return shipment;
   }
 
   async updateStatus(org: { id: string; role: string } | null | undefined, userId: string, shipmentId: string, input: any) {
@@ -73,11 +97,13 @@ export class ShippingService {
     const trackingCode = typeof input?.trackingCode === 'string' ? input.trackingCode.trim().slice(0,120) : undefined;
     const carrierName = typeof input?.carrierName === 'string' ? input.carrierName.trim().slice(0,120) : undefined;
 
-    return this.prisma.$transaction(async (tx) => {
+    let target: { orderId: string; orderNumber: string; buyerOrganizationId: string } | null = null;
+    const updatedShipment = await this.prisma.$transaction(async (tx) => {
       const locked = await tx.$queryRaw<Array<{ id: string }>>`SELECT s.id FROM shipments s JOIN seller_orders so ON so.id=s."sellerOrderId" WHERE s.id=${shipmentId}::uuid AND so."storeId"=${store.id}::uuid FOR UPDATE`;
       if (!locked.length) throw new NotFoundException('Shipment not found.');
-      const current = await tx.shipment.findUnique({ where: { id: shipmentId }, include: { sellerOrder: { select: { id: true, status: true } } } });
+      const current = await tx.shipment.findUnique({ where: { id: shipmentId }, include: { sellerOrder: { select: { id: true, status: true, order: { select: { id: true, orderNumber: true, buyerOrganizationId: true } } } } } });
       if (!current) throw new NotFoundException('Shipment not found.');
+      target = { orderId: current.sellerOrder.order.id, orderNumber: current.sellerOrder.order.orderNumber, buyerOrganizationId: current.sellerOrder.order.buyerOrganizationId };
       if (current.status !== next && !ALLOWED[current.status as ShipmentStatus].includes(next)) {
         throw new BadRequestException(`Shipment transition ${current.status} -> ${next} is not allowed.`);
       }
@@ -105,6 +131,21 @@ export class ShippingService {
       }
       return updated;
     });
+    if (target) {
+      const info = target as { orderId: string; orderNumber: string; buyerOrganizationId: string };
+      await this.notifications.notifyOrganization(
+        info.buyerOrganizationId,
+        {
+          type: 'SHIPMENT_STATUS_CHANGED',
+          title: `وضعیت ارسال سفارش ${info.orderNumber} تغییر کرد`,
+          body: `وضعیت جدید مرسوله: ${next}${updatedShipment.trackingCode ? ` - کد رهگیری: ${updatedShipment.trackingCode}` : ''}`,
+          link: `/buyer/orders/${info.orderId}`,
+          data: { orderId: info.orderId, shipmentId: updatedShipment.id, status: next },
+        },
+        ['OWNER', 'ADMIN', 'BUYER', 'PURCHASING_MANAGER', 'FINANCE_MANAGER'],
+      );
+    }
+    return updatedShipment;
   }
 
   async listForAdmin() {

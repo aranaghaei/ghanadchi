@@ -1,83 +1,96 @@
-import Link from "next/link";
-import { buttonClasses } from "@/components/ui/Button";
-import { WorkspacePage, type WorkspaceBlueprint } from "@/components/workspace/WorkspacePage";
-import { DEMO_NOTIFICATIONS, DEMO_ORDERS, DEMO_TICKETS } from "@/lib/mock/workspace";
-import { formatJalaliDateTime, formatToman, toPersianDigits } from "@/lib/format/persian";
+"use client";
 
-const blueprint: WorkspaceBlueprint = {
-  eyebrow: "فضای خریدار · نمای کلی",
-  title: "داشبورد خریدار",
-  description: "خلاصه‌ای از سفارش‌های نمونه، اعلان‌ها و مسیرهای پرکاربرد فضای خریدار پیش از اتصال سرویس حساب‌ها.",
-  action: { label: "جست‌وجوی کالا", href: "/products" },
-  metrics: [
-    { label: "سفارش‌های نمونه", value: toPersianDigits(DEMO_ORDERS.length), detail: "رکورد نمایشی" },
-    { label: "اعلان‌های خوانده‌نشده", value: toPersianDigits(DEMO_NOTIFICATIONS.filter((item) => !item.read).length), detail: "از مجموع اعلان‌ها" },
-    { label: "تیکت‌های فعال", value: toPersianDigits(DEMO_TICKETS.filter((item) => item.status === "in_progress").length), detail: "پشتیبانی نمونه" },
-    { label: "مجموع نمونه سفارش‌ها", value: formatToman(DEMO_ORDERS.reduce((sum, order) => sum + order.total, 0)), detail: "داده نمایشی" },
-  ],
-  panels: [
-    {
-      kind: "table",
-      title: "آخرین سفارش‌های نمونه",
-      subtitle: "برای مشاهده روند پیگیری هر سفارش وارد تاریخچه شوید.",
-      columns: ["شماره سفارش", "تأمین‌کننده", "تاریخ", "وضعیت", "مبلغ"],
-      rows: DEMO_ORDERS.map((order) => [
-        { href: "/buyer/orders", label: order.code },
-        order.supplierName,
-        formatJalaliDateTime(order.createdAt),
-        { status: order.status, label: order.status === "shipped" ? "ارسال شده" : order.status === "delivered" ? "تحویل شده" : "در انتظار پرداخت" },
-        formatToman(order.total),
-      ]),
-    },
-    {
-      kind: "list",
-      title: "اعلان‌های اخیر",
-      subtitle: "آخرین رویدادهای نمونه مرتبط با خریدار",
-      items: DEMO_NOTIFICATIONS.map((item) => ({
-        title: item.title,
-        meta: formatJalaliDateTime(item.at),
-        description: item.body,
-        href: "/buyer/notifications",
-      })),
-    },
-  ],
-  sidebar: [
-    {
-      kind: "guide",
-      title: "دسترسی‌های سریع",
-      subtitle: "مسیرهای اصلی فضای خریدار",
-      items: [
-        "بررسی سبد محلی و تنظیم تعداد کالاها پیش از استعلام نهایی",
-        "مدیریت علاقه‌مندی‌ها و مقایسه تا ۴ کالا به‌صورت محلی",
-        "بازبینی نشانی‌های تحویل و اطلاعات کسب‌وکار",
-      ],
-      links: [
-        { label: "سبد خرید", href: "/cart" },
-        { label: "علاقه‌مندی‌ها", href: "/buyer/favorites" },
-        { label: "نشانی‌ها", href: "/buyer/addresses" },
-        { label: "تیکت‌های پشتیبانی", href: "/buyer/support" },
-      ],
-    },
-    {
-      kind: "detail",
-      title: "وضعیت اتصال سرویس",
-      rows: [
-        { label: "احراز هویت", value: "متصل نیست" },
-        { label: "سفارش و پرداخت", value: "متصل نیست" },
-        { label: "داده‌های محلی", value: "سبد، علاقه‌مندی و مقایسه" },
-      ],
-    },
-  ],
-  demoText: "داده‌های این داشبورد نمونه هستند و هیچ سفارش، پرداخت یا پیام واقعی را نمایش نمی‌دهند.",
-};
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { LoadingState, StatusBadge } from "@/components/ui/Feedback";
+import { Alert, PageTitle, StatTile } from "@/components/ui/Surface";
+import { ApiError, apiRequest } from "@/lib/api/client";
+import { formatJalaliDateTime, formatToman, toPersianDigits } from "@/lib/format/persian";
+import { listNotifications, type NotificationItem, type TicketSummary } from "@/lib/api/panel";
+import styles from "@/components/workspace/workspace.module.css";
+
+type Profile = { stats: { unreadNotifications: number; orders: number; addresses: number; openTickets: number }; organization: { name: string } };
+type Order = { id: string; orderNumber: string; status: string; totalAmount: string; placedAt: string; sellerOrders: Array<{ store: { name: string } }> };
+const ORDER_LABELS: Record<string, string> = { PENDING_CONFIRMATION: "در انتظار تأیید", CONFIRMED: "تأیید شده", PROCESSING: "در حال پردازش", SHIPPED: "ارسال شده", DELIVERED: "تحویل شده", COMPLETED: "تکمیل شده", CANCELLED: "لغو شده", REJECTED: "ردشده" };
+function toman(v: string) { try { return formatToman(Number(BigInt(v) / 10n)); } catch { return "—"; } }
 
 export default function BuyerDashboardPage() {
+  const [profile, setProfile] = useState<Profile | null>(null);
+  const [orders, setOrders] = useState<Order[]>([]);
+  const [tickets, setTickets] = useState<TicketSummary[]>([]);
+  const [notifications, setNotifications] = useState<NotificationItem[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    Promise.all([
+      apiRequest<Profile>("/buyer/profile"),
+      apiRequest<{ items: Order[] }>("/buyer/orders?pageSize=5"),
+      apiRequest<TicketSummary[]>("/buyer/support/tickets"),
+      listNotifications(),
+    ])
+      .then(([p, o, t, n]) => {
+        if (!active) return;
+        setProfile(p);
+        setOrders(o.items ?? []);
+        setTickets(Array.isArray(t) ? t.slice(0, 5) : []);
+        setNotifications(n.items.slice(0, 5));
+      })
+      .catch((cause: unknown) => { if (active) setError(cause instanceof ApiError ? cause.message : "دریافت داشبورد ناموفق بود."); })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, []);
+
+  if (loading) return <LoadingState label="در حال دریافت داشبورد..." />;
+  if (error) return <Alert tone="danger">{error}</Alert>;
+
   return (
-    <WorkspacePage blueprint={blueprint}>
-      <div style={{ display: "flex", flexWrap: "wrap", gap: "var(--space-3)" }}>
-        <Link href="/products" className={buttonClasses("primary", "sm")}>مشاهده کاتالوگ عمده</Link>
-        <Link href="/buyer/orders" className={buttonClasses("secondary", "sm")}>تاریخچه سفارش‌ها</Link>
+    <div className={styles.stack}>
+      <PageTitle eyebrow="فضای خریدار · نمای کلی" title={`داشبورد خریدار${profile ? ` — ${profile.organization.name}` : ""}`} description="خلاصه سفارش‌ها، پرداخت‌ها، پشتیبانی و اعلان‌های واقعی حساب شما." action={<Link href="/products" className={styles.cellLink}>جست‌وجوی کالا</Link>} />
+      <div className={styles.metrics}>
+        <StatTile label="سفارش‌ها" value={toPersianDigits(profile?.stats.orders ?? 0)} />
+        <StatTile label="نشانی‌ها" value={toPersianDigits(profile?.stats.addresses ?? 0)} />
+        <StatTile label="تیکت‌های باز" value={toPersianDigits(profile?.stats.openTickets ?? 0)} />
+        <StatTile label="اعلان‌های خوانده‌نشده" value={toPersianDigits(profile?.stats.unreadNotifications ?? 0)} />
       </div>
-    </WorkspacePage>
+      <div className={styles.panel}>
+        <div className={styles.panelHeader}><h2 className={styles.panelTitle}>آخرین سفارش‌ها</h2><Link href="/buyer/orders" className={styles.cellLink}>همه سفارش‌ها</Link></div>
+        {orders.length === 0 ? <p className={styles.panelSubtitle}>هنوز سفارشی ثبت نشده است.</p> : (
+          <div className={styles.detailList}>
+            {orders.map((order) => (
+              <div key={order.id} className={styles.detailRow}>
+                <Link href={`/buyer/orders/${order.id}`} className={styles.cellLink}>{order.orderNumber}</Link>
+                <span>{order.sellerOrders[0]?.store.name ?? "—"}</span>
+                <span>{formatJalaliDateTime(order.placedAt)}</span>
+                <StatusBadge status={order.status.toLowerCase()} label={ORDER_LABELS[order.status] ?? order.status} />
+                <span>{toman(order.totalAmount)}</span>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+      <div className={styles.grid2}>
+        <div className={styles.panel}>
+          <div className={styles.panelHeader}><h2 className={styles.panelTitle}>اعلان‌های اخیر</h2><Link href="/buyer/notifications" className={styles.cellLink}>همه اعلان‌ها</Link></div>
+          {notifications.length === 0 ? <p className={styles.panelSubtitle}>اعلانی وجود ندارد.</p> : notifications.map((item) => (
+            <div key={item.id} className={styles.listItem}>
+              <strong className={styles.listTitle}>{item.title}</strong>
+              {item.body && <p className={styles.listDescription}>{item.body}</p>}
+              <span className={styles.listMeta}>{formatJalaliDateTime(item.createdAt)}</span>
+            </div>
+          ))}
+        </div>
+        <div className={styles.panel}>
+          <div className={styles.panelHeader}><h2 className={styles.panelTitle}>تیکت‌های اخیر</h2><Link href="/buyer/support" className={styles.cellLink}>پشتیبانی</Link></div>
+          {tickets.length === 0 ? <p className={styles.panelSubtitle}>تیکتی وجود ندارد.</p> : tickets.map((ticket) => (
+            <Link key={ticket.id} href={`/buyer/support?ticket=${ticket.id}`} className={styles.listItem}>
+              <strong className={styles.listTitle}>{ticket.subject}</strong>
+              <span className={styles.listMeta}>{ticket.ticketNumber} • {formatJalaliDateTime(ticket.updatedAt)}</span>
+            </Link>
+          ))}
+        </div>
+      </div>
+    </div>
   );
 }

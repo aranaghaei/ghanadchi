@@ -1,11 +1,12 @@
 ﻿import {
   BadGatewayException, ConflictException, ForbiddenException, Injectable,
-  NotFoundException, ServiceUnavailableException,
+  NotFoundException, Optional, ServiceUnavailableException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { createHash } from 'node:crypto';
 import { PrismaService } from '../../../infrastructure/database/prisma.service.js';
 import { ZarinpalGatewayError, ZarinpalGatewayService } from '../infrastructure/zarinpal-gateway.service.js';
+import { NotificationsService } from '../../notifications/application/notifications.service.js';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const AUTHORITY_RE = /^(?:S|A)[0-9a-zA-Z]{20,64}$/;
@@ -19,6 +20,7 @@ export class PaymentCheckoutService {
     private readonly prisma: PrismaService,
     private readonly gateway: ZarinpalGatewayService,
     private readonly config: ConfigService,
+    @Optional() private readonly notifications?: NotificationsService,
   ) {}
 
   async startCheckout(input: { orderId: string; organizationId: string; organizationRole: string; idempotencyKey: string }) {
@@ -177,6 +179,24 @@ export class PaymentCheckoutService {
         status: 'PROCESSED', processedAt: new Date(),
         processingTries: { increment: 1 }, lastError: 'NON_AUTHORITATIVE_NOK_RETURN',
       } });
+      if (this.notifications) {
+        try {
+          const order = attempt.paymentIntent.order;
+          await this.notifications.notifyOrganization(
+            order.buyerOrganizationId,
+            {
+              type: 'PAYMENT_FAILED',
+              title: `پرداخت سفارش ${order.orderNumber} ناموفق بود`,
+              body: 'پرداخت انجام نشد یا لغو شد. می‌توانید دوباره تلاش کنید.',
+              link: `/buyer/orders/${order.id}`,
+              data: { orderId: order.id, orderNumber: order.orderNumber },
+            },
+            ['OWNER', 'ADMIN', 'BUYER', 'PURCHASING_MANAGER', 'FINANCE_MANAGER'],
+          );
+        } catch {
+          // Notification failures must not change the payment callback result.
+        }
+      }
       return { status: 'cancel-return-recorded', duplicate: false, orderId: attempt.paymentIntent.orderId };
     }
 
@@ -295,6 +315,41 @@ export class PaymentCheckoutService {
         await tx.paymentWebhookInbox.update({ where: { id: inbox.id }, data: { status: 'PROCESSED', processedAt: new Date(), lastError: null } });
         return true;
       });
+      if (settled && this.notifications) {
+        try {
+          const order = attempt.paymentIntent.order;
+          await this.notifications.notifyOrganization(
+            order.buyerOrganizationId,
+            {
+              type: 'PAYMENT_SUCCEEDED',
+              title: `پرداخت سفارش ${order.orderNumber} با موفقیت انجام شد`,
+              body: `کد پیگیری پرداخت: ${verification.referenceId}`,
+              link: `/buyer/orders/${order.id}`,
+              data: { orderId: order.id, orderNumber: order.orderNumber, referenceId: verification.referenceId },
+            },
+            ['OWNER', 'ADMIN', 'BUYER', 'PURCHASING_MANAGER', 'FINANCE_MANAGER'],
+          );
+          const sellerStores = await this.prisma.sellerOrder.findMany({
+            where: { orderId: order.id },
+            select: { store: { select: { organizationId: true } } },
+          });
+          for (const organizationId of [...new Set(sellerStores.map((row) => row.store.organizationId))]) {
+            await this.notifications.notifyOrganization(
+              organizationId,
+              {
+                type: 'PAYMENT_SUCCEEDED',
+                title: `سفارش ${order.orderNumber} پرداخت شد`,
+                body: 'پرداخت سفارش تأیید شد؛ برای تأیید و آماده‌سازی به سفارش‌ها مراجعه کنید.',
+                link: '/seller/orders',
+                data: { orderId: order.id, orderNumber: order.orderNumber },
+              },
+              ['OWNER', 'ADMIN', 'SELLER_MANAGER'],
+            );
+          }
+        } catch {
+          // Notification failures must not change the payment callback result.
+        }
+      }
       return settled ? { status: 'paid', duplicate: false, referenceId: verification.referenceId, orderId: attempt.paymentIntent.orderId } : { status: 'reconciliation-required', duplicate: false, orderId: attempt.paymentIntent.orderId };
     } catch (error) {
       await this.requireReconciliation(attempt.id, attempt.paymentIntentId, inbox.id,

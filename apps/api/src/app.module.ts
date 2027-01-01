@@ -1,4 +1,4 @@
-﻿import { Module } from '@nestjs/common';
+import { Module } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
 import { AppConfigModule } from './infrastructure/config/config.module.js';
 import { DatabaseModule } from './infrastructure/database/database.module.js';
@@ -17,6 +17,9 @@ import { StorageModule } from './infrastructure/storage/storage.module.js';
 import { AddressesModule } from './modules/addresses/addresses.module.js';
 import { CartModule } from './modules/cart/cart.module.js';
 import { ShippingModule } from './modules/shipping/shipping.module.js';
+import { NotificationsModule } from './modules/notifications/notifications.module.js';
+import { SupportModule } from './modules/support/support.module.js';
+import { BuyerModule } from './modules/buyer/buyer.module.js';
 
 @Module({
   imports: [
@@ -34,6 +37,9 @@ import { ShippingModule } from './modules/shipping/shipping.module.js';
     AddressesModule,
     CartModule,
     ShippingModule,
+    NotificationsModule,
+    SupportModule,
+    BuyerModule,
   ],
   providers: [
     { provide: APP_GUARD, useExisting: CorsOriginGuard },

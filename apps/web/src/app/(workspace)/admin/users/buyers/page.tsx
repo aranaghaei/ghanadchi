@@ -1,38 +1,81 @@
-import { WorkspacePage, type WorkspaceBlueprint } from "@/components/workspace/WorkspacePage";
-import { formatJalaliDate } from "@/lib/format/persian";
+"use client";
 
-const blueprint: WorkspaceBlueprint = {
-  eyebrow: "مدیریت پلتفرم · خریداران",
-  title: "خریداران",
-  description: "فهرست نمونه کسب‌وکارهای خریدار، شهر فعالیت و وضعیت حساب پیش از اتصال سرویس کاربران.",
-  action: { label: "همه کاربران", href: "/admin/users" },
-  panels: [
-    {
-      kind: "table",
-      title: "فهرست خریداران نمونه",
-      columns: ["کسب‌وکار", "شهر", "تاریخ عضویت", "سفارش نمونه", "وضعیت"],
-      rows: [
-        ["قنادی نگار", "تهران", formatJalaliDate("2026-11-12T00:00:00Z"), "۳", { status: "approved", label: "فعال" }],
-        ["نانوایی سنتی کوثر", "کرج", formatJalaliDate("2026-10-18T00:00:00Z"), "۱", { status: "approved", label: "فعال" }],
-        ["شیرینی‌پزی آرزو", "اصفهان", formatJalaliDate("2026-12-02T00:00:00Z"), "۰", { status: "pending", label: "تأیید نشده" }],
-      ],
-    },
-    {
-      kind: "guide",
-      title: "اقدامات پیش‌بینی‌شده",
-      items: [
-        "مشاهده جزئیات اطلاعات کسب‌وکار و نشانی‌های تأییدشده",
-        "تعلیق یا رفع تعلیق حساب با ثبت دلیل در گزارش فعالیت‌ها",
-        "بررسی سوابق سفارش و اختلافات مالی با فیلتر جلالی",
-      ],
-      links: [
-        { label: "سفارش‌ها", href: "/admin/orders" },
-        { label: "اختلافات", href: "/admin/disputes" },
-      ],
-    },
-  ],
+import { useCallback, useEffect, useState } from "react";
+import { Button } from "@/components/ui/Button";
+import { LoadingState, StatusBadge } from "@/components/ui/Feedback";
+import { Field, Input, Select } from "@/components/ui/Form";
+import { Alert, PageTitle } from "@/components/ui/Surface";
+import { ApiError, apiRequest } from "@/lib/api/client";
+import { formatJalaliDate, toPersianDigits } from "@/lib/format/persian";
+import styles from "@/components/workspace/workspace.module.css";
+
+type BuyerRow = {
+  id: string; name: string; legalName: string | null; type: string; status: string; email: string | null; phone: string | null; createdAt: string;
+  ordersCount: number; membersCount: number;
+  owner: { id: string; displayName: string | null; firstName: string | null; lastName: string | null; email: string | null; phone: string | null } | null;
 };
+const STATUS_LABELS: Record<string, string> = { PENDING: "در انتظار", ACTIVE: "فعال", SUSPENDED: "تعلیق‌شده", REJECTED: "ردشده", ARCHIVED: "بایگانی" };
 
 export default function AdminBuyersPage() {
-  return <WorkspacePage blueprint={blueprint} />;
+  const [items, setItems] = useState<BuyerRow[]>([]);
+  const [total, setTotal] = useState(0);
+  const [search, setSearch] = useState("");
+  const [status, setStatus] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const params = new URLSearchParams();
+      if (search.trim()) params.set("search", search.trim());
+      if (status) params.set("status", status);
+      const result = await apiRequest<{ items: BuyerRow[]; total: number }>(`/admin/buyers?${params.toString()}`);
+      setItems(result.items ?? []);
+      setTotal(result.total ?? 0);
+    } catch (cause) {
+      setError(cause instanceof ApiError ? cause.message : "دریافت خریداران ناموفق بود.");
+    } finally {
+      setLoading(false);
+    }
+  }, [search, status]);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => void load(), 0);
+    return () => window.clearTimeout(timer);
+  }, [load]);
+
+  return (
+    <div className={styles.stack}>
+      <PageTitle eyebrow="مدیریت پلتفرم · خریداران" title="مدیریت خریداران" description={`${toPersianDigits(total)} سازمان خریدار ثبت شده است.`} />
+      {error && <Alert tone="danger">{error}</Alert>}
+      <div className={styles.panel}>
+        <div className={styles.formGrid}>
+          <Field label="جست‌وجو" htmlFor="buyer-search"><Input id="buyer-search" value={search} placeholder="نام، ایمیل یا تلفن" onChange={(event) => setSearch(event.target.value)} /></Field>
+          <Field label="وضعیت حساب" htmlFor="buyer-status">
+            <Select id="buyer-status" value={status} onChange={(event) => setStatus(event.target.value)}>
+              <option value="">همه</option>
+              {Object.entries(STATUS_LABELS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+            </Select>
+          </Field>
+          <div className={styles.actionRow}><Button size="sm" onClick={() => void load()}>اعمال فیلتر</Button></div>
+        </div>
+        {loading && <LoadingState label="در حال دریافت خریداران..." />}
+        {!loading && items.length === 0 && <p className={styles.panelSubtitle}>خریداری با این فیلتر یافت نشد.</p>}
+        {!loading && items.map((row) => (
+          <div key={row.id} className={styles.listItem}>
+            <div className={styles.listHead}>
+              <strong className={styles.listTitle}>{row.name}</strong>
+              <StatusBadge status={row.status.toLowerCase()} label={STATUS_LABELS[row.status] ?? row.status} />
+            </div>
+            <span className={styles.listMeta}>
+              مالک: {row.owner?.displayName || [row.owner?.firstName, row.owner?.lastName].filter(Boolean).join(" ") || row.owner?.phone || "—"} • سفارش‌ها: {toPersianDigits(row.ordersCount)} • اعضا: {toPersianDigits(row.membersCount)} • عضویت از {formatJalaliDate(row.createdAt)}
+            </span>
+            <span className={styles.listMeta}>{row.type} • {row.phone ?? "—"} • {row.email ?? "—"}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
 }

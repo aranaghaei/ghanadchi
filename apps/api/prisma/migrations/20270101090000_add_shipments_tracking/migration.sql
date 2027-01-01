@@ -1,4 +1,4 @@
-﻿-- Non-destructive: adds shipment and tracking tables only.
+-- Non-destructive: adds shipment and tracking tables only.
 CREATE TYPE "ShipmentStatus" AS ENUM ('PREPARING', 'READY_TO_SHIP', 'SHIPPED', 'IN_TRANSIT', 'DELIVERED', 'RETURNED', 'FAILED');
 
 CREATE TABLE "shipments" (

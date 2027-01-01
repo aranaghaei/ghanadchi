@@ -12,6 +12,20 @@ function toQtyString(v: string | number): string {
 export class CartService {
   constructor(private readonly prisma: PrismaService) {}
 
+  private async assertStockAvailable(tx: Prisma.TransactionClient, offerId: string, sellerOrganizationId: string, quantity: number) {
+    const levels = await tx.inventoryLevel.findMany({
+      where: {
+        offerId,
+        warehouse: { organizationId: sellerOrganizationId, status: 'ACTIVE', deletedAt: null },
+      },
+      select: { onHandQuantity: true, reservedQuantity: true },
+    });
+    const available = levels.reduce((sum, level) => sum + Number(level.onHandQuantity) - Number(level.reservedQuantity), 0);
+    if (levels.length === 0 || available + 1e-9 < quantity) {
+      throw new ConflictException('Insufficient available stock.');
+    }
+  }
+
   private async getOrCreateCart(tx: Prisma.TransactionClient, orgId: string, userId: string) {
     const existing = await tx.cart.findFirst({ where: { buyerOrganizationId: orgId, status: 'ACTIVE' }, orderBy: { updatedAt: 'desc' }, select: { id: true } });
     if (existing) return existing.id;
@@ -32,7 +46,7 @@ export class CartService {
       const cartId = await this.getOrCreateCart(tx, orgId, userId);
       const offer = await tx.sellerOffer.findFirst({
         where: { id: input.offerId, deletedAt: null, status: 'ACTIVE', store: { status: 'ACTIVE', organization: { status: 'ACTIVE' } } },
-        select: { id: true, currency: true, unitPrice: true, minimumQuantity: true, maximumQuantity: true, quantityStep: true, product: { select: { name: true, slug: true } } },
+        select: { id: true, currency: true, unitPrice: true, minimumQuantity: true, maximumQuantity: true, quantityStep: true, store: { select: { organizationId: true } }, product: { select: { name: true, slug: true } } },
       });
       if (!offer || offer.unitPrice == null) throw new NotFoundException('Offer is not available.');
       if (offer.currency !== 'IRR') throw new ConflictException('Unsupported offer currency.');
@@ -49,11 +63,14 @@ export class CartService {
       }
 
       const existing = await tx.cartItem.findFirst({ where: { cartId, offerId: offer.id }, select: { id: true, quantity: true } });
+      const nextQuantity = existing ? Number(existing.quantity.toString()) + qn : qn;
       if (existing) {
-        const next = (Number(existing.quantity.toString()) + qn).toString();
-        if (max !== null && Number(next) > max) throw new BadRequestException('Maximum quantity exceeded.');
+        const next = nextQuantity.toString();
+        if (max !== null && nextQuantity > max) throw new BadRequestException('Maximum quantity exceeded.');
+        await this.assertStockAvailable(tx, offer.id, offer.store.organizationId, nextQuantity);
         await tx.cartItem.update({ where: { id: existing.id }, data: { quantity: next as any, priceSnapshot: offer.unitPrice, currency: offer.currency, note: input.note?.trim() || null } });
       } else {
+        await this.assertStockAvailable(tx, offer.id, offer.store.organizationId, qn);
         await tx.cartItem.create({ data: { cartId, offerId: offer.id, quantity: qty as any, priceSnapshot: offer.unitPrice, currency: offer.currency, note: input.note?.trim() || null } });
       }
       await tx.cart.update({ where: { id: cartId }, data: { updatedAt: new Date() } });
@@ -67,7 +84,7 @@ export class CartService {
       const cartId = await this.getOrCreateCart(tx, orgId, userId);
       const item = await tx.cartItem.findFirst({ where: { id: itemId, cartId }, select: { id: true, offerId: true } });
       if (!item) throw new NotFoundException('Cart item not found.');
-      const offer = await tx.sellerOffer.findUnique({ where: { id: item.offerId }, select: { minimumQuantity: true, maximumQuantity: true, quantityStep: true } });
+      const offer = await tx.sellerOffer.findUnique({ where: { id: item.offerId }, select: { id: true, minimumQuantity: true, maximumQuantity: true, quantityStep: true, store: { select: { organizationId: true } } } });
       if (!offer) throw new NotFoundException('Offer not found.');
       const min = Number(offer.minimumQuantity.toString());
       const step = Number(offer.quantityStep.toString());
@@ -76,6 +93,7 @@ export class CartService {
       if (qn < min) throw new BadRequestException(`Minimum quantity is ${offer.minimumQuantity.toString()}.`);
       if (max !== null && qn > max) throw new BadRequestException('Maximum quantity exceeded.');
       if (step > 0) { const rem = (qn - min) / step; if (Math.abs(rem - Math.round(rem)) > 1e-9) throw new BadRequestException('Quantity does not match quantity step.'); }
+      await this.assertStockAvailable(tx, offer.id, offer.store.organizationId, qn);
       await tx.cartItem.update({ where: { id: itemId }, data: { quantity: qty as any } });
       await tx.cart.update({ where: { id: cartId }, data: { updatedAt: new Date() } });
       return this.loadCart(tx, cartId, orgId);
@@ -113,7 +131,7 @@ export class CartService {
             id: true, quantity: true, note: true, priceSnapshot: true, currency: true,
             offer: {
               select: {
-                id: true, unitPrice: true, currency: true, minimumQuantity: true, maximumQuantity: true, quantityStep: true, status: true, deletedAt: true,
+                id: true, sellerSku: true, unitPrice: true, currency: true, minimumQuantity: true, maximumQuantity: true, quantityStep: true, status: true, deletedAt: true,
                 store: { select: { id: true, name: true, slug: true } },
                 product: { select: { id: true, name: true, slug: true, baseUnit: true, media: { orderBy: [{ isPrimary: 'desc' }, { sortOrder: 'asc' }], take: 1, select: { storageKey: true, thumbnailKey: true, mediumKey: true, altText: true } } } },
               },
@@ -123,6 +141,18 @@ export class CartService {
       },
     });
     if (!cart) throw new NotFoundException('Cart not found.');
+    const offerIds = cart.items.map((item) => item.offer.id);
+    const stockLevels = offerIds.length
+      ? await tx.inventoryLevel.findMany({
+          where: { offerId: { in: offerIds }, warehouse: { status: 'ACTIVE', deletedAt: null } },
+          select: { offerId: true, onHandQuantity: true, reservedQuantity: true },
+        })
+      : [];
+    const availableByOffer = new Map<string, number>();
+    for (const level of stockLevels) {
+      const current = availableByOffer.get(level.offerId) ?? 0;
+      availableByOffer.set(level.offerId, current + Number(level.onHandQuantity) - Number(level.reservedQuantity));
+    }
     const items = cart.items.map((item) => {
       const unitPrice = item.offer.unitPrice ?? item.priceSnapshot ?? 0n;
       const qty = Number(item.quantity.toString());
@@ -136,6 +166,17 @@ export class CartService {
         unitPrice: unitPrice.toString(),
         lineTotal: lineTotal.toString(),
         available,
+        availableQuantity: Math.max(0, availableByOffer.get(item.offer.id) ?? 0).toString(),
+        offerId: item.offer.id,
+        productName: item.offer.product.name,
+        productSlug: item.offer.product.slug,
+        baseUnit: item.offer.product.baseUnit,
+        storeName: item.offer.store.name,
+        storeSlug: item.offer.store.slug,
+        sellerSku: item.offer.sellerSku,
+        minQuantity: item.offer.minimumQuantity.toString(),
+        maxQuantity: item.offer.maximumQuantity?.toString() ?? null,
+        quantityStep: item.offer.quantityStep.toString(),
         offer: {
           id: item.offer.id,
           minimumQuantity: item.offer.minimumQuantity.toString(),

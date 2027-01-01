@@ -13,6 +13,7 @@ import { redirectOnSessionSecurityError } from "@/lib/auth/client-flow";
 import { formatJalaliDateTime, formatToman, toPersianDigits } from "@/lib/format/persian";
 import { toAsciiDigits } from "@/lib/validation/iranian";
 import styles from "@/components/workspace/workspace.module.css";
+import { PayoutRequestsPanel } from "./_components/PayoutRequestsPanel";
 
 interface Settlement {
   id: string;
@@ -144,6 +145,7 @@ function SettlementContent({ me }: { me: MeResponse }) {
       <Field label="یادداشت و مستند ثبت پرداخت"><Textarea value={note} onChange={(event) => setNote(event.target.value)} required minLength={10} maxLength={1000} /></Field>
       <div className={styles.row}><Button type="submit" disabled={busy}>تأیید ثبت پرداخت</Button><Button type="button" variant="secondary" onClick={() => setTarget(null)} disabled={busy}>انصراف</Button></div>
     </form>}
+    <PayoutRequestsPanel />
     {stepUpDialog}
   </div>;
 }

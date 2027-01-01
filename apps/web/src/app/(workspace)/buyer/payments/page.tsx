@@ -1,61 +1,62 @@
-import { WorkspacePage, type WorkspaceBlueprint } from "@/components/workspace/WorkspacePage";
-import { DEMO_ORDERS } from "@/lib/mock/workspace";
-import { formatJalaliDateTime, formatToman } from "@/lib/format/persian";
+"use client";
 
-const blueprint: WorkspaceBlueprint = {
-  eyebrow: "فضای خریدار · مالی",
-  title: "پرداخت‌ها",
-  description: "نمایش وضعیت پرداخت نمونه سفارش‌ها و انتظار برای اتصال درگاه و سرویس تسویه.",
-  notice: {
-    tone: "danger",
-    title: "هیچ پرداختی در پیش‌نمایش انجام نمی‌شود",
-    body: "رکوردهای پرداخت زیر صرفاً نمونه هستند و نباید به‌عنوان سابقه مالی یا رسید معتبر مورد استفاده قرار گیرند.",
-  },
-  metrics: [
-    { label: "پرداخت‌شده (نمونه)", value: formatToman(DEMO_ORDERS.filter((o) => o.paymentStatus === "paid").reduce((s, o) => s + o.total, 0)), detail: "دو سفارش نمونه" },
-    { label: "در انتظار پرداخت", value: formatToman(DEMO_ORDERS.filter((o) => o.paymentStatus === "unpaid").reduce((s, o) => s + o.total, 0)), detail: "یک پیش‌فاکتور نمونه" },
-    { label: "درگاه متصل", value: "۰ مورد", detail: "در انتظار پیاده‌سازی بک‌اند" },
-    { label: "تراکنش واقعی", value: "۰ مورد", detail: "ثبت نمی‌شود" },
-  ],
-  panels: [
-    {
-      kind: "table",
-      title: "وضعیت تسویه سفارش‌های نمونه",
-      columns: ["شماره سفارش", "تاریخ", "مبلغ", "روش انتخابی", "وضعیت نمونه"],
-      rows: DEMO_ORDERS.map((order, index) => [
-        order.code,
-        formatJalaliDateTime(order.createdAt),
-        formatToman(order.total),
-        index === 2 ? "انتخاب نشده" : "انتقال بانکی (نمونه)",
-        { status: order.paymentStatus, label: order.paymentStatus === "paid" ? "پرداخت‌شده (نمونه)" : "پرداخت‌نشده" },
-      ]),
-    },
-    {
-      kind: "steps",
-      title: "چرخه پرداخت پس از اتصال سرویس",
-      items: [
-        { title: "صدور پیش‌فاکتور", description: "پس از تأیید موجودی و هزینه حمل، پیش‌فاکتور رسمی با مبلغ نهایی صادر می‌شود." },
-        { title: "انتخاب روش پرداخت", description: "انتقال بانکی یا درگاه آنلاین با ثبت شناسه مرجع و وضعیت پرداخت." },
-        { title: "تأیید و پیگیری سفارش", description: "تأیید پرداخت به‌صورت خودکار وضعیت سفارش را به تأمین‌کننده اعلام می‌کند." },
-      ],
-    },
-  ],
-  sidebar: [
-    {
-      kind: "guide",
-      title: "نکات امنیتی",
-      items: [
-        "هیچ شماره کارت، شبا یا اطلاعات بانکی را در پیش‌نمایش وارد نکنید.",
-        "رسیدهای نمونه این صفحه فاقد اعتبار حسابداری هستند.",
-      ],
-      links: [
-        { label: "فاکتورها", href: "/buyer/invoices" },
-        { label: "تاریخچه سفارش‌ها", href: "/buyer/orders" },
-      ],
-    },
-  ],
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { LoadingState, StatusBadge } from "@/components/ui/Feedback";
+import { Alert, PageTitle, StatTile } from "@/components/ui/Surface";
+import { ApiError, apiRequest } from "@/lib/api/client";
+import { formatJalaliDateTime, formatToman, toPersianDigits } from "@/lib/format/persian";
+import styles from "@/components/workspace/workspace.module.css";
+
+type PaymentRow = {
+  id: string; orderId: string; orderNumber: string; orderStatus: string; status: string; amountRials: string; currency: string; createdAt: string; succeededAt: string | null;
+  attempts: Array<{ id: string; status: string; provider: string; providerReferenceId: string | null; failureCode: string | null; amountRials: string; createdAt: string }>;
 };
+type PaymentsResponse = { summary: { total: number; successful: number; failed: number; pending: number; paidAmountRials: string }; items: PaymentRow[] };
+
+const PAYMENT_LABELS: Record<string, string> = { SUCCEEDED: "موفق", FAILED: "ناموفق", PENDING: "در انتظار", PROCESSING: "در حال پردازش", REQUIRES_RECONCILIATION: "نیازمند تطبیق", CANCELLED: "لغو شده", EXPIRED: "منقضی", UNPAID: "پرداخت‌نشده" };
+function toman(v: string) { try { return formatToman(Number(BigInt(v) / 10n)); } catch { return "—"; } }
 
 export default function BuyerPaymentsPage() {
-  return <WorkspacePage blueprint={blueprint} />;
+  const [data, setData] = useState<PaymentsResponse | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    apiRequest<PaymentsResponse>("/buyer/payments")
+      .then((result) => { if (active) setData(result); })
+      .catch((cause: unknown) => { if (active) setError(cause instanceof ApiError ? cause.message : "دریافت پرداخت‌ها ناموفق بود."); });
+    return () => { active = false; };
+  }, []);
+
+  if (error) return <Alert tone="danger">{error}</Alert>;
+  if (!data) return <LoadingState label="در حال دریافت پرداخت‌ها..." />;
+
+  return (
+    <div className={styles.stack}>
+      <PageTitle eyebrow="فضای خریدار · مالی" title="پرداخت‌ها" description="وضعیت پرداخت سفارش‌ها، تلاش‌های پرداخت و کدهای پیگیری." />
+      <div className={styles.metrics}>
+        <StatTile label="پرداخت‌های موفق" value={toPersianDigits(data.summary.successful)} />
+        <StatTile label="پرداخت‌های ناموفق" value={toPersianDigits(data.summary.failed)} />
+        <StatTile label="در انتظار" value={toPersianDigits(data.summary.pending)} />
+        <StatTile label="مبلغ پرداخت‌شده" value={toman(data.summary.paidAmountRials)} />
+      </div>
+      <div className={styles.panel}>
+        <div className={styles.panelHeader}><h2 className={styles.panelTitle}>تاریخچه پرداخت‌ها</h2></div>
+        {data.items.length === 0 ? <p className={styles.panelSubtitle}>پرداختی ثبت نشده است.</p> : (
+          <div className={styles.detailList}>
+            {data.items.map((row) => (
+              <div key={row.id} className={styles.detailRow}>
+                <Link href={`/buyer/orders/${row.orderId}`} className={styles.cellLink}>{row.orderNumber}</Link>
+                <StatusBadge status={row.status.toLowerCase()} label={PAYMENT_LABELS[row.status] ?? row.status} />
+                <span>{toman(row.amountRials)}</span>
+                <span>{formatJalaliDateTime(row.createdAt)}</span>
+                <span dir="ltr">{row.attempts[0]?.providerReferenceId ?? row.attempts[0]?.failureCode ?? "—"}</span>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  );
 }

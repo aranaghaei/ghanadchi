@@ -324,6 +324,7 @@ export type SellerStoreWhereInput = {
   offers?: Prisma.SellerOfferListRelationFilter
   sellerOrders?: Prisma.SellerOrderListRelationFilter
   settlements?: Prisma.SellerSettlementListRelationFilter
+  payoutRequests?: Prisma.SellerPayoutRequestListRelationFilter
 }
 
 export type SellerStoreOrderByWithRelationInput = {
@@ -348,6 +349,7 @@ export type SellerStoreOrderByWithRelationInput = {
   offers?: Prisma.SellerOfferOrderByRelationAggregateInput
   sellerOrders?: Prisma.SellerOrderOrderByRelationAggregateInput
   settlements?: Prisma.SellerSettlementOrderByRelationAggregateInput
+  payoutRequests?: Prisma.SellerPayoutRequestOrderByRelationAggregateInput
 }
 
 export type SellerStoreWhereUniqueInput = Prisma.AtLeast<{
@@ -375,6 +377,7 @@ export type SellerStoreWhereUniqueInput = Prisma.AtLeast<{
   offers?: Prisma.SellerOfferListRelationFilter
   sellerOrders?: Prisma.SellerOrderListRelationFilter
   settlements?: Prisma.SellerSettlementListRelationFilter
+  payoutRequests?: Prisma.SellerPayoutRequestListRelationFilter
 }, "id" | "organizationId" | "slug">
 
 export type SellerStoreOrderByWithAggregationInput = {
@@ -446,6 +449,7 @@ export type SellerStoreCreateInput = {
   offers?: Prisma.SellerOfferCreateNestedManyWithoutStoreInput
   sellerOrders?: Prisma.SellerOrderCreateNestedManyWithoutStoreInput
   settlements?: Prisma.SellerSettlementCreateNestedManyWithoutStoreInput
+  payoutRequests?: Prisma.SellerPayoutRequestCreateNestedManyWithoutStoreInput
 }
 
 export type SellerStoreUncheckedCreateInput = {
@@ -469,6 +473,7 @@ export type SellerStoreUncheckedCreateInput = {
   offers?: Prisma.SellerOfferUncheckedCreateNestedManyWithoutStoreInput
   sellerOrders?: Prisma.SellerOrderUncheckedCreateNestedManyWithoutStoreInput
   settlements?: Prisma.SellerSettlementUncheckedCreateNestedManyWithoutStoreInput
+  payoutRequests?: Prisma.SellerPayoutRequestUncheckedCreateNestedManyWithoutStoreInput
 }
 
 export type SellerStoreUpdateInput = {
@@ -492,6 +497,7 @@ export type SellerStoreUpdateInput = {
   offers?: Prisma.SellerOfferUpdateManyWithoutStoreNestedInput
   sellerOrders?: Prisma.SellerOrderUpdateManyWithoutStoreNestedInput
   settlements?: Prisma.SellerSettlementUpdateManyWithoutStoreNestedInput
+  payoutRequests?: Prisma.SellerPayoutRequestUpdateManyWithoutStoreNestedInput
 }
 
 export type SellerStoreUncheckedUpdateInput = {
@@ -515,6 +521,7 @@ export type SellerStoreUncheckedUpdateInput = {
   offers?: Prisma.SellerOfferUncheckedUpdateManyWithoutStoreNestedInput
   sellerOrders?: Prisma.SellerOrderUncheckedUpdateManyWithoutStoreNestedInput
   settlements?: Prisma.SellerSettlementUncheckedUpdateManyWithoutStoreNestedInput
+  payoutRequests?: Prisma.SellerPayoutRequestUncheckedUpdateManyWithoutStoreNestedInput
 }
 
 export type SellerStoreCreateManyInput = {
@@ -744,6 +751,20 @@ export type SellerStoreUpdateOneRequiredWithoutSettlementsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.SellerStoreUpdateToOneWithWhereWithoutSettlementsInput, Prisma.SellerStoreUpdateWithoutSettlementsInput>, Prisma.SellerStoreUncheckedUpdateWithoutSettlementsInput>
 }
 
+export type SellerStoreCreateNestedOneWithoutPayoutRequestsInput = {
+  create?: Prisma.XOR<Prisma.SellerStoreCreateWithoutPayoutRequestsInput, Prisma.SellerStoreUncheckedCreateWithoutPayoutRequestsInput>
+  connectOrCreate?: Prisma.SellerStoreCreateOrConnectWithoutPayoutRequestsInput
+  connect?: Prisma.SellerStoreWhereUniqueInput
+}
+
+export type SellerStoreUpdateOneRequiredWithoutPayoutRequestsNestedInput = {
+  create?: Prisma.XOR<Prisma.SellerStoreCreateWithoutPayoutRequestsInput, Prisma.SellerStoreUncheckedCreateWithoutPayoutRequestsInput>
+  connectOrCreate?: Prisma.SellerStoreCreateOrConnectWithoutPayoutRequestsInput
+  upsert?: Prisma.SellerStoreUpsertWithoutPayoutRequestsInput
+  connect?: Prisma.SellerStoreWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.SellerStoreUpdateToOneWithWhereWithoutPayoutRequestsInput, Prisma.SellerStoreUpdateWithoutPayoutRequestsInput>, Prisma.SellerStoreUncheckedUpdateWithoutPayoutRequestsInput>
+}
+
 export type SellerStoreCreateWithoutOrganizationInput = {
   id?: string
   name: string
@@ -764,6 +785,7 @@ export type SellerStoreCreateWithoutOrganizationInput = {
   offers?: Prisma.SellerOfferCreateNestedManyWithoutStoreInput
   sellerOrders?: Prisma.SellerOrderCreateNestedManyWithoutStoreInput
   settlements?: Prisma.SellerSettlementCreateNestedManyWithoutStoreInput
+  payoutRequests?: Prisma.SellerPayoutRequestCreateNestedManyWithoutStoreInput
 }
 
 export type SellerStoreUncheckedCreateWithoutOrganizationInput = {
@@ -786,6 +808,7 @@ export type SellerStoreUncheckedCreateWithoutOrganizationInput = {
   offers?: Prisma.SellerOfferUncheckedCreateNestedManyWithoutStoreInput
   sellerOrders?: Prisma.SellerOrderUncheckedCreateNestedManyWithoutStoreInput
   settlements?: Prisma.SellerSettlementUncheckedCreateNestedManyWithoutStoreInput
+  payoutRequests?: Prisma.SellerPayoutRequestUncheckedCreateNestedManyWithoutStoreInput
 }
 
 export type SellerStoreCreateOrConnectWithoutOrganizationInput = {
@@ -824,6 +847,7 @@ export type SellerStoreUpdateWithoutOrganizationInput = {
   offers?: Prisma.SellerOfferUpdateManyWithoutStoreNestedInput
   sellerOrders?: Prisma.SellerOrderUpdateManyWithoutStoreNestedInput
   settlements?: Prisma.SellerSettlementUpdateManyWithoutStoreNestedInput
+  payoutRequests?: Prisma.SellerPayoutRequestUpdateManyWithoutStoreNestedInput
 }
 
 export type SellerStoreUncheckedUpdateWithoutOrganizationInput = {
@@ -846,6 +870,7 @@ export type SellerStoreUncheckedUpdateWithoutOrganizationInput = {
   offers?: Prisma.SellerOfferUncheckedUpdateManyWithoutStoreNestedInput
   sellerOrders?: Prisma.SellerOrderUncheckedUpdateManyWithoutStoreNestedInput
   settlements?: Prisma.SellerSettlementUncheckedUpdateManyWithoutStoreNestedInput
+  payoutRequests?: Prisma.SellerPayoutRequestUncheckedUpdateManyWithoutStoreNestedInput
 }
 
 export type SellerStoreCreateWithoutOffersInput = {
@@ -868,6 +893,7 @@ export type SellerStoreCreateWithoutOffersInput = {
   organization: Prisma.OrganizationCreateNestedOneWithoutStoreInput
   sellerOrders?: Prisma.SellerOrderCreateNestedManyWithoutStoreInput
   settlements?: Prisma.SellerSettlementCreateNestedManyWithoutStoreInput
+  payoutRequests?: Prisma.SellerPayoutRequestCreateNestedManyWithoutStoreInput
 }
 
 export type SellerStoreUncheckedCreateWithoutOffersInput = {
@@ -890,6 +916,7 @@ export type SellerStoreUncheckedCreateWithoutOffersInput = {
   updatedAt?: Date | string
   sellerOrders?: Prisma.SellerOrderUncheckedCreateNestedManyWithoutStoreInput
   settlements?: Prisma.SellerSettlementUncheckedCreateNestedManyWithoutStoreInput
+  payoutRequests?: Prisma.SellerPayoutRequestUncheckedCreateNestedManyWithoutStoreInput
 }
 
 export type SellerStoreCreateOrConnectWithoutOffersInput = {
@@ -928,6 +955,7 @@ export type SellerStoreUpdateWithoutOffersInput = {
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutStoreNestedInput
   sellerOrders?: Prisma.SellerOrderUpdateManyWithoutStoreNestedInput
   settlements?: Prisma.SellerSettlementUpdateManyWithoutStoreNestedInput
+  payoutRequests?: Prisma.SellerPayoutRequestUpdateManyWithoutStoreNestedInput
 }
 
 export type SellerStoreUncheckedUpdateWithoutOffersInput = {
@@ -950,6 +978,7 @@ export type SellerStoreUncheckedUpdateWithoutOffersInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sellerOrders?: Prisma.SellerOrderUncheckedUpdateManyWithoutStoreNestedInput
   settlements?: Prisma.SellerSettlementUncheckedUpdateManyWithoutStoreNestedInput
+  payoutRequests?: Prisma.SellerPayoutRequestUncheckedUpdateManyWithoutStoreNestedInput
 }
 
 export type SellerStoreCreateWithoutSellerOrdersInput = {
@@ -972,6 +1001,7 @@ export type SellerStoreCreateWithoutSellerOrdersInput = {
   organization: Prisma.OrganizationCreateNestedOneWithoutStoreInput
   offers?: Prisma.SellerOfferCreateNestedManyWithoutStoreInput
   settlements?: Prisma.SellerSettlementCreateNestedManyWithoutStoreInput
+  payoutRequests?: Prisma.SellerPayoutRequestCreateNestedManyWithoutStoreInput
 }
 
 export type SellerStoreUncheckedCreateWithoutSellerOrdersInput = {
@@ -994,6 +1024,7 @@ export type SellerStoreUncheckedCreateWithoutSellerOrdersInput = {
   updatedAt?: Date | string
   offers?: Prisma.SellerOfferUncheckedCreateNestedManyWithoutStoreInput
   settlements?: Prisma.SellerSettlementUncheckedCreateNestedManyWithoutStoreInput
+  payoutRequests?: Prisma.SellerPayoutRequestUncheckedCreateNestedManyWithoutStoreInput
 }
 
 export type SellerStoreCreateOrConnectWithoutSellerOrdersInput = {
@@ -1032,6 +1063,7 @@ export type SellerStoreUpdateWithoutSellerOrdersInput = {
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutStoreNestedInput
   offers?: Prisma.SellerOfferUpdateManyWithoutStoreNestedInput
   settlements?: Prisma.SellerSettlementUpdateManyWithoutStoreNestedInput
+  payoutRequests?: Prisma.SellerPayoutRequestUpdateManyWithoutStoreNestedInput
 }
 
 export type SellerStoreUncheckedUpdateWithoutSellerOrdersInput = {
@@ -1054,6 +1086,7 @@ export type SellerStoreUncheckedUpdateWithoutSellerOrdersInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   offers?: Prisma.SellerOfferUncheckedUpdateManyWithoutStoreNestedInput
   settlements?: Prisma.SellerSettlementUncheckedUpdateManyWithoutStoreNestedInput
+  payoutRequests?: Prisma.SellerPayoutRequestUncheckedUpdateManyWithoutStoreNestedInput
 }
 
 export type SellerStoreCreateWithoutSettlementsInput = {
@@ -1076,6 +1109,7 @@ export type SellerStoreCreateWithoutSettlementsInput = {
   organization: Prisma.OrganizationCreateNestedOneWithoutStoreInput
   offers?: Prisma.SellerOfferCreateNestedManyWithoutStoreInput
   sellerOrders?: Prisma.SellerOrderCreateNestedManyWithoutStoreInput
+  payoutRequests?: Prisma.SellerPayoutRequestCreateNestedManyWithoutStoreInput
 }
 
 export type SellerStoreUncheckedCreateWithoutSettlementsInput = {
@@ -1098,6 +1132,7 @@ export type SellerStoreUncheckedCreateWithoutSettlementsInput = {
   updatedAt?: Date | string
   offers?: Prisma.SellerOfferUncheckedCreateNestedManyWithoutStoreInput
   sellerOrders?: Prisma.SellerOrderUncheckedCreateNestedManyWithoutStoreInput
+  payoutRequests?: Prisma.SellerPayoutRequestUncheckedCreateNestedManyWithoutStoreInput
 }
 
 export type SellerStoreCreateOrConnectWithoutSettlementsInput = {
@@ -1136,6 +1171,7 @@ export type SellerStoreUpdateWithoutSettlementsInput = {
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutStoreNestedInput
   offers?: Prisma.SellerOfferUpdateManyWithoutStoreNestedInput
   sellerOrders?: Prisma.SellerOrderUpdateManyWithoutStoreNestedInput
+  payoutRequests?: Prisma.SellerPayoutRequestUpdateManyWithoutStoreNestedInput
 }
 
 export type SellerStoreUncheckedUpdateWithoutSettlementsInput = {
@@ -1158,6 +1194,115 @@ export type SellerStoreUncheckedUpdateWithoutSettlementsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   offers?: Prisma.SellerOfferUncheckedUpdateManyWithoutStoreNestedInput
   sellerOrders?: Prisma.SellerOrderUncheckedUpdateManyWithoutStoreNestedInput
+  payoutRequests?: Prisma.SellerPayoutRequestUncheckedUpdateManyWithoutStoreNestedInput
+}
+
+export type SellerStoreCreateWithoutPayoutRequestsInput = {
+  id?: string
+  name: string
+  slug: string
+  description?: string | null
+  logoKey?: string | null
+  bannerKey?: string | null
+  status?: $Enums.StoreStatus
+  supportPhone?: string | null
+  supportEmail?: string | null
+  preparationDays?: number
+  minimumOrderNote?: string | null
+  ratingAverage?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  ratingCount?: number
+  publishedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutStoreInput
+  offers?: Prisma.SellerOfferCreateNestedManyWithoutStoreInput
+  sellerOrders?: Prisma.SellerOrderCreateNestedManyWithoutStoreInput
+  settlements?: Prisma.SellerSettlementCreateNestedManyWithoutStoreInput
+}
+
+export type SellerStoreUncheckedCreateWithoutPayoutRequestsInput = {
+  id?: string
+  organizationId: string
+  name: string
+  slug: string
+  description?: string | null
+  logoKey?: string | null
+  bannerKey?: string | null
+  status?: $Enums.StoreStatus
+  supportPhone?: string | null
+  supportEmail?: string | null
+  preparationDays?: number
+  minimumOrderNote?: string | null
+  ratingAverage?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  ratingCount?: number
+  publishedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  offers?: Prisma.SellerOfferUncheckedCreateNestedManyWithoutStoreInput
+  sellerOrders?: Prisma.SellerOrderUncheckedCreateNestedManyWithoutStoreInput
+  settlements?: Prisma.SellerSettlementUncheckedCreateNestedManyWithoutStoreInput
+}
+
+export type SellerStoreCreateOrConnectWithoutPayoutRequestsInput = {
+  where: Prisma.SellerStoreWhereUniqueInput
+  create: Prisma.XOR<Prisma.SellerStoreCreateWithoutPayoutRequestsInput, Prisma.SellerStoreUncheckedCreateWithoutPayoutRequestsInput>
+}
+
+export type SellerStoreUpsertWithoutPayoutRequestsInput = {
+  update: Prisma.XOR<Prisma.SellerStoreUpdateWithoutPayoutRequestsInput, Prisma.SellerStoreUncheckedUpdateWithoutPayoutRequestsInput>
+  create: Prisma.XOR<Prisma.SellerStoreCreateWithoutPayoutRequestsInput, Prisma.SellerStoreUncheckedCreateWithoutPayoutRequestsInput>
+  where?: Prisma.SellerStoreWhereInput
+}
+
+export type SellerStoreUpdateToOneWithWhereWithoutPayoutRequestsInput = {
+  where?: Prisma.SellerStoreWhereInput
+  data: Prisma.XOR<Prisma.SellerStoreUpdateWithoutPayoutRequestsInput, Prisma.SellerStoreUncheckedUpdateWithoutPayoutRequestsInput>
+}
+
+export type SellerStoreUpdateWithoutPayoutRequestsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  logoKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bannerKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumStoreStatusFieldUpdateOperationsInput | $Enums.StoreStatus
+  supportPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supportEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  preparationDays?: Prisma.IntFieldUpdateOperationsInput | number
+  minimumOrderNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ratingAverage?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  ratingCount?: Prisma.IntFieldUpdateOperationsInput | number
+  publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutStoreNestedInput
+  offers?: Prisma.SellerOfferUpdateManyWithoutStoreNestedInput
+  sellerOrders?: Prisma.SellerOrderUpdateManyWithoutStoreNestedInput
+  settlements?: Prisma.SellerSettlementUpdateManyWithoutStoreNestedInput
+}
+
+export type SellerStoreUncheckedUpdateWithoutPayoutRequestsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  logoKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bannerKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumStoreStatusFieldUpdateOperationsInput | $Enums.StoreStatus
+  supportPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supportEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  preparationDays?: Prisma.IntFieldUpdateOperationsInput | number
+  minimumOrderNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ratingAverage?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  ratingCount?: Prisma.IntFieldUpdateOperationsInput | number
+  publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  offers?: Prisma.SellerOfferUncheckedUpdateManyWithoutStoreNestedInput
+  sellerOrders?: Prisma.SellerOrderUncheckedUpdateManyWithoutStoreNestedInput
+  settlements?: Prisma.SellerSettlementUncheckedUpdateManyWithoutStoreNestedInput
 }
 
 
@@ -1169,12 +1314,14 @@ export type SellerStoreCountOutputType = {
   offers: number
   sellerOrders: number
   settlements: number
+  payoutRequests: number
 }
 
 export type SellerStoreCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   offers?: boolean | SellerStoreCountOutputTypeCountOffersArgs
   sellerOrders?: boolean | SellerStoreCountOutputTypeCountSellerOrdersArgs
   settlements?: boolean | SellerStoreCountOutputTypeCountSettlementsArgs
+  payoutRequests?: boolean | SellerStoreCountOutputTypeCountPayoutRequestsArgs
 }
 
 /**
@@ -1208,6 +1355,13 @@ export type SellerStoreCountOutputTypeCountSettlementsArgs<ExtArgs extends runti
   where?: Prisma.SellerSettlementWhereInput
 }
 
+/**
+ * SellerStoreCountOutputType without action
+ */
+export type SellerStoreCountOutputTypeCountPayoutRequestsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.SellerPayoutRequestWhereInput
+}
+
 
 export type SellerStoreSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -1231,6 +1385,7 @@ export type SellerStoreSelect<ExtArgs extends runtime.Types.Extensions.InternalA
   offers?: boolean | Prisma.SellerStore$offersArgs<ExtArgs>
   sellerOrders?: boolean | Prisma.SellerStore$sellerOrdersArgs<ExtArgs>
   settlements?: boolean | Prisma.SellerStore$settlementsArgs<ExtArgs>
+  payoutRequests?: boolean | Prisma.SellerStore$payoutRequestsArgs<ExtArgs>
   _count?: boolean | Prisma.SellerStoreCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["sellerStore"]>
 
@@ -1302,6 +1457,7 @@ export type SellerStoreInclude<ExtArgs extends runtime.Types.Extensions.Internal
   offers?: boolean | Prisma.SellerStore$offersArgs<ExtArgs>
   sellerOrders?: boolean | Prisma.SellerStore$sellerOrdersArgs<ExtArgs>
   settlements?: boolean | Prisma.SellerStore$settlementsArgs<ExtArgs>
+  payoutRequests?: boolean | Prisma.SellerStore$payoutRequestsArgs<ExtArgs>
   _count?: boolean | Prisma.SellerStoreCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type SellerStoreIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1318,6 +1474,7 @@ export type $SellerStorePayload<ExtArgs extends runtime.Types.Extensions.Interna
     offers: Prisma.$SellerOfferPayload<ExtArgs>[]
     sellerOrders: Prisma.$SellerOrderPayload<ExtArgs>[]
     settlements: Prisma.$SellerSettlementPayload<ExtArgs>[]
+    payoutRequests: Prisma.$SellerPayoutRequestPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1735,6 +1892,7 @@ export interface Prisma__SellerStoreClient<T, Null = never, ExtArgs extends runt
   offers<T extends Prisma.SellerStore$offersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.SellerStore$offersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SellerOfferPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   sellerOrders<T extends Prisma.SellerStore$sellerOrdersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.SellerStore$sellerOrdersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SellerOrderPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   settlements<T extends Prisma.SellerStore$settlementsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.SellerStore$settlementsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SellerSettlementPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  payoutRequests<T extends Prisma.SellerStore$payoutRequestsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.SellerStore$payoutRequestsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SellerPayoutRequestPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2251,6 +2409,30 @@ export type SellerStore$settlementsArgs<ExtArgs extends runtime.Types.Extensions
   take?: number
   skip?: number
   distinct?: Prisma.SellerSettlementScalarFieldEnum | Prisma.SellerSettlementScalarFieldEnum[]
+}
+
+/**
+ * SellerStore.payoutRequests
+ */
+export type SellerStore$payoutRequestsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the SellerPayoutRequest
+   */
+  select?: Prisma.SellerPayoutRequestSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the SellerPayoutRequest
+   */
+  omit?: Prisma.SellerPayoutRequestOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.SellerPayoutRequestInclude<ExtArgs> | null
+  where?: Prisma.SellerPayoutRequestWhereInput
+  orderBy?: Prisma.SellerPayoutRequestOrderByWithRelationInput | Prisma.SellerPayoutRequestOrderByWithRelationInput[]
+  cursor?: Prisma.SellerPayoutRequestWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.SellerPayoutRequestScalarFieldEnum | Prisma.SellerPayoutRequestScalarFieldEnum[]
 }
 
 /**

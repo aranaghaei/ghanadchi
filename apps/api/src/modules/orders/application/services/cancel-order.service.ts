@@ -2,8 +2,10 @@ import {
   ConflictException,
   Injectable,
   NotFoundException,
+  Optional,
 } from '@nestjs/common';
 import { PrismaService } from '../../../../infrastructure/database/prisma.service.js';
+import { NotificationsService } from '../../../notifications/application/notifications.service.js';
 
 export interface CancelOrderInput {
   orderId: string;
@@ -16,7 +18,10 @@ const UUID_PATTERN = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 
 @Injectable()
 export class CancelOrderService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    @Optional() private readonly notifications?: NotificationsService,
+  ) {}
 
   async execute(input: CancelOrderInput) {
     if (
@@ -32,7 +37,7 @@ export class CancelOrderService {
       throw new ConflictException('A cancellation reason of 1–500 characters is required.');
     }
 
-    return this.prisma.$transaction(async (tx) => {
+    const result = await this.prisma.$transaction(async (tx) => {
       // Lock the tenant-scoped order first so concurrent cancellation and
       // checkout/confirmation attempts serialize on the same database row.
       const lockedOrders = await tx.$queryRaw<Array<{ id: string }>>`
@@ -185,5 +190,42 @@ export class CancelOrderService {
 
       return tx.order.findUniqueOrThrow({ where: { id: order.id } });
     });
+
+    if (this.notifications) {
+      try {
+        await this.notifications.notifyOrganization(
+          input.buyerOrganizationId,
+          {
+            type: 'ORDER_STATUS_CHANGED',
+            title: `سفارش ${result.orderNumber} لغو شد`,
+            body: `دلیل لغو: ${reason}`,
+            link: `/buyer/orders/${result.id}`,
+            data: { orderId: result.id, status: 'CANCELLED' },
+          },
+          ['OWNER', 'ADMIN', 'BUYER', 'PURCHASING_MANAGER', 'FINANCE_MANAGER'],
+        );
+        const sellerOrders = await this.prisma.sellerOrder.findMany({
+          where: { orderId: result.id },
+          select: { store: { select: { organizationId: true } } },
+        });
+        for (const organizationId of [...new Set(sellerOrders.map((row) => row.store.organizationId))]) {
+          await this.notifications.notifyOrganization(
+            organizationId,
+            {
+              type: 'ORDER_STATUS_CHANGED',
+              title: `سفارش ${result.orderNumber} توسط خریدار لغو شد`,
+              body: reason,
+              link: '/seller/orders',
+              data: { orderId: result.id, status: 'CANCELLED' },
+            },
+            ['OWNER', 'ADMIN', 'SELLER_MANAGER'],
+          );
+        }
+      } catch {
+        // Notification failures must not fail the cancellation response.
+      }
+    }
+
+    return result;
   }
 }

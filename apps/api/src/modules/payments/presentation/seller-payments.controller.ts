@@ -3,6 +3,7 @@ import { PrismaService } from '../../../infrastructure/database/prisma.service.j
 import { SessionAuthGuard, type AuthenticatedRequest } from '../../auth/application/session-auth.guard.js';
 import { CurrentOrganization } from '../../organizations/security/organization-context.decorator.js';
 import { OrganizationContextGuard, type OrganizationPrincipal } from '../../organizations/security/organization-context.guard.js';
+import { NotificationsService } from '../../notifications/application/notifications.service.js';
 
 const SELLER_ROLES = ['OWNER', 'ADMIN', 'SELLER_MANAGER', 'FINANCE_MANAGER'] as const;
 const PAYOUT_ROLES = ['OWNER', 'ADMIN', 'FINANCE_MANAGER'] as const;
@@ -21,7 +22,10 @@ type PayoutRow = {
 @Controller('seller/payments')
 @UseGuards(SessionAuthGuard, OrganizationContextGuard)
 export class SellerPaymentsController {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly notifications: NotificationsService,
+  ) {}
 
   private async storeFor(organization: OrganizationPrincipal) {
     if (!organization?.id) throw new BadRequestException('Organization context is required.');
@@ -220,7 +224,7 @@ export class SellerPaymentsController {
     const note = typeof body?.note === 'string' ? body.note.trim().slice(0, 1000) : null;
     const userId = req.auth!.user.id;
 
-    return this.prisma.$transaction(async (tx) => {
+    const result = await this.prisma.$transaction(async (tx) => {
       await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`seller-payout:${store.id}`}, 0))`;
       const settled = await tx.$queryRaw<Array<{ ready: bigint | null }>>`
         SELECT COALESCE(SUM("netAmountRials"), 0)::bigint AS ready
@@ -243,5 +247,17 @@ export class SellerPaymentsController {
       `;
       return { message: 'درخواست تسویه ثبت شد و در انتظار بررسی مدیریت است.', request: this.mapPayout(inserted[0]!) };
     });
+
+    await this.notifications.notifyPlatformStaff(
+      {
+        type: 'SETTLEMENT_REQUESTED',
+        title: `درخواست تسویه جدید از ${store.name}`,
+        body: `مبلغ درخواستی: ${rawAmount} ریال`,
+        link: '/admin/finance/seller-settlements',
+        data: { payoutRequestId: result.request.id, storeId: store.id, amountRials: rawAmount },
+      },
+      ['FINANCE', 'ADMIN', 'SUPER_ADMIN'],
+    );
+    return result;
   }
 }

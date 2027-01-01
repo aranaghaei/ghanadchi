@@ -286,3 +286,28 @@ export type Shipment = Prisma.ShipmentModel
  * 
  */
 export type ShipmentTrackingEvent = Prisma.ShipmentTrackingEventModel
+/**
+ * Model SellerPayoutRequest
+ * 
+ */
+export type SellerPayoutRequest = Prisma.SellerPayoutRequestModel
+/**
+ * Model Notification
+ * 
+ */
+export type Notification = Prisma.NotificationModel
+/**
+ * Model SupportTicket
+ * 
+ */
+export type SupportTicket = Prisma.SupportTicketModel
+/**
+ * Model SupportTicketMessage
+ * 
+ */
+export type SupportTicketMessage = Prisma.SupportTicketMessageModel
+/**
+ * Model SupportTicketAttachment
+ * 
+ */
+export type SupportTicketAttachment = Prisma.SupportTicketAttachmentModel

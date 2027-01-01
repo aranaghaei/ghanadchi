@@ -1,4 +1,4 @@
-﻿-- Non-destructive: adds seller payout request table.
+-- Non-destructive: adds seller payout request table.
 CREATE TABLE "seller_payout_requests" (
   "id" UUID NOT NULL,
   "storeId" UUID NOT NULL,

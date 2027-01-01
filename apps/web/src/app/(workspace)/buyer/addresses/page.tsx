@@ -27,7 +27,16 @@ export default function BuyerAddressesPage() {
   const [busy, setBusy] = useState(false);
 
   const load = async () => { setLoading(true); setError(null); try { setItems(await apiRequest<Address[]>("/buyer/addresses")); } catch (e) { setError(e instanceof ApiError ? e.message : "خطا در دریافت نشانی‌ها."); } finally { setLoading(false); } };
-  useEffect(() => { void load(); }, []);
+  useEffect(() => {
+    let active = true;
+    const timer = window.setTimeout(() => {
+      if (active) void load();
+    }, 0);
+    return () => {
+      active = false;
+      window.clearTimeout(timer);
+    };
+  }, []);
 
   const submit = async (e: FormEvent) => {
     e.preventDefault(); setError(null);

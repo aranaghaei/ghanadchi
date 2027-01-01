@@ -6,6 +6,7 @@ import {
 import { ConfigService } from '@nestjs/config';
 import {
   DeleteObjectCommand,
+  GetObjectCommand,
   HeadObjectCommand,
   PutObjectCommand,
   S3Client,
@@ -178,6 +179,17 @@ export class StorageService implements OnModuleDestroy {
 
       throw error;
     }
+  }
+
+  async download(key: string): Promise<Uint8Array> {
+    this.validateKey(key);
+    const result = await this.getClient().send(
+      new GetObjectCommand({ Bucket: this.getBucket(), Key: key }),
+    );
+    if (!result.Body) {
+      throw new Error('Empty storage object');
+    }
+    return result.Body.transformToByteArray();
   }
 
   async onModuleDestroy(): Promise<void> {
